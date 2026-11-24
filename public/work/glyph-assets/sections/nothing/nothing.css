@@ -1,0 +1,166 @@
+/* Glyph × Nothing design-language section. Every selector starts with .nds so nothing leaks either way.
+   Colours: Glyph's CMF palette #0B0B0B / #FFFFFF / #C8CDD2 / #D71921 on the page's paper. */
+.nds{
+  --nds-paper:#f2f0eb;--nds-ink:#141414;--nds-sub:#5a5751;--nds-line:#d9d5cc;--nds-red:#D71921;
+  --nds-black:#0B0B0B;--nds-tile:#f8f7f4;
+  --nds-sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--nds-mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  --nds-pad:clamp(20px,4.5vw,64px);
+  position:relative;background-color:var(--nds-paper);color:var(--nds-ink);font-family:var(--nds-sans);font-size:18px;line-height:1.5;font-weight:400;letter-spacing:normal;text-align:left;
+  background-image:radial-gradient(circle,rgba(20,20,20,.13) 1px,transparent 1.45px);background-size:20px 20px;
+  padding:clamp(88px,11vw,160px) var(--nds-pad);overflow-x:clip;
+}
+.nds *,.nds *::before,.nds *::after{box-sizing:border-box}
+/* resets carry no specificity, so every .nds-* rule below wins over them */
+.nds :where(h2,h3,p,ol,ul,li,figure,figcaption,code){margin:0;padding:0}
+.nds :where(ol,ul){list-style:none}
+.nds :where(img){display:block;max-width:100%;height:auto}
+.nds a{color:inherit}
+.nds :focus-visible{outline:2px solid var(--nds-red);outline-offset:3px}
+.nds-wrap{max-width:1240px;margin:0 auto}
+
+/* ---------- head ---------- */
+.nds-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:clamp(32px,6vw,96px);align-items:center;margin-bottom:clamp(80px,10vw,140px)}
+.nds-kicker{font-family:var(--nds-mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--nds-sub);display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.nds-tick{width:9px;height:9px;border-radius:50%;background:var(--nds-red);flex:none}
+.nds h2{font-size:clamp(36px,4.8vw,70px);line-height:1;letter-spacing:-.045em;font-weight:600;max-width:12em;margin-bottom:28px;text-wrap:balance}
+.nds-lead{font-size:clamp(18px,1.5vw,21px);line-height:1.45;color:var(--nds-ink);max-width:30em;margin-bottom:14px}
+.nds-disclaim{font-size:15px;line-height:1.5;color:var(--nds-sub);max-width:34em;margin-bottom:40px}
+.nds-index{border-top:1px solid var(--nds-ink);max-width:30em}
+.nds-index li{border-bottom:1px solid var(--nds-line)}
+.nds-index a{display:flex;align-items:baseline;gap:18px;padding:13px 0;text-decoration:none;font-size:16.5px;line-height:1.35;transition:color .2s}
+.nds-index a:hover{color:var(--nds-red)}
+.nds-ix{font-family:var(--nds-mono);font-size:12.5px;letter-spacing:.08em;color:var(--nds-sub);flex:none;width:22px}
+
+/* the dithered poster: the Glyph render only, at exactly 2 CSS px per dot */
+.nds-poster{justify-self:end;width:480px;max-width:100%}
+.nds-poster-art{position:relative;background:#f7f6f2;border:1px solid var(--nds-ink);padding:24px 0}
+.nds-poster-art img{width:480px;height:660px;max-width:none;object-fit:contain;margin:0 auto}
+.nds-pin{position:absolute;top:calc(var(--py)*1%);height:0;border-top:1px solid var(--nds-ink);text-decoration:none}
+.nds-pin.nds-l{left:0;width:calc(var(--px)*1%)}
+.nds-pin.nds-r{left:calc(var(--px)*1%);right:0}
+.nds-pin::after{content:"";position:absolute;top:-4.5px;width:8px;height:8px;border-radius:50%;background:#fff;border:1.5px solid var(--nds-ink)}
+.nds-pin.nds-l::after{right:-4px}
+.nds-pin.nds-r::after{left:-4px}
+.nds .nds-pin span{position:absolute;top:-11px;font-family:var(--nds-mono);font-size:11px;letter-spacing:.06em;line-height:1;padding:5px 6px 4px;background:var(--nds-black);color:#fff;border-radius:2px}
+.nds-pin.nds-l span{left:10px}
+.nds-pin.nds-r span{right:10px}
+.nds .nds-pin:hover span,.nds .nds-pin:focus-visible span{background:var(--nds-red)}
+.nds-meta{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-family:var(--nds-mono);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--nds-sub)}
+
+/* ---------- rows ---------- */
+.nds-row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:clamp(20px,3vw,40px);padding:clamp(40px,5vw,64px) 0;border-top:1px solid var(--nds-ink);scroll-margin-top:96px}
+.nds-no{color:var(--nds-ink);padding-top:4px}
+.nds-no svg{display:block;width:auto;height:56px}
+.nds-no span{font-family:var(--nds-mono);font-size:40px;line-height:1}
+.nds h3{font-size:clamp(26px,2.6vw,38px);line-height:1.1;letter-spacing:-.03em;font-weight:600;margin-bottom:clamp(22px,2.6vw,34px);max-width:20em;text-wrap:balance}
+
+.nds-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.6vw,22px);max-width:940px}
+.nds-pair.nds-three{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none}
+.nds-tile{display:flex;flex-direction:column;min-width:0}
+.nds-label{display:flex;justify-content:space-between;gap:10px;font-family:var(--nds-mono);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--nds-sub);padding:0 0 9px;border-bottom:1px solid var(--nds-line);margin-bottom:12px}
+.nds-label b{font-weight:600;color:var(--nds-ink)}
+.nds-media{position:relative;overflow:hidden;border-radius:3px;aspect-ratio:1/1;flex:none}
+.nds-dark .nds-media{background:#000}
+.nds-light .nds-media{background:var(--nds-tile);border:1px solid var(--nds-line)}
+.nds-tile figcaption{font-size:15px;line-height:1.5;color:var(--nds-sub);margin-top:14px;max-width:30em}
+
+/* whole product, centred on black */
+.nds-fit img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nds-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+
+/* crop: --cx/--cy/--cw/--ch is the window, in the image's own units (Glyph: 610 x 840).
+   Tile crops are square windows in those units, the same shape as the square tiles. */
+.nds-crop{--iw:610;--ih:840}
+.nds-crop>img,.nds-crop>.nds-dev{position:absolute;max-width:none;
+  width:calc(var(--iw) / var(--cw) * 100%);height:calc(var(--ih) / var(--ch) * 100%);
+  left:calc(var(--cx) / var(--cw) * -100%);top:calc(var(--cy) / var(--ch) * -100%)}
+
+/* 02: the light bars, built from the lights-off picture plus one layer per bar */
+.nds-litbox{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,40px);padding-right:clamp(12px,2vw,24px)}
+.nds-litbox .nds-means{justify-self:center}
+.nds-tile.nds-lights .nds-media{background:#000;border-color:#000;padding-left:clamp(12px,4%,32px)}
+.nds-lights .nds-means li{color:#fff}
+.nds-lights .nds-means span{background:#fff;color:#000}
+.nds-bars{position:relative;overflow:hidden;height:100%;aspect-ratio:var(--cw) / var(--ch)}
+/* soften the window's cut edges into the black tile */
+.nds-tile.nds-lights .nds-bars{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10%,#000 78%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 10%,#000 78%,transparent 100%)}
+.nds-dev img{position:absolute;max-width:none}
+.nds-off{left:0;top:0;width:100%;height:100%}
+.nds-on{left:calc(var(--x) / 610 * 100%);top:calc(var(--y) / 840 * 100%);width:calc(var(--w) / 610 * 100%);height:calc(var(--h) / 840 * 100%);transition:opacity .45s ease}
+.nds-means{display:grid;gap:14px}
+.nds-means li{display:flex;align-items:center;gap:10px;font-family:var(--nds-mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--nds-ink);transition:color .45s ease}
+.nds-means span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--nds-black);color:#fff;font-size:11px;letter-spacing:0;transition:background-color .45s ease,color .45s ease}
+/* JS opts in to the off state; without JS or with reduced motion all three stay lit */
+.nds-js .nds-lights .nds-on{opacity:0}
+.nds-js .nds-lights .nds-means li{color:#5c5c5c}
+.nds-js .nds-lights .nds-means span{background:#2a2a2a;color:#777}
+.nds-js .nds-lights[data-lit="1"] .nds-on[data-bar="1"],
+.nds-js .nds-lights[data-lit="2"] .nds-on[data-bar="1"],.nds-js .nds-lights[data-lit="2"] .nds-on[data-bar="2"],
+.nds-js .nds-lights[data-lit="3"] .nds-on{opacity:1}
+.nds-js .nds-lights[data-lit="1"] li[data-bar="1"],
+.nds-js .nds-lights[data-lit="2"] li[data-bar="1"],.nds-js .nds-lights[data-lit="2"] li[data-bar="2"],
+.nds-js .nds-lights[data-lit="3"] li{color:#fff}
+.nds-js .nds-lights[data-lit="1"] li[data-bar="1"] span,
+.nds-js .nds-lights[data-lit="2"] li[data-bar="1"] span,.nds-js .nds-lights[data-lit="2"] li[data-bar="2"] span,
+.nds-js .nds-lights[data-lit="3"] li span{background:#fff;color:#000}
+
+.nds-note{margin-top:30px;padding-top:14px;border-top:1px solid var(--nds-line);font-size:15px;line-height:1.5;color:var(--nds-sub);max-width:940px}
+.nds-note b{display:inline-flex;align-items:center;gap:8px;margin-right:8px;font-family:var(--nds-mono);font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--nds-ink)}
+.nds-note b::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid var(--nds-black)}
+
+/* 04: palette */
+.nds-cmf-box{display:grid;grid-template-columns:minmax(0,1fr) clamp(110px,36%,200px);gap:clamp(14px,2vw,28px);align-items:center;padding:clamp(14px,2vw,22px)}
+.nds-swatches{display:grid;gap:clamp(14px,2vw,26px);min-width:0}
+.nds-swatches li{display:grid;grid-template-columns:34px auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;align-content:center;font-size:14.5px;min-width:0}
+.nds-swatches i{grid-row:1 / span 2;width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.18)}
+.nds-swatches b{font-weight:600}
+.nds-swatches code{font-family:var(--nds-mono);font-size:11.5px;letter-spacing:.06em;color:var(--nds-sub);justify-self:end}
+.nds-swatches small{grid-column:2 / span 2;font-family:var(--nds-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--nds-sub)}
+.nds-swatches .nds-red b,.nds-swatches .nds-red small{color:var(--nds-red)}
+.nds-redcrop{position:relative;overflow:hidden;width:100%;aspect-ratio:var(--cw) / var(--ch);border-radius:2px}
+
+/* ---------- close ---------- */
+.nds-close{border-top:1px solid var(--nds-ink);padding-top:clamp(40px,5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px)}
+.nds-rule{font-size:clamp(22px,2.2vw,30px);line-height:1.25;letter-spacing:-.02em;font-weight:500;max-width:18em}
+.nds-ledger{display:grid;gap:22px}
+.nds-ledger>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;padding-bottom:18px;border-bottom:1px solid var(--nds-line)}
+.nds-ledger p{font-size:16px;line-height:1.5}
+.nds-tag{font-family:var(--nds-mono);font-size:12px !important;letter-spacing:.1em;text-transform:uppercase;color:var(--nds-ink);display:flex;align-items:center;gap:8px;padding-top:2px}
+.nds-tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--nds-black);flex:none}
+.nds-tag-idea::before{background:transparent;border:1.5px solid var(--nds-black)}
+.nds-credit{grid-column:1 / -1;font-family:var(--nds-mono);font-size:11.5px;letter-spacing:.06em;line-height:1.6;text-transform:uppercase;color:var(--nds-sub);max-width:70em}
+
+/* ---------- narrower screens ---------- */
+@media (max-width:1100px){
+  .nds-pair.nds-three{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nds-pair.nds-three .nds-photo{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(14px,1.6vw,22px)}
+  .nds-pair.nds-three .nds-photo .nds-label{grid-column:1 / -1}
+  .nds-pair.nds-three .nds-photo figcaption{margin-top:0}
+}
+@media (max-width:900px){
+  .nds-head{grid-template-columns:minmax(0,1fr)}
+  .nds-poster{justify-self:center}
+  .nds-row{grid-template-columns:minmax(0,1fr);gap:14px}
+  .nds-no svg{height:38px}
+  .nds-close{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+  .nds{padding-top:72px;padding-bottom:72px}
+  .nds-head{margin-bottom:56px}
+  .nds-poster{width:100%}
+  .nds-poster-art{padding:18px 0}
+  .nds-poster-art img{width:330px;height:454px}
+  .nds-pair,.nds-pair.nds-three{grid-template-columns:minmax(0,1fr);gap:30px}
+  .nds-pair.nds-three .nds-photo{display:flex}
+  .nds-pair.nds-three .nds-photo figcaption{margin-top:14px}
+  .nds-ledger>div{grid-template-columns:minmax(0,1fr);gap:6px}
+  .nds-index a{font-size:16px}
+  .nds-cmf .nds-media{aspect-ratio:auto}
+  .nds-cmf-box{grid-template-columns:minmax(0,1fr) 118px}
+}
+@media (max-width:360px){
+  .nds-poster-art img{width:100%;height:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  .nds-on,.nds-means li,.nds-means span,.nds-index a{transition:none}
+}

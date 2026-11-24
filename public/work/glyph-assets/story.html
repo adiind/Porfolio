@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Glyph: a body for AI · Adi Agarwal</title>
+<meta name="description" content="Glyph is a wearable Adi Agarwal built at Northwestern to get AI out of the chat window, and a concept for one wearable that every AI agent can share." />
+<link rel="icon" href="data:," />
+<link rel="preload" href="./fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="./img/device-off.webp" as="image" />
+<link rel="stylesheet" href="./glyph.css" />
+<link rel="stylesheet" href="./sections/nothing/nothing.css" />
+<script>document.documentElement.classList.add("js")</script>
+<!--
+  Sources (Adi's own files; nothing generated for this page):
+  - Device picture: his approved leather-cuff render (review/glyph-2026-10-12/proto-3d/public/lights-v1),
+    cut into a lights-off plate plus one overlay per light by build/layers.py.
+  - Screen: live HTML placed on the render's display plane (build/screen_geom.py).
+  - Muse and Grok Bot looks: his own captures of the two apps (round6-agent-screens/refs). The Grok Bot
+    avatars are cut straight from that capture (build/assets2.py). ChatGPT colours: the app's bundled
+    theme values (round6-agent-screens/refs/chatgpt-token-samples.json). App icons: the installed apps.
+    All message text is written for this page; none of his real chats are reused.
+  - Workshop photos: his phone photos and deck photos. CAD figure: his Fusion bodies.
+  - Professor block and Nothing reference pictures: as on the live July page.
+  - Facts: data/projects/glyph.json and review/glyph-2026-10-12/CONTEXT.md.
+-->
+</head>
+<body data-world="paper">
+
+<header class="mast">
+  <div class="mast-l">
+    <a class="exit" href="/" data-close aria-label="Back to portfolio"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span>Back</span></a>
+    <a class="brand" href="#top" aria-label="Glyph, back to top"><span data-dots="GLYPH" data-dot="3.4"></span></a>
+  </div>
+  <nav aria-label="Sections">
+    <a href="#built">How I made it</a>
+    <a href="#nothing">Nothing</a>
+    <a href="#lights">The lights</a>
+    <a href="#agents">The agents</a>
+    <a href="#real">What is real</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-copy">
+      <p class="kicker"><span class="tick"></span>Wearable · Northwestern Product Practicum · Spring 2026</p>
+      <h1>A body<br />for AI.</h1>
+      <p class="deck">Human attention is the new bottleneck in getting work done in the world of AI-augmented work.</p>
+      <div class="picker" role="group" aria-label="Pick an agent to show on the screen">
+        <p class="picker-label">Tap an agent. Watch the screen.</p>
+        <div class="chips" data-chips="hero"></div>
+      </div>
+    </div>
+    <div class="hero-stage">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="device" data-device="hero" role="img" aria-label="Concept picture of Glyph on a leather cuff. The screen shows one AI agent at a time, with three light bars beside it."></div>
+    </div>
+  </section>
+
+  <!-- PART ONE: THE PROCESS -->
+  <section class="scene" data-scene data-theme="dark" aria-label="Part one · Made by hand">
+    <div class="scene-stick">
+      <div class="scene-copy">
+        <p class="scene-no"><span data-dots="01" data-dot="12"></span></p>
+        <p class="scene-label"><i class="tick"></i>Part one · Made by hand</p>
+        <h2>How I made it, step by step.</h2>
+        <p class="scene-lead">Nine steps. Every photo is from my own phone or my own files.</p>
+      </div>
+      <figure class="scene-art">
+        <img class="photo" src="./img/built/wrist-prototype.webp" alt="The white shell on the sewn black sleeve, worn on my forearm at the workbench" />
+        <figcaption class="scene-meta"><span>My prototype · 25 May</span></figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="act dotgrid" id="built">
+    <ol class="proc">
+      <li class="stage reveal">
+        <span class="st-n">1</span>
+        <div class="st-copy">
+          <p class="st-tag">The reference</p>
+          <h3>Designed in the style of Nothing.</h3>
+          <p>Clear shells, black and white parts, and lights that each have a job. <a href="#nothing">See how, part by part ↓</a></p>
+          <p class="st-take"><b>What I took from it</b>Show how the thing is put together, and never add a light that means nothing.</p>
+        </div>
+        <div class="st-media brief">
+          <a class="prof" href="https://design.northwestern.edu/people/profiles/saubert-michael.html" target="_blank" rel="noreferrer">
+            <img src="./img/ref/michael-saubert.webp" width="265" height="265" alt="Portrait of Michael Saubert" loading="lazy" />
+            <span><small>Professor</small><b>Michael Saubert</b><em>Product Practicum · DSGN 495-0, Section 44 · Spring 2026 ↗</em></span>
+          </a>
+        </div>
+      </li>
+
+      <li class="stage reveal">
+        <span class="st-n">2</span>
+        <div class="st-copy">
+          <p class="st-tag">Ask</p>
+          <h3>I asked people who build things what they want from a wearable.</h3>
+          <p>Three answers kept coming back. Each one turned into a part of the hardware.</p>
+        </div>
+        <div class="st-media needs-grid">
+          <article><p class="said">“Let me add things.”</p><p class="did"><span>So I made</span> a side module that clips on and off.</p></article>
+          <article><p class="said">“Don’t make me wire it up every time.”</p><p class="did"><span>So I made</span> magnetic contacts instead of plugs.</p></article>
+          <article><p class="said">“Show me what it is doing.”</p><p class="did"><span>So I made</span> three light bars you can read at a glance.</p></article>
+        </div>
+      </li>
+
+      <li class="stage reveal">
+        <span class="st-n">3</span>
+        <div class="st-copy">
+          <p class="st-tag">Sketch</p>
+          <h3>I drew every layer apart before opening any software.</h3>
+          <p>Clear shell on top, light strips, the board and battery, then the base and the sleeve. Drawing it as a stack told me what parts I had to make.</p>
+          <p class="st-take"><b>What I took from it</b>The stack on paper became my parts list.</p>
+        </div>
+        <div class="st-media one"><figure><img src="./img/built/concept-sketch.webp" width="900" height="1200" loading="lazy" alt="Hand-drawn exploded sketch of Glyph on paper" /><figcaption>My first sketch</figcaption></figure></div>
+      </li>
+
+      <li class="stage reveal">
+        <span class="st-n">4</span>
+        <div class="st-copy">
+          <p class="st-tag">Foam · 22 April</p>
+          <h3>I carved it in foam and strapped it to my arm.</h3>
+          <p>Foam is quick to cut and cheap to get wrong. Wearing it for an afternoon told me how big the body could be before it got in the way.</p>
+          <p class="st-take"><b>What I took from it</b>Settle the size on the arm first. CAD comes after.</p>
+        </div>
+        <div class="st-media one"><figure><img src="./img/built/foam-mockup.webp" width="900" height="1200" loading="lazy" alt="Pink and white foam block strapped to a forearm" /><figcaption>Foam model on my arm</figcaption></figure></div>
+      </li>
+
+      <li class="stage reveal">
+        <span class="st-n">5</span>
+        <div class="st-copy">
+          <p class="st-tag">CAD · 25 May</p>
+          <h3>I modelled it in Fusion as five parts that stack.</h3>
+          <p>A base, a bracket, a top case, the clear shell and the side module. The main body is 104 mm long and 53 mm wide.</p>
+          <p class="st-take"><b>What I took from it</b>Separate parts meant I could reprint one piece without redoing the rest.</p>
+        </div>
+        <div class="st-media two">
+          <figure><img src="./img/built/fusion-screen.webp" width="900" height="1200" loading="lazy" alt="Photo of a laptop showing the Glyph shell in Fusion CAD" /><figcaption>Fusion, on my laptop</figcaption></figure>
+          <figure class="cad"><img src="./img/cad-fusion.webp" width="1170" height="860" loading="lazy" alt="Line drawing of the Glyph housing from the Fusion file, sitting on a sleeve" /><figcaption>Drawn from the same file</figcaption></figure>
+        </div>
+      </li>
+
+      <li class="stage reveal">
+        <span class="st-n">6</span>
+        <div class="st-copy">
+          <p class="st-tag">Shells · 25 May</p>
+          <h3>I printed the outline in three colours, then formed the clear shell.</h3>
+          <p>The coloured prints were quick fit tests. The final shell is clear plastic formed over a black layer, so you can see the three light strips inside.</p>
+          <p class="st-take"><b>What I took from it</b>Cheap test prints first. The slow, careful part only once.</p>
+        </div>
+        <div class="st-media one"><figure><img src="./img/built/shell-samples.webp" width="900" height="1200" loading="lazy" alt="Red, blue and white printed shell outlines on a table" /><figcaption>Fit tests in red, blue and white</figcaption></figure></div>
+      </li>
+
+      <li class="stage reveal">
+        <span class="st-n">7</span>
+        <div class="st-copy">
+          <p class="st-tag">Sleeve and contacts · 25 to 26 May</p>
+          <h3>I sewed the sleeve and set magnets and pins into it.</h3>
+          <p>The sleeve holds the body on the forearm. Spring pins and magnets in the strap let a part snap on and connect, with no cable to plug in.</p>
+          <p class="st-take"><b>What I took from it</b>This answered “don’t make me wire it up every time.”</p>
+        </div>
+        <div class="st-media four">
+          <figure><img src="./img/built/wrist-prototype.webp" width="900" height="1200" loading="lazy" alt="White shell on a sewn black sleeve worn on a forearm at a workbench" /><figcaption>On my arm</figcaption></figure>
+          <figure><img src="./img/built/shell-prototype.webp" width="900" height="1200" loading="lazy" alt="White formed shell stitched onto the black sleeve, held in a hand" /><figcaption>Shell on the sleeve</figcaption></figure>
+          <figure><img src="./img/built/contacts-bench.webp" width="900" height="1200" loading="lazy" alt="Hand holding the strap with brass contact pins at a soldering bench" /><figcaption>Pins in the strap</figcaption></figure>
+          <figure><img src="./img/built/contact-connector.webp" width="900" height="1200" loading="lazy" alt="Close-up of brass contact pins and magnets set into the strap" /><figcaption>Magnets and pins, close up</figcaption></figure>
+        </div>
+      </li>
+
+      <li class="stage reveal">
+        <span class="st-n">8</span>
+        <div class="st-copy">
+          <p class="st-tag">Working demo</p>
+          <h3>I built the electronics as a second, separate model.</h3>
+          <p>A small screen board (ESP32-S3) and a motion pod (nRF52840) talk over Bluetooth. Point at a lamp, snap, and the lamp responds through Home Assistant.</p>
+          <p class="st-take"><b>What I took from it</b>One model answered “does it feel right?” The other answered “does it work?”</p>
+        </div>
+        <div class="st-media"><div class="gesture" role="img" aria-label="Six gesture steps: lift, point, snap, move for brightness, roll for colour, confirm">
+          <ol><li><i>1</i>Lift</li><li><i>2</i>Point</li><li><i>3</i>Snap</li><li><i>4</i>Move = brightness</li><li><i>5</i>Roll = colour</li><li><i>6</i>Confirm</li></ol>
+          <p>The six moves of the working demo. One gesture changed the lights in the room.</p>
+        </div></div>
+      </li>
+
+      <li class="stage reveal">
+        <span class="st-n">9</span>
+        <div class="st-copy">
+          <p class="st-tag">Final review</p>
+          <h3>I showed both models side by side and kept them separate.</h3>
+          <p>The good-looking shell and the working electronics were never one device. I said so in the room, because that was the honest state of the project.</p>
+        </div>
+        <div class="st-media"><p class="honest"><b>Still to do:</b> join the two models into one device, then test the size and the sleeve over longer wear.</p></div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- HOW IT FOLLOWS NOTHING (built by an Opus agent in sections/nothing/) -->
+<section class="nds" id="nothing" aria-labelledby="nds-title">
+  <div class="nds-wrap">
+
+    <!-- HEAD: what the brief was, and the index -->
+    <header class="nds-head">
+      <div class="nds-head-copy">
+        <p class="nds-kicker"><i class="nds-tick" aria-hidden="true"></i>The design reference</p>
+        <h2 id="nds-title">How Glyph follows Nothing’s design language.</h2>
+        <p class="nds-lead">I picked Nothing, the London maker of phones and earbuds, as my design reference.</p>
+        <p class="nds-disclaim">The company was not involved in this project.</p>
+        <ol class="nds-index">
+          <li><a href="#nds-1"><span class="nds-ix">01</span>I kept the inside on show.</a></li>
+          <li><a href="#nds-2"><span class="nds-ix">02</span>I gave every light a job.</a></li>
+          <li><a href="#nds-3"><span class="nds-ix">03</span>I set the numbers in dots.</a></li>
+        </ol>
+      </div>
+      <figure class="nds-poster">
+        <div class="nds-poster-art">
+          <img src="./img/scene-device.webp" width="1220" height="1680" alt="Concept picture of Glyph" />
+          <a class="nds-pin nds-l" href="#nds-1" style="--px:24.3;--py:23.4"><span>01</span></a>
+          <a class="nds-pin nds-l" href="#nds-2" style="--px:44.6;--py:32.2"><span>02</span></a>
+          <a class="nds-pin nds-r" href="#nds-3" style="--px:68.9;--py:36.7"><span>03</span></a>
+        </div>
+        <figcaption class="nds-meta"><span>Concept render</span></figcaption>
+      </figure>
+    </header>
+
+    <!-- 01 -->
+    <article class="nds-row" id="nds-1">
+      <p class="nds-no"><span data-nds-dots="01">01</span></p>
+      <div class="nds-body">
+        <h3>I kept the inside on show.</h3>
+        <div class="nds-pair nds-three">
+          <figure class="nds-tile nds-dark">
+            <p class="nds-label"><b>Nothing</b>Phone (2) · their picture</p>
+            <div class="nds-media nds-crop" style="--iw:1280;--ih:845;--cx:320;--cy:115;--cw:640;--ch:640"><img src="./sections/nothing/img/nothing-phone-2-dark.webp" width="1280" height="845" loading="lazy" alt="Nothing Phone (2) seen from the back, with a clear back over its inner parts" /></div>
+            <figcaption>A clear back over the parts, with the screws left in view.</figcaption>
+          </figure>
+          <figure class="nds-tile nds-light">
+            <p class="nds-label"><b>Glyph</b>Concept render</p>
+            <div class="nds-media nds-crop" style="--cx:60;--cy:58;--cw:246;--ch:246"><img src="./img/scene-device.webp" width="1220" height="1680" loading="lazy" alt="Close-up of the Glyph concept: clear shell edge, corner screws and the contacts on top" /></div>
+            <figcaption>Clear PETG, heat-formed over a black acrylic layer, so the layer and light strips show through. Screws and contacts stay in view.</figcaption>
+          </figure>
+          <figure class="nds-tile nds-photo">
+            <p class="nds-label"><b>Glyph</b>Built · my photo</p>
+            <div class="nds-media nds-cover"><img src="./img/built/contact-connector.webp" width="900" height="1200" loading="lazy" alt="Brass spring pins and two magnets set into the black strap" /></div>
+            <figcaption>Magnets and spring pins in the strap. A part snaps on and connects, with no cable to plug in.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </article>
+
+    <!-- 02 -->
+    <article class="nds-row" id="nds-2">
+      <p class="nds-no"><span data-nds-dots="02">02</span></p>
+      <div class="nds-body">
+        <h3>I gave every light a job.</h3>
+        <div class="nds-pair">
+          <figure class="nds-tile nds-dark">
+            <p class="nds-label"><b>Nothing</b>Phone (2) · their picture</p>
+            <div class="nds-media nds-crop" style="--iw:1280;--ih:845;--cx:320;--cy:115;--cw:640;--ch:640"><img src="./sections/nothing/img/nothing-phone-2-light.webp" width="1280" height="845" loading="lazy" alt="Nothing Phone (2) in white, seen from the back, with light strips around the inner parts" /></div>
+            <figcaption>Light strips sit on the back, around the parts. Nothing calls them the Glyph Interface.</figcaption>
+          </figure>
+          <figure class="nds-tile nds-light nds-lights">
+            <p class="nds-label"><b>Glyph</b>Concept render</p>
+            <div class="nds-media nds-litbox">
+              <div class="nds-crop nds-bars" style="--cx:150;--cy:175;--cw:230;--ch:480" role="img" aria-label="The three white light bars on the Glyph concept, switching on one after another">
+                <div class="nds-dev">
+                  <img class="nds-off" src="./img/device-off.webp" width="1220" height="1680" loading="lazy" alt="" />
+                  <img class="nds-on" data-bar="1" src="./img/on-bar1.webp" loading="lazy" alt="" style="--x:213;--y:187;--w:119.5;--h:144" />
+                  <img class="nds-on" data-bar="2" src="./img/on-bar2.webp" loading="lazy" alt="" style="--x:209.5;--y:326;--w:128.5;--h:146" />
+                  <img class="nds-on" data-bar="3" src="./img/on-bar3.webp" loading="lazy" alt="" style="--x:228.5;--y:467;--w:96;--h:180" />
+                </div>
+              </div>
+              <ol class="nds-means">
+                <li data-bar="1"><span>1</span>Heard</li>
+                <li data-bar="2"><span>2</span>Thinking</li>
+                <li data-bar="3"><span>3</span>Ready</li>
+              </ol>
+            </div>
+            <figcaption>The built model has three white light filaments. On the concept, each bar means one thing: it heard you, it is thinking, the answer is ready.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </article>
+
+    <!-- 03 -->
+    <article class="nds-row" id="nds-3">
+      <p class="nds-no"><span data-nds-dots="03">03</span></p>
+      <div class="nds-body">
+        <h3>I set the numbers in dots.</h3>
+        <div class="nds-pair">
+          <figure class="nds-tile nds-dark">
+            <p class="nds-label"><b>Nothing</b>Ear · their picture</p>
+            <div class="nds-media nds-crop" style="--iw:1280;--ih:1280;--cx:290;--cy:400;--cw:520;--ch:520"><img src="./sections/nothing/img/nothing-ear-black.webp" width="1280" height="1280" loading="lazy" alt="Close-up of the Nothing Ear case, with the name printed in dots" /></div>
+            <figcaption>The name on the case is printed in dots, the same style as Nothing’s typeface.</figcaption>
+          </figure>
+          <figure class="nds-tile nds-light">
+            <p class="nds-label"><b>Glyph</b>Concept render</p>
+            <div class="nds-media nds-crop" style="--cx:40;--cy:150;--cw:470;--ch:470"><img src="./img/scene-device.webp" width="1220" height="1680" loading="lazy" alt="Close-up of the Glyph concept: a clock reading 10 28 and a tall side strip, both made of dots" /></div>
+            <figcaption>The clock and the side strip are made of dots. One dot on the strip stands for one task done.</figcaption>
+          </figure>
+        </div>
+        <p class="nds-note"><b>Concept only</b> The bigger screen, the dot clock and the side strip are not built.</p>
+      </div>
+    </article>
+
+    <!-- CLOSE: built vs concept -->
+    <footer class="nds-close">
+      <p class="nds-rule">The rule I took from Nothing: every part and every light has a job. No part of Glyph is there just for looks.</p>
+      <div class="nds-ledger">
+        <div><p class="nds-tag">Built</p><p>Clear shell over a black layer, three white light filaments, the sewn sleeve, the clip-on side module and the magnetic contacts.</p></div>
+        <div><p class="nds-tag nds-tag-idea">Concept only</p><p>The bigger screen, the dot clock, the dotted side strip, and what each light means.</p></div>
+      </div>
+      <p class="nds-credit">Product pictures of Phone (2) and Ear are Nothing’s own. Glyph pictures are my concept render, not photos, except where marked as my photo.</p>
+    </footer>
+
+  </div>
+</section>
+
+  <!-- PART TWO -->
+  <section class="scene" id="idea" data-scene data-theme="light" aria-label="Part two · A concept">
+    <div class="scene-stick">
+      <div class="scene-copy">
+        <p class="scene-no"><span data-dots="02" data-dot="12"></span></p>
+        <p class="scene-label"><i class="tick"></i>Part two · A concept</p>
+        <h2>Then the bigger idea: one wearable for every agent.</h2>
+        <p class="scene-lead">Each AI agent lives in its own app and asks for attention its own way. Glyph gives them one body and one shared set of lights.</p>
+      </div>
+      <figure class="scene-art">
+        <img src="./img/scene-device.webp" alt="Concept picture of Glyph with its lights and dot clock on" />
+        <figcaption class="scene-meta"><span>Concept render</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- LIGHTS (pinned) -->
+  <section class="pin lights" id="lights" data-pin data-steps="5" aria-label="The five light signals">
+    <div class="pin-stick">
+      <div class="pin-copy">
+        <p class="kicker"><span class="tick"></span>The shared language</p>
+        <h2>Five light signals tell you what your AI is doing.</h2>
+        <ol class="signals">
+          <li data-i="0"><span class="n">1</span><div><h3>It heard you</h3><p>The first bar lights. Your request landed.</p></div></li>
+          <li data-i="1"><span class="n">2</span><div><h3>It is thinking</h3><p>The second bar joins. Work is happening.</p></div></li>
+          <li data-i="2"><span class="n">3</span><div><h3>The answer is ready</h3><p>All three bars. Look when you want to.</p></div></li>
+          <li data-i="3"><span class="n">4</span><div><h3>The mic is on</h3><p>The red tabs glow. It is listening right now.</p></div></li>
+          <li data-i="4"><span class="n">5</span><div><h3>One dot, one thing done</h3><p>The side strip fills as your agents finish work.</p></div></li>
+        </ol>
+        <p class="scroll-hint">Keep scrolling. Each signal switches on.</p>
+      </div>
+      <div class="pin-stage">
+        <div class="device" data-device="lights" role="img" aria-label="Glyph with its lights switching on one signal at a time"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AGENTS: the list -->
+  <section class="switch" id="agents">
+    <div class="switch-copy reveal">
+      <p class="kicker"><span class="tick"></span>Every agent, one place</p>
+      <h2>Tilt your wrist to switch between agents.</h2>
+      <p class="lead">All your agents sit in one list. Each one keeps its own look and its own way of talking. The lights mean the same thing whichever one is working.</p>
+      <div class="chips" data-chips="jump" aria-label="Jump to an agent"></div>
+    </div>
+    <div class="switch-stage"><div class="device" data-device="all" role="img" aria-label="Glyph showing the list of agents"></div></div>
+  </section>
+
+  <!-- MUSE -->
+  <section class="agent-page" id="muse" data-agent="muse" data-world="muse">
+    <div class="ap-copy">
+      <p class="who"><img src="./img/logo-muse.png" alt="" width="44" height="44" />Muse</p>
+      <h2>Muse speaks first, so Glyph just lights up.</h2>
+      <ul class="points">
+        <li><b>How Muse works</b>It watches your day and tells you things before you ask.</li>
+        <li><b>What the lights do</b>All three bars come on together. That means something is ready.</li>
+        <li><b>What the wrist shows</b>One line. The rest waits in the app.</li>
+      </ul>
+    </div>
+    <div class="ap-device"><div class="glow" aria-hidden="true"></div><div class="device" data-device="muse" role="img" aria-label="Glyph showing a short note from Muse"></div></div>
+    <figure class="ap-app">
+      <div class="app app-muse" data-app="muse" aria-label="The same moment in the Muse app">
+        <div class="app-top"><span class="a-pill"><i class="burger"></i>Chats</span></div>
+        <p class="a-ts">10:11 AM</p>
+        <div class="a-card" data-from="1">Hey, your 10am with the design team moved to 10:30. Same room.</div>
+        <div class="a-card" data-from="2">Two small things before it: your slides still say “draft”, and Thursday’s parcel is at the front door.</div>
+        <div class="a-conn" data-from="2"><i class="cal" aria-hidden="true"><b></b></i><span><b>Calendar</b><em>Connector</em></span><u>Open</u></div>
+        <div class="a-compose"><span class="plus">+</span><em>Message</em><i class="mic"></i><b class="send">↑</b></div>
+      </div>
+      <figcaption>The same moment in the Muse app</figcaption>
+    </figure>
+  </section>
+
+  <!-- GROK BOT -->
+  <section class="agent-page" id="grok" data-agent="grok" data-world="grok">
+    <div class="ap-copy">
+      <p class="who"><img src="./img/logo-grok.png" alt="" width="44" height="44" />Grok Bot</p>
+      <h2>Grok Bot is a team of bots. Glyph shows which one needs you.</h2>
+      <ul class="points">
+        <li><b>How Grok Bot works</b>You keep several bots, each with its own face and its own job.</li>
+        <li><b>What the lights do</b>The side strip adds dots as bots finish their work.</li>
+        <li><b>What the wrist shows</b>Who is done, and the one bot that is stuck and waiting for you.</li>
+      </ul>
+    </div>
+    <div class="ap-device"><div class="glow" aria-hidden="true"></div><div class="device" data-device="grok" role="img" aria-label="Glyph showing a list of bots and which one needs you"></div></div>
+    <figure class="ap-app">
+      <div class="app app-grok" data-app="grok" aria-label="The same moment in the Grok Bot app">
+        <div class="g-tiles"><span class="g-tile on"><img src="./img/grok/alfred.png" alt="" />Alfred</span><span class="g-tile"><img src="./img/grok/grokbot.png" alt="" />Grok Bot</span></div>
+        <div class="g-row"><img src="./img/grok/codecoach.png" alt="" /><span><b>Code Coach</b><em data-swap="Working on three fixes…|Done. Three fixes ready to review.">Working on three fixes…</em></span></div>
+        <div class="g-row"><img src="./img/grok/homebase.png" alt="" /><span><b>Homebase</b><em data-swap="Checking the house…|Done. Lights go off at 11.">Checking the house…</em></span></div>
+        <div class="g-row"><img src="./img/grok/devbot.png" alt="" /><span><b>Devbot</b><em data-swap="Running the build…|Running the build…|<i class=&quot;reddot&quot;></i>The build is stuck. I need your OK.">Running the build…</em></span><i class="unread" data-from="3"></i></div>
+        <div class="g-chat"><p class="g-me" data-from="3">Go ahead, Devbot.</p><p class="g-bot" data-from="3">On it.</p></div>
+        <div class="a-compose g-compose"><span class="plus">+</span><em>Message Devbot</em><i class="mic"></i><b class="wave"><i></i><i></i><i></i><i></i></b></div>
+      </div>
+      <figcaption>The same moment in the Grok Bot app</figcaption>
+    </figure>
+  </section>
+
+  <!-- CLAUDE -->
+  <section class="agent-page" id="claude" data-agent="claude" data-world="claude">
+    <div class="ap-copy">
+      <p class="who"><img src="./img/logo-claude.png" alt="" width="44" height="44" />Claude</p>
+      <h2>Claude thinks for a while. Glyph tells you when it is done.</h2>
+      <ul class="points">
+        <li><b>How Claude works</b>You hand it something long and it takes its time to read and reason.</li>
+        <li><b>What the lights do</b>First bar: it has the file. Second bar stays on while it thinks. Third bar: done.</li>
+        <li><b>What the wrist shows</b>The short version, when you are ready for it.</li>
+      </ul>
+    </div>
+    <div class="ap-device"><div class="glow" aria-hidden="true"></div><div class="device" data-device="claude" role="img" aria-label="Glyph showing Claude thinking and then a short answer"></div></div>
+    <figure class="ap-app">
+      <div class="app app-claude" data-app="claude" aria-label="The same moment in the Claude app">
+        <p class="c-me" data-from="1">Sum up the 40-page brief.</p>
+        <p class="c-think" data-from="2"><span class="spark" aria-hidden="true"></span><span data-swap="Thinking…|Thinking…|Thought for 48 seconds">Thinking…</span></p>
+        <div class="c-say" data-from="3"><p>Here’s the short version. The brief asks for three things:</p><ol><li>A launch plan by March.</li><li>One owner for pricing.</li><li>A decision on the second market.</li></ol></div>
+        <div class="a-compose c-compose"><em>Reply to Claude…</em><b class="send">↑</b></div>
+      </div>
+      <figcaption>The same moment in the Claude app</figcaption>
+    </figure>
+  </section>
+
+  <!-- CHATGPT -->
+  <section class="agent-page" id="chatgpt" data-agent="chatgpt" data-world="chatgpt">
+    <div class="ap-copy">
+      <p class="who"><img src="./img/logo-chatgpt.png" alt="" width="44" height="44" />ChatGPT</p>
+      <h2>ChatGPT is the one you talk to. Glyph is the microphone.</h2>
+      <ul class="points">
+        <li><b>How ChatGPT works</b>You ask out loud and it answers straight away.</li>
+        <li><b>What the lights do</b>The red tabs glow while the mic is on, so you always know it is listening.</li>
+        <li><b>What the wrist shows</b>Your words, then the answer in one line.</li>
+      </ul>
+    </div>
+    <div class="ap-device"><div class="glow" aria-hidden="true"></div><div class="device" data-device="chatgpt" role="img" aria-label="Glyph listening, then showing a one-line answer from ChatGPT"></div></div>
+    <figure class="ap-app">
+      <div class="app app-gpt" data-app="chatgpt" aria-label="The same moment in the ChatGPT app">
+        <p class="p-title">ChatGPT <span aria-hidden="true">⌄</span></p>
+        <p class="p-me" data-from="2">What can I cook with eggs, lemons and pasta?</p>
+        <div class="p-say" data-from="3"><p><b>Lemon pasta.</b> It takes 15 minutes and you have everything.</p><p>Boil the pasta, whisk the eggs with lemon juice, then toss it all off the heat.</p></div>
+        <div class="a-compose p-compose"><span class="plus">+</span><em data-swap="Listening…|Ask anything|Ask anything">Ask anything</em><i class="mic"></i><b class="wave"><i></i><i></i><i></i><i></i></b></div>
+      </div>
+      <figcaption>The same moment in the ChatGPT app</figcaption>
+    </figure>
+  </section>
+
+  <p class="concept-note">These four pages are a concept. I redrew each app’s look for it, and wrote the messages myself. The app names and marks belong to their owners.</p>
+
+  <!-- WHAT IS REAL -->
+  <section class="scene" data-scene data-theme="red" aria-label="Part three · Straight answers">
+    <div class="scene-stick">
+      <div class="scene-copy">
+        <p class="scene-no"><span data-dots="03" data-dot="12"></span></p>
+        <p class="scene-label"><i class="tick"></i>Part three · Straight answers</p>
+        <h2>What is real, and what is not yet.</h2>
+        <p class="scene-lead">The shell and sleeve are real. The agent screens are not built yet.</p>
+      </div>
+      <figure class="scene-art">
+        <img class="photo" src="./img/built/shell-prototype.webp" alt="The formed white shell stitched onto the black sleeve, held in my hand" />
+        <figcaption class="scene-meta"><span>My prototype · 26 May</span></figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="act real" id="real">
+    <div class="ledger reveal">
+      <article class="l-built"><p class="tag">Built by hand</p><ul><li>The wearable form: clear shell, black layer, three light strips</li><li>The sewn sleeve and the clip-on side module</li><li>Magnetic snap-on contacts</li></ul></article>
+      <article class="l-works"><p class="tag">Working demo</p><ul><li>Gestures from a motion sensor: lift, point, snap</li><li>Moved a laptop pointer and changed a room’s lights</li><li>Ran on separate electronics, not inside the shell</li></ul></article>
+      <article class="l-idea"><p class="tag">Still an idea</p><ul><li>Agent screens for Muse, Grok Bot, Claude and ChatGPT</li><li>The larger display and the dotted side strip</li><li>One device with the shell and electronics together</li></ul></article>
+    </div>
+
+    <div class="learned reveal">
+      <h3>What I took from it as a product manager</h3>
+      <div class="learned-grid">
+        <p><b>Start with a narrow user.</b> Talking to tinkerers first gave me three clear needs instead of a vague “AI wearable.”</p>
+        <p><b>Split the risk.</b> One model answered “does it feel right?” The other answered “does it work?” Each was cheaper to get wrong.</p>
+        <p><b>A shared language beats four apps.</b> Lights that always mean the same thing are easier to learn than four ways of being pinged.</p>
+      </div>
+      <p class="quote">AI has enough brains. I wanted to see what happens when you give it a body.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="end">
+  <p><span data-dots="GLYPH" data-dot="3"></span></p>
+  <p>Adi Agarwal · Northwestern, Segal Design Institute · Product Practicum with Professor Michael Saubert · Spring 2026</p>
+  <p class="fine">Nothing, the company, was my class design reference and was not involved. The agent pages are my concept; Muse, Grok Bot, Claude and ChatGPT are not affiliated with this project.</p>
+  <a class="back" href="#top">Back to top ↑</a>
+</footer>
+
+<script src="./glyph.js" defer></script>
+<script src="./sections/nothing/nothing.js" defer></script>
+</body>
+</html>
