@@ -326,12 +326,7 @@ h1,h2,h3{text-wrap:balance}
 .p-compose .wave{background:#0d0d0d}
 
 /* what is real */
-.learned{margin-top:clamp(64px,8vw,120px)}
-.learned>h3{margin-bottom:26px;font-size:clamp(24px,2.6vw,36px)}
-.learned-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,44px)}
-.learned-grid p{font-size:18px;color:var(--sub);border-top:2px solid var(--ink);padding-top:16px}
-.learned-grid b{display:block;color:var(--ink);font-size:21px;font-weight:620;letter-spacing:-.01em;margin-bottom:6px}
-.quote{margin-top:clamp(64px,9vw,130px);font-size:clamp(34px,5.4vw,84px);line-height:1;letter-spacing:-.04em;font-weight:600;max-width:15em}
+.quote{font-size:clamp(34px,5.4vw,84px);line-height:1;letter-spacing:-.04em;font-weight:600;max-width:15em}
 
 .end{background:#141414;color:#fff;padding:56px var(--pad) 40px;display:grid;gap:14px;font-size:16px}
 .end .fine{font-size:14px;color:#bdb9b0;max-width:60em}
@@ -414,7 +409,6 @@ h1,h2,h3{text-wrap:balance}
   .needs-grid article{min-height:0}
   .prof{padding:14px 16px;gap:14px}.prof img{width:68px;height:68px}.prof b{font-size:21px}
   .gesture ol{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .learned-grid{grid-template-columns:minmax(0,1fr)}
   .pin-stick{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:start;padding:80px var(--pad) 18px;gap:10px}
   .pin-stage{order:-1;height:40svh}
   .pin .device{--dw:min(56vw,29svh)}
