@@ -14,8 +14,6 @@
 .nds-wrap{max-width:1240px;margin:0 auto}
 
 .nds-head{margin-bottom:clamp(32px,4vw,56px)}
-.nds-kicker{font-family:var(--nds-mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--nds-sub);display:flex;align-items:center;gap:10px;margin-bottom:20px}
-.nds-tick{width:9px;height:9px;border-radius:50%;background:var(--nds-red);flex:none}
 .nds h2{font-size:clamp(40px,5.2vw,76px);line-height:1;letter-spacing:-.045em;font-weight:600;text-wrap:balance}
 
 .nds-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto;column-gap:clamp(16px,2.4vw,32px);row-gap:12px}
