@@ -1598,9 +1598,10 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
             void engine.capture().then((last) => { const turn = engine.diveState(); storeRecordDive(last, turn.ang, turn.w); go(); });
           };
           void fly(id).then(() => new Promise<boolean>((resolve) => {
-            // (the camera has arrived. If the board is not ready the record simply keeps spinning, up to 2.5 s)
+            // (the camera has arrived. If the board is not ready the record simply keeps spinning, up to 1 s, then the page
+            // changes the old way. It was 2.5 s: on a 9 Mbps line the click took 4.2 to 4.4 s; Adi, 2026-11-28, picked 1 s)
             const began = performance.now();
-            const look = () => { if (board()?.ready) resolve(true); else if (performance.now() - began > 2500) resolve(false); else window.setTimeout(look, 40); };
+            const look = () => { if (board()?.ready) resolve(true); else if (performance.now() - began > 1000) resolve(false); else window.setTimeout(look, 40); };
             look();
           })).then((ready) => {
             window.clearTimeout(wake);

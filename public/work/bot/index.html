@@ -1100,7 +1100,14 @@ function fit() {
 }
 addEventListener('resize', fit); fit();
 Promise.all([...Object.values(PHOTOS).map(im => im.decode().catch(() => {})), document.fonts.load('500 30px Geist').catch(() => {})]).then(() => {
-  renderer.setAnimationLoop(() => { frame(); composer.render(); });
+  // The key light's shadow picture (4096 px, blurred with 32 samples) is redrawn only when something that casts a shadow has
+  // moved, turned, scaled or shown/hidden: the light never moves, so a still scene's shadows are the same picture every frame.
+  // (It was redrawn every frame: the page ran at about 15 fps on a Retina Mac, 2026-11-28.) Pixel-identical by construction.
+  renderer.shadowMap.autoUpdate = false;
+  // (a running sum over every shadow caster's place, size, turn and visibility, walked each frame so parts added later count)
+  let shadowSig = NaN;
+  const sigOf = () => { let h = 0, n = 0; scene.traverseVisible(o => { if (!o.isMesh || !o.castShadow) return; n++; const e = o.matrixWorld.elements; for (let i = 0; i < 16; i++) h = (h * 1.000003 + e[i] * (i + 1) * n) % 1e9; }); return h + n * 1e9; };
+  renderer.setAnimationLoop(() => { frame(); scene.updateMatrixWorld(); const sig = sigOf(); if (sig !== shadowSig) { shadowSig = sig; renderer.shadowMap.needsUpdate = true; } composer.render(); });
   window.__ready = true; window.__rack = () => bins.map(b => ({ bin: binNo(b), name: b.name, what: b.sub, where: where(b) }));
   window.__stdAt = id => { const b = stdBtns.find(b => b.id === id); return toScreen(standee.userData.face, new THREE.Vector3(((b.x + b.w / 2) / stdC.width - .5) * STD.W, (.5 - (b.y + b.h / 2) / stdC.height) * STD.H, 0)); };
   window.__binAt = name => { const b = bins.find(b => b.name === name); return toScreen(b.bin, new THREE.Vector3(0, .7, BIN_D)); };
