@@ -35,3 +35,7 @@ Verify changes with `npm run build` plus a browser check on `localhost:3000` —
 
 - `AGENTS.md` is a prepend-only session changelog: after completing a work session, add a dated one-line entry at the **top** describing what changed and how it was verified (build + browser check, screenshots for UI passes).
 - Check both a wide window and a phone-sized one (390 px) after touching routing, a branch page or anything that scrolls: phones get the flat home and the same branch pages.
+
+## Every deploy (Adi, 2026-11-28)
+
+Before every push to `main`, run `node scripts/perf/live-check.mjs` on the locally served build (all must pass; `scripts/perf/ab.sh` too if the home changed). After the push, read the **Live check** GitHub Action, which waits until adidesign.org/build.txt names the commit and runs the same checks live; never say "live" or "fixed" until it is green. Full rule: top of `AGENTS.md`.

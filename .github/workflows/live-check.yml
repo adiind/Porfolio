@@ -1,0 +1,35 @@
+name: Live check
+
+# After every push to main, Cloudflare builds and serves the site. This waits until adidesign.org serves THIS commit's
+# build, then runs the deploy checks on the real site (scripts/perf/live-check.mjs): the mat lights up, every object on it
+# opens and draws, no page errors, no WebGL warnings, no missing files, byte budgets, and the phone home has no sideways
+# scroll. A red run means the live site has a regression: fix it before anything else ships. Run it by hand from the
+# Actions tab (Run workflow) at any time.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-check
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+      # waits (up to 15 min) until adidesign.org/build.txt names this commit: the build writes it (vite.config.ts buildStamp)
+      - name: Check the live site
+        run: node scripts/perf/live-check.mjs https://adidesign.org --wait-for "${{ github.sha }}"

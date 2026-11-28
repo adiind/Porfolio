@@ -29,6 +29,8 @@ export const getMonthDiff = (d1: Date, d2: Date): number => {
  */
 export const formatDate = (dateStr: string): string => {
   const date = parseDate(dateStr);
+  // a word instead of a date ("Present" on the Portfolio V2 entry) is shown as written, not as "Invalid Date"
+  if (Number.isNaN(date.getTime())) return dateStr;
   return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 };
 

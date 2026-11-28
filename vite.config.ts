@@ -149,6 +149,23 @@ function shipHeadPreloads(): Plugin {
   };
 }
 
+/**
+ * /build.txt: the commit this build was made from. The Live check (.github/workflows/live-check.yml) waits until adidesign.org
+ * serves the pushed commit's build.txt before it tests, so it never tests the build before. Any push changes it, unlike a
+ * hashed code file, which stays the same when only pictures or the phone page change.
+ */
+function buildStamp(): Plugin {
+  return {
+    name: 'build-stamp',
+    apply: 'build',
+    generateBundle() {
+      let sha = process.env.WORKERS_CI_COMMIT_SHA || process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || '';
+      if (!sha) { try { sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { sha = 'unknown'; } }
+      this.emitFile({ type: 'asset', fileName: 'build.txt', source: `${sha}\n` });
+    },
+  };
+}
+
 export default defineConfig(async ({ mode }) => {
   const env = loadEnv(mode, '.', '');
   const portfolioHistory: PortfolioHistory = await getGitHubPortfolioHistory()
@@ -162,7 +179,7 @@ export default defineConfig(async ({ mode }) => {
         // Force download with correct filename for PDFs
       },
     },
-    plugins: [react(), shipHeadPreloads(), flatHomeGithubPill(portfolioHistory), sharePreviewPages(), liveHostPageAddresses()],
+    plugins: [react(), shipHeadPreloads(), buildStamp(), flatHomeGithubPill(portfolioHistory), sharePreviewPages(), liveHostPageAddresses()],
     test: { exclude: ['**/node_modules/**', '**/.git/**', '.claude/**', 'dist/**', 'e2e/**'] },
     build: {
       rollupOptions: {
