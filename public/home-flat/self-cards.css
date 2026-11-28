@@ -95,3 +95,5 @@
 .sd-lid>.sd-bars{display:none}
 .sd-lid>.sd-feature{background:#f7f5ee;border-radius:6px;border-top:12px solid #e2283a;padding:14px 16px 18px;position:relative}
 .sd-lid>.sd-feature::before{content:"";display:block;height:26px;margin-bottom:12px;background:repeating-linear-gradient(90deg,#15171c 0 3px,transparent 3px 6px,#15171c 6px 7px,transparent 7px 11px,#15171c 11px 15px,transparent 15px 17px)}
+/* the head's two pills never wrap: on a 360 px phone "Snapdeal" squeezed the Back pill onto two lines (2026-11-28) */
+.self-story-head button,.self-story-head .self-story-full{white-space:nowrap;flex:none}
