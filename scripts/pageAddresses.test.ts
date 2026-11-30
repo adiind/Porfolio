@@ -23,6 +23,15 @@ describe('page addresses, answered as adidesign.org answers them', () => {
     expect(liveHostAnswer('/work/glyph/', has)).toEqual({ redirect: '/work/glyph' });
   });
 
+  it.each(['/work/bot', '/work/sound-youve-been-wearing'])('serves %s without a trailing slash', (address) => {
+    const entry = address.slice(1) + '/index.html';
+    const hasEntry = (file: string) => file === entry;
+    expect(liveHostAnswer(address, hasEntry)).toEqual({ serve: entry });
+    for (const suffix of ['/', '/index', '/index.html', '.html']) {
+      expect(liveHostAnswer(address + suffix, hasEntry)).toEqual({ redirect: address });
+    }
+  });
+
   it('leaves the home page and every address that is not a page file to the app', () => {
     expect(liveHostAnswer('/', has)).toBeNull();
     expect(liveHostAnswer('/work/zero-my-ai', has)).toBeNull();
@@ -54,7 +63,7 @@ describe('no shipped file asks for a .html address', () => {
     for (const file of SHIPPED.flatMap(shippedFiles).filter((name) => READ.test(name) && !SKIP.test(name))) {
       fs.readFileSync(path.join(root, file), 'utf8').split('\n').forEach((line, index) => {
         for (const [, , address] of line.matchAll(SAME_ORIGIN_HTML)) {
-          asked.push(`${file}:${index + 1} asks for "${address}". The live site answers a .html address with a 307 redirect, `
+          asked.push(`${file}:${index + 1} asks for "${address}". The live site answers a .html address with a permanent redirect, `
             + `one more round trip before the page starts. Ask for "${withoutHtml(address)}": the dev server and vite preview `
             + 'answer it as the live site does (scripts/pageAddresses.ts).');
         }

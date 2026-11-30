@@ -36,6 +36,8 @@
 
 ## Codex
 
+- 2026-11-29: Prepared permanent redirects for HTTP, www, and HTML URL variants in the portfolio Worker. Bot and Sound now use slashless URLs with matching canonicals and sitemap entries, and keep their existing asset directories. Production build and 172 tests passed. Local Wrangler checks covered all 28 sitemap pages across 220 URL cases, eight standalone aliases, and byte-for-byte delivery of 72 standalone assets. Direct Worker checks verified 55 HTTP apex targets independently of Wrangler’s local proxy. Cloudflare zone rule and production verification remain pending.
+
 - 2026-11-17: Added labeled AI-generated illustrations to Self, Snapdeal, Udaan and Schmooze cards on desktop and phone; production build and focused story checks passed.
 
 - 2026-10-27: Prepared the existing Helios V10 showcase for 3d.adidesign.org without changing HTML, model, or rendering. Connected the previously undeployed helios-3d Worker to the existing portfolio GitHub integration with a main-only scoped build trigger. JavaScript syntax, model integrity, desktop/phone rendering, overflow and replay checks passed; portfolio build and 31 tests passed. Production verification pending PR merge.

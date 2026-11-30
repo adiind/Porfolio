@@ -1,16 +1,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Connect, Plugin } from 'vite';
+import { standalonePagePath } from './standalonePages';
 
 export type HostAnswer = { serve: string } | { redirect: string } | null;
 
 /**
- * How adidesign.org's host (Cloudflare static assets, html_handling "auto-trailing-slash") answers a page address,
+ * How the portfolio Worker answers a page address,
  * given which files it holds. `null`: not a page of its own, so the caller's usual handling applies.
  */
 export function liveHostAnswer(pathname: string, has: (file: string) => boolean): HostAnswer {
   const file = pathname.replace(/^\/+/, '');
   if (file === '' || file.split('/').includes('..')) return null;
+
+  const standalone = standalonePagePath(pathname);
+  if (standalone) {
+    const entry = `${standalone.slice(1)}/index.html`;
+    if (has(entry)) return pathname === standalone ? { serve: entry } : { redirect: standalone };
+  }
 
   if (file === 'index.html' || file.endsWith('/index.html')) {
     return has(file) ? { redirect: `/${file.slice(0, -'index.html'.length)}` } : null;
@@ -36,7 +43,7 @@ function answerLikeLiveHost(folder: string): Connect.NextHandleFunction {
     const answer = liveHostAnswer(pathname, has);
     if (!answer) return next();
     if ('redirect' in answer) {
-      res.statusCode = 307;
+      res.statusCode = 308;
       res.setHeader('Location', answer.redirect + url.search);
       res.end();
       return;
