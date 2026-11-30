@@ -132,7 +132,11 @@ const out = pages.map(({ path: p, canonical, kind, title, description, image, im
 fs.writeFileSync(path.join(root, 'scripts/share/routes.generated.json'), JSON.stringify({ note: 'Written by scripts/share/make-share-images.mjs. Do not edit by hand.', pages: out }, null, 2) + '\n');
 
 // 4. The sitemap: the same addresses, home first (the alias /work/zero is not listed: it names /work/zero-my-ai as its address).
-const urls = out.filter((p) => !p.noSitemap).map((p) => `  <url>\n    <loc>${SITE}${p.path === '/' ? '/' : p.path}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>${p.path === '/' ? '1.0' : '0.8'}</priority>\n  </url>`);
+// Standalone apps serve their own HTML and are outside the Vite share-page list.
+const standalonePaths = ['/work/sound-youve-been-wearing', '/work/bot'];
+const [homePage, ...detailPages] = out.filter((page) => !page.noSitemap);
+const sitemapPaths = [homePage.path, ...standalonePaths, ...detailPages.map((page) => page.path)];
+const urls = sitemapPaths.map((pagePath) => `  <url>\n    <loc>${SITE}${pagePath}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>${pagePath === '/' ? '1.0' : '0.8'}</priority>\n  </url>`);
 fs.writeFileSync(path.join(root, 'public/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
 
 for (const p of out) console.log(`${p.path.padEnd(42)} ${p.image.padEnd(32)} ${p.fallback ? 'fallback: ' + p.why : ''}`);

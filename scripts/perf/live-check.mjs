@@ -27,7 +27,7 @@ const MAT_OBJECTS = ['Zomato', 'Snapdeal', 'Self', 'Presentations', 'Résumé'];
 // every page address the site has (scripts/share/routes.generated.json, written by the build), plus the two sub-apps,
 // opened cold at a laptop width and a phone width
 const ROUTES = JSON.parse(readFileSync(new URL('../share/routes.generated.json', import.meta.url), 'utf8')).pages.map((r) => r.path);
-const PAGES = [...ROUTES.filter((r) => r !== '/' && r !== '/mat'), '/work/bot/', '/work/sound-youve-been-wearing/'];
+const PAGES = [...ROUTES.filter((r) => r !== '/' && r !== '/mat'), '/work/bot', '/work/sound-youve-been-wearing'];
 // warnings that mean something drew wrong (a picture the graphics card refused, a texture that failed)
 // (narrow on purpose: CI's software renderer prints harmless WebGL notices, such as the software fallback, that must not fail)
 const BAD_WARNING = /INVALID_(VALUE|OPERATION|ENUM)|GL_INVALID|bad image data|CONTEXT_LOST/i;

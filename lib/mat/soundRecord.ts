@@ -16,7 +16,7 @@ export const RECORD_LAY = { x: 936, y: 150, turn: 0 } as const;
 /** What the splash and the click need, as a case-study card's (caseStudyHandoff.openCaseStudy). `band`: the mat's blue. */
 export const SOUND_RECORD = {
   id: 'sound-youve-been-wearing',
-  href: '/work/sound-youve-been-wearing/',
+  href: '/work/sound-youve-been-wearing',
   title: "The Sound You've Been Wearing",
   partner: 'Interactive 3D board',
   band: '#1b62d4',
@@ -146,4 +146,4 @@ export function soundSpin(s: number): { ang: number; w: number } {
   return { ang: a1 + delta * (1 - (1 - y) ** (power + 1)), w: W * (1 - y) ** power };
 }
 /** The board is a page of its own (public/work/sound-youve-been-wearing/), kept in an iframe at this address with ?embed=1. */
-export const RECORD_EMBED_SRC = `${'/work/sound-youve-been-wearing/'}?embed=1`;
+export const RECORD_EMBED_SRC = `${SOUND_RECORD.href}?embed=1`;

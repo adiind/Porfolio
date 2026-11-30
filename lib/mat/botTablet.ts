@@ -6,7 +6,7 @@
  */
 export const BOT_TABLET = {
   id: 'bot:tablet',
-  href: '/work/bot/',
+  href: '/work/bot',
   title: 'Bot',
   /** the click target: its middle and width in the stage's pixels (its 1440 by 900 frame, which the slanted camera shows a little lower and shorter). It boxes the whole drawn thing, on the clear mat right of the yellow record, under the Work label and above the clipboards */
   lay: { x: 1110, y: 168, w: 104 },
