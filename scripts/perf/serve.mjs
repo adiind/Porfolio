@@ -9,6 +9,8 @@ http.createServer((req, res) => {
   let file = path.join(root, p);
   if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
   try { if (fs.statSync(file).isDirectory()) file = path.join(file, 'index.html'); } catch {}
+  // The production host serves /work/name.html (including embedded stories) at /work/name.
+  if (!path.extname(p) && !fs.existsSync(file) && fs.existsSync(file + '.html')) file += '.html';
   if (!fs.existsSync(file)) { if (path.extname(p)) { res.writeHead(404).end('not found'); return; } file = path.join(root, 'index.html'); }
   const st = fs.statSync(file); const ext = path.extname(file).slice(1).toLowerCase(); const etag = `"${st.size}-${Math.round(st.mtimeMs)}"`;
   const head = { 'Content-Type': types[ext] || 'application/octet-stream', ETag: etag, 'Cache-Control': p.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'public, max-age=0, must-revalidate' };

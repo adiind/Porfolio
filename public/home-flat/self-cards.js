@@ -6,10 +6,11 @@
   dialog.innerHTML = '<div class="self-story-head"><button type="button" class="self-story-back" aria-label="Back from Self story">← Back</button><strong>Self</strong><a class="self-story-full" href="/experience/self-xyz">Full page ↗</a></div><div class="self-story-track" role="region" tabindex="0" aria-label="Self story cards"></div><p class="self-story-hint">Swipe to read the cards</p>';
   document.body.appendChild(dialog);
   var track = dialog.querySelector('.self-story-track');
+  var hint = dialog.querySelector('.self-story-hint');
   var returnTo = null;
   var cached = {};
   var request = 0;
-  function close() { request++; if (!dialog.open) { returnTo = null; return; } dialog.close(); if (returnTo) returnTo.focus(); returnTo = null; }
+  function close() { request++; if (!dialog.open) { returnTo = null; return; } dialog.close(); if (returnTo) returnTo.focus({ preventScroll: true }); returnTo = null; }
   function make(tag, cls, text) { var el = document.createElement(tag); el.className = cls; el.textContent = text; return el; }
   function render(cards, type) {
     track.replaceChildren();
@@ -142,7 +143,20 @@
     var full = dialog.querySelector('.self-story-full');
     full.href = '/experience/' + (type === 'self' ? 'self-xyz' : type); full.setAttribute('aria-label', names[type] + ': open the full page');
     var scrollable = type === 'zomato' || type === 'snapdeal';
-    if (scrollable && !scrolls[type]) {
+    if (!dialog.open) {
+      if (!restore) history.pushState({ selfStory: true }, '', '#experience-' + type);
+      dialog.showModal();
+    }
+    var waitingForPapers = scrollable && !scrolls[type];
+    if (waitingForPapers || (!scrollable && !cached[type])) {
+      delete dialog.dataset.scroll;
+      delete track.dataset.scroll;
+      hint.hidden = true;
+      var status = make('p', 'mat-load-status', 'Loading story…');
+      status.setAttribute('role', 'status');
+      track.replaceChildren(status);
+    }
+    if (waitingForPapers) {
       try { var papers = await fetch('/home-flat/' + type + '-scroll.json'); if (papers.ok) scrolls[type] = await papers.json(); } catch (_) { /* the cards below stand in */ }
       if (ticket !== request) return;
     }
@@ -151,12 +165,25 @@
     track.setAttribute('aria-label', names[type] + (asScroll ? (type === 'zomato' ? ' work, from his rider\u2019s bag' : ' work, from his courier bag') : ' story cards'));
     if (!asScroll && !cached[type]) {
       try { var response = await fetch('/data/' + type + '-story.json'); if (!response.ok) throw Error('unavailable'); cached[type] = await response.json(); }
-      catch (_) { if (ticket === request) track.textContent = 'The story could not be loaded. Please try again.'; }
+      catch (_) {
+        if (ticket !== request) return;
+        var message = make('p', 'mat-load-error', 'Couldn’t load this story. ');
+        message.setAttribute('role', 'status');
+        var retry = make('button', 'mat-load-retry', 'Try again');
+        retry.type = 'button';
+        retry.addEventListener('click', function () {
+          dialog.querySelector('.self-story-back').focus();
+          void open(link, type, true);
+        });
+        message.appendChild(retry);
+        track.replaceChildren(message);
+        return;
+      }
     }
     if (ticket !== request) return;
     if (asScroll) (type === 'zomato' ? renderScroll : renderSnapdeal)(scrolls[type]); else if (cached[type]) render(cached[type], type);
+    hint.hidden = asScroll;
     track.scrollLeft = 0; track.scrollTop = 0;
-    if (!dialog.open) { if (!restore) history.pushState({ selfStory: true }, '', '#experience-' + type); dialog.showModal(); }
     if (link && link.classList.contains('bx-rescue')) { var rc = track.querySelector('[data-card="rescue"]'); if (rc) rc.scrollIntoView({ inline: 'start', block: asScroll ? 'start' : 'nearest' }); }
   }
   document.addEventListener('click', function (event) {
