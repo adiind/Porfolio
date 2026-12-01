@@ -201,31 +201,12 @@ function expectClearExit(layout: NonNullable<Layout>, where: string) {
 /** Home: "/", or the flat home that index.tsx sends "/" to in a browser that cannot take the 3D home (headless Chromium). */
 const atHome = (url: URL) => url.pathname === '/' || url.pathname === '/home-flat/';
 
-/**
- * Failures this test found on main when it was written (2026-11-24), left for the page owner to fix. Each case is marked
- * as expected to fail, so CI stays green while it fails and turns red once it passes: then delete its line here.
- */
-const KNOWN_FAILURES: { id: string; width?: number; test: 'exit' | 'escape'; why: string }[] = [
-  {
-    id: 'mcdonalds-interaction-design', width: 1440, test: 'exit',
-    why: 'Squad Up story: after scrolling, its "Full case study" link (top left, inside the iframe) sits under the Back pill',
-  },
-  {
-    id: 'mcdonalds-interaction-design', test: 'escape',
-    why: 'Squad Up story: once a click puts focus inside the iframe, Escape does nothing (unlock.js only listens during its intro)',
-  },
-];
-const knownFailure = (id: string, width: number, kind: 'exit' | 'escape') =>
-  KNOWN_FAILURES.find((f) => f.id === id && f.test === kind && (f.width === undefined || f.width === width))?.why;
-
 for (const viewport of VIEWPORTS) {
   test.describe(`${viewport.width}x${viewport.height}`, () => {
     test.use({ viewport });
 
     for (const id of ids) {
       test(`/work/${id}: the exit is clear while scrolling and a click on it goes home`, async ({ page }) => {
-        const known = knownFailure(id, viewport.width, 'exit');
-        test.fail(Boolean(known), known);
         await openCaseStudy(page, id);
         expectClearExit(await settledLayout(page), 'on arrival');
 
@@ -241,8 +222,6 @@ for (const viewport of VIEWPORTS) {
       });
 
       test(`/work/${id}: Escape goes home, on arrival and after a click in the story`, async ({ page, context }) => {
-        const known = knownFailure(id, viewport.width, 'escape');
-        test.fail(Boolean(known), known);
         await openCaseStudy(page, id);
         await page.keyboard.press('Escape');
         await expect(page).toHaveURL(atHome);

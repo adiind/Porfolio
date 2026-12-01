@@ -60,27 +60,42 @@ const McDonaldsProjectDetail: React.FC<{ project: Project; onClose: () => void }
       setProgress(nextProgress);
       setActiveSection(nextSection);
     };
+    const handleStoryKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.repeat) return;
+      // The story's screen viewer and unlock animation handle their own Escape.
+      if (frame?.contentDocument?.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      onClose();
+    };
     const attach = () => {
       const frameWindow = frame?.contentWindow;
       const frameDocument = frame?.contentDocument;
       if (frameDocument?.head && !frameDocument.getElementById('portfolio-tracker-clearance')) {
         const style = frameDocument.createElement('style');
         style.id = 'portfolio-tracker-clearance';
-        style.textContent = '@media (min-width: 1024px) { #main { padding-inline-start: clamp(170px, 15vw, 220px); padding-top: 56px; } }';
+        style.textContent = `@media (min-width: 1024px) {
+          #main { padding-inline-start: clamp(170px, 15vw, 220px); padding-top: 56px; }
+          html.pin .intro-skip { left: max(var(--lead, 0px), clamp(170px, 15vw, 220px)); }
+        }`;
         frameDocument.head.appendChild(style);
       }
+      frameWindow?.addEventListener('keydown', handleStoryKey);
       frameWindow?.addEventListener('scroll', sync, { passive: true });
       sync();
       return frameWindow;
     };
     let frameWindow = attach();
-    const onLoad = () => { frameWindow?.removeEventListener('scroll', sync); frameWindow = attach(); };
+    const detach = () => {
+      frameWindow?.removeEventListener('scroll', sync);
+      frameWindow?.removeEventListener('keydown', handleStoryKey);
+    };
+    const onLoad = () => { detach(); frameWindow = attach(); };
     frame?.addEventListener('load', onLoad);
     return () => {
       frame?.removeEventListener('load', onLoad);
-      frameWindow?.removeEventListener('scroll', sync);
+      detach();
     };
-  }, []);
+  }, [onClose]);
 
   return (
     <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={project.hero.title} className="fixed inset-0 z-[100] bg-[#050505] focus:outline-none max-sm:bg-[linear-gradient(90deg,#f6e6c7_0%,#f7e7c9_50%,#f6eddc_100%)]">

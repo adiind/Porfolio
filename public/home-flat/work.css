@@ -51,3 +51,40 @@
 /* ---- the profile dialog's one Back pill, top left (2026-11-17), like the story dialog's ---- */
 .mat-profile-dialog header{justify-content:flex-start;gap:14px}
 .mat-profile-dialog header .profile-back{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#0b0e16;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 8px 18px -10px rgba(0,0,0,.6)}
+
+/* A small paper label until a story or profile has its own content. */
+.mat-load-status, .mat-load-error {
+  align-self: flex-start;
+  width: fit-content;
+  margin: 12px 0;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: #fbf6ea;
+  color: #18204f;
+  font: 550 15px/1.5 Geist, system-ui, sans-serif;
+}
+.mat-load-status::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 10px;
+  border: 2px solid #bfcae0;
+  border-top-color: #204ea2;
+  border-radius: 50%;
+  vertical-align: -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mat-load-status::before { animation: mat-loading-turn .85s linear infinite; }
+  @keyframes mat-loading-turn { to { transform: rotate(1turn); } }
+}
+.mat-load-retry {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.mat-profile-dialog header .profile-back { width: auto; white-space: nowrap; }

@@ -36,6 +36,10 @@
 
 ## Codex
 
+- 2026-12-01: Fixed Squad Up’s Back/Full case study overlap and Escape after clicking inside the story. Enabled the three previously expected browser-test failures and made the local release-check server resolve extensionless story addresses like production.
+
+- 2026-12-01: Phone experience stories and the profile now open as soon as tapped, with a paper loading label, Back during loading, and an in-place retry on failure. Profile links also reopen with browser Forward. The phone home uses the existing compressed Geist font. Added slow, failed and interrupted request checks for both dialogs.
+
 - 2026-11-29: Prepared permanent redirects for HTTP, www, and HTML URL variants in the portfolio Worker. Bot and Sound now use slashless URLs with matching canonicals and sitemap entries, and keep their existing asset directories. Production build and 172 tests passed. Local Wrangler checks covered all 28 sitemap pages across 220 URL cases, eight standalone aliases, and byte-for-byte delivery of 72 standalone assets. Direct Worker checks verified 55 HTTP apex targets independently of Wrangler’s local proxy. Cloudflare zone rule and production verification remain pending.
 
 - 2026-11-17: Added labeled AI-generated illustrations to Self, Snapdeal, Udaan and Schmooze cards on desktop and phone; production build and focused story checks passed.
