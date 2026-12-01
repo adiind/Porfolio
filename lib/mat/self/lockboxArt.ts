@@ -76,14 +76,18 @@ export function selfWord(logo: HTMLImageElement, heightPx: number, ink: string):
  * `wordCm` tall, its middle at `wordCy` (negative: toward the front).
  * Returns the colour (paint, the near-black ink of the mark and the word, light wear, the shade round the lock's ring) and
  * the height map of the pressed mark.
+ *
+ * The lid's two pictures, each drawn when asked for (the layer draws one a frame: together they held a frame of the
+ * room's light coming up for too long).
  */
-export function drawLidTop(o: { px: number; side: number; markCm: number; markCy: number; lockCm: number; wordCm: number; wordCy: number; mark: HTMLImageElement; logo: HTMLImageElement }): { color: HTMLCanvasElement; height: HTMLCanvasElement } {
+export function lidTopSteps(o: { px: number; side: number; markCm: number; markCy: number; lockCm: number; wordCm: number; wordCy: number; mark: HTMLImageElement; logo: HTMLImageElement }): { height(): HTMLCanvasElement; color(): HTMLCanvasElement } {
   const S = Math.round(o.side * o.px); const P = o.px;
   const rand = seeded(11);
   const ms = Math.round(o.markCm * P); const mx = (S - ms) / 2; const my = S / 2 - o.markCy * P - ms / 2;
   const lx = S / 2; const ly = S / 2 - o.markCy * P; // the lock's middle, on the canvas
   const mask = markMask(o.mark, ms);
 
+  const drawHeight = () => {
   // ---- the height map: the brackets pressed up out of the sheet, with soft shoulders (about 2 mm)
   const { c: height, g: hg } = make(S, S);
   hg.fillStyle = '#000'; hg.fillRect(0, 0, S, S);
@@ -91,6 +95,9 @@ export function drawLidTop(o: { px: number; side: number; markCm: number; markCy
   hg.drawImage(mask, mx, my, ms, ms);
   hg.filter = 'none';
 
+    return height;
+  };
+  const drawColour = () => {
   // ---- the colour
   const { c, g } = make(S, S);
   // 1. the base material: the paint, very faintly mottled where the coat ran thicker or thinner
@@ -156,8 +163,11 @@ export function drawLidTop(o: { px: number; side: number; markCm: number; markCy
     g.lineWidth = 0.4 + rand() * 0.9;
     g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * len * 0.5 + (rand() - 0.5) * 6, y + Math.sin(a) * len * 0.5 + (rand() - 0.5) * 6, x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke();
   }
-  return { color: c, height };
+    return c;
+  };
+  return { height: drawHeight, color: drawColour };
 }
+
 
 /** Dark felt, tileable (`size` px square): a deep green-black with fine fibres lying every way. */
 export function drawFelt(size: number): HTMLCanvasElement {

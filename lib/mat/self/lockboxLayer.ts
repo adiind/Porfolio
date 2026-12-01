@@ -21,7 +21,7 @@ import {
   NoColorSpace, PerspectiveCamera, PlaneGeometry, RepeatWrapping, RingGeometry, ShaderMaterial, Texture, Vector2, Vector3, Vector4,
 } from 'three';
 import type { MatLayer, MatLayerContext } from '../../flipbook/matLayer';
-import { BLACK, LOCK_MINT, PAINT, STEEL, drawBezel, drawBossFace, drawFelt, drawLidTop, loadPicture } from './lockboxArt';
+import { BLACK, LOCK_MINT, PAINT, STEEL, drawBezel, drawBossFace, drawFelt, lidTopSteps, loadPicture } from './lockboxArt';
 
 const cm = (v: number) => v / 38;
 
@@ -448,18 +448,27 @@ export function createLockboxLayer(opts: { x: number; y: number; /** radians, co
     return m;
   };
 
-  function build(c: MatLayerContext, mark: HTMLImageElement, logo: HTMLImageElement) {
+  /** the box's drawn surfaces, made a frame ahead of its meshes (attach) */
+  type Art = { lid: { color: HTMLCanvasElement; height: HTMLCanvasElement }; felt: HTMLCanvasElement; boss: HTMLCanvasElement; bezel: HTMLCanvasElement };
+  const FACE_R = S.bossR - S.bossTopR;
+  // (44 px a centimetre, a 1144 px lid: at 90 the build took 0.18 s of solid work just before the room lights, and the
+  // light came up a third of a second later; the box is at most about 770 px wide on screen, in the dark of its play)
+  const lidSteps = (mark: HTMLImageElement, logo: HTMLImageElement) => lidTopSteps({ px: 44, side: S.W, markCm: S.mark, markCy: S.markCy, lockCm: S.bezelOut, wordCm: S.word, wordCy: S.wordCy, mark, logo });
+  const drawSmall = () => ({ felt: drawFelt(512), boss: drawBossFace(512, FACE_R), bezel: drawBezel(512, S.bezelOut) });
+  /** every picture the box wears, to send to the graphics card one a frame before it is shown */
+  const pictures: Texture[] = [];
+
+  function build(c: MatLayerContext, art: Art) {
     const k = cm(1); // centimetres to table units: every shape is drawn in cm and scaled by k
     /** a low dome of radius R and height h, rising along +z from z 0 (rivets, screw heads) */
     const dome = (R: number, h: number) => sweep(circleRing(R, 20), Array.from({ length: 6 }, (_, i) => { const a = (i / 5) * (Math.PI / 2); return [R * Math.cos(a) - R, h * Math.sin(a)] as P2; }), k);
-    // (56 px a centimetre, a 1456 px lid: at 90 the build took 0.18 s of solid work just before the room lights, and the
-    // light came up a third of a second later; the box is at most about 770 px wide on screen)
-    const lidTopArt = drawLidTop({ px: 56, side: S.W, markCm: S.mark, markCy: S.markCy, lockCm: S.bezelOut, wordCm: S.word, wordCy: S.wordCy, mark, logo });
+    const lidTopArt = art.lid;
     const lidColor = tex(lidTopArt.color); const lidHeight = tex(lidTopArt.height);
-    const felt = tex(drawFelt(512), true);
-    const faceR = S.bossR - S.bossTopR;
-    const bossFace = tex(drawBossFace(512, faceR));
-    const bezelArt = tex(drawBezel(512, S.bezelOut));
+    const felt = tex(art.felt, true);
+    const faceR = FACE_R;
+    const bossFace = tex(art.boss);
+    const bezelArt = tex(art.bezel);
+    pictures.push(lidColor, lidHeight, felt, bossFace, bezelArt);
     const ring = rrectRing(HW, HW, S.Rc, 6);
     const black = mat({ kind: 2, base: BLACK });
     const graphite = mat({ kind: 2, base: '#2b3431' });
@@ -653,10 +662,33 @@ export function createLockboxLayer(opts: { x: number; y: number; /** radians, co
       ctx = c;
       // (its 0.1 s of solid work is done in the first dark instant of the room's light coming up, never just before it:
       // there it held the light back, measured)
-      Promise.all([loadPicture('/images/self-mark.svg'), loadPicture('/images/self-logo.svg'), opts.after])
-        .then(([mark, logo]) => { if (ctx !== c) return; const t0 = performance.now(); build(c, mark, logo); performance.measure('self-box-build', { start: t0 }); c.invalidate(); })
-        .catch((error: unknown) => { console.error('The Self lockbox could not be built', error); })
-        .then(resolve);
+      // And it is spread over frames, each a short piece (the engine counts at most 50 ms of a frame toward the light, so
+      // one long frame holds the light back by what it runs over): the lid's two pictures, the small pictures, the meshes
+      // (unseen), their shaders compiled off the page, each picture sent to the graphics card, and only then shown.
+      const next = () => new Promise<void>((done) => requestAnimationFrame(() => done()));
+      (async () => {
+        const [mark, logo] = await Promise.all([loadPicture('/images/self-mark.svg'), loadPicture('/images/self-logo.svg'), opts.after]);
+        if (ctx !== c) return;
+        const t0 = performance.now();
+        const steps = lidSteps(mark, logo);
+        const lid = { height: steps.height(), color: null as unknown as HTMLCanvasElement };
+        await next();
+        lid.color = steps.color();
+        await next();
+        const small = drawSmall();
+        await next();
+        if (ctx !== c) return;
+        root.visible = false;
+        build(c, { lid, ...small });
+        shadows.forEach((s) => { s.mesh.visible = false; });
+        await next();
+        await c.renderer.compileAsync(root, new PerspectiveCamera(), c.scene).catch(() => undefined);
+        for (const picture of pictures) { if (ctx !== c) return; c.renderer.initTexture(picture); await next(); }
+        if (ctx !== c) return;
+        root.visible = true; shadows.forEach((s) => { s.mesh.visible = true; });
+        performance.measure('self-box-build', { start: t0 });
+        c.invalidate();
+      })().catch((error: unknown) => { console.error('The Self lockbox could not be built', error); }).then(resolve);
     },
     update(_dt, camera) {
       if (viewMode === 'close') {
