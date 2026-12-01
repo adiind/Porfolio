@@ -71,18 +71,6 @@
     scrollTrigger: { trigger: '.scene', start: 'top 80%', end: 'top 15%', scrub: 0.6 },
   });
 
-  /* ── Illustrations: unmask on entry, drift slower than the page ── */
-  $$('.story-art').filter(f => !f.closest('.beat-scenes')).forEach(fig => {
-    gsap.fromTo(fig, { clipPath: 'inset(12% 8% 12% 8% round 24px)' }, {
-      clipPath: 'inset(0% 0% 0% 0% round 24px)', ease: 'none',
-      scrollTrigger: { trigger: fig, start: 'top 98%', end: 'top 40%', scrub: true },
-    });
-    gsap.fromTo($('img', fig), { yPercent: -7, scale: 1.16 }, {
-      yPercent: 7, scale: 1.16, ease: 'none',
-      scrollTrigger: { trigger: fig, start: 'top bottom', end: 'bottom top', scrub: true },
-    });
-  });
-
   /* ── 03 Synthesis: the relay phone turns to face the reader ── */
   const relayPhone = $('.relay-phone');
   gsap.fromTo(relayPhone, { rotationY: -18, rotationX: 10, y: 60, transformPerspective: 1300 }, {
@@ -106,20 +94,6 @@
   gsap.to($$('.w', line), {
     opacity: 1, stagger: 0.15, ease: 'none',
     scrollTrigger: { trigger: line, start: 'top 82%', end: 'top 38%', scrub: true },
-  });
-
-  /* ── 04 Exploration: three directions narrow to one service ── */
-  mm.add(DESK, () => {
-    gsap.timeline({ scrollTrigger: { trigger: '.funnel', start: 'top 78%', end: 'bottom 62%', scrub: 0.6 } })
-      .from('.f-a li', { x: -24, autoAlpha: 0, stagger: 0.12, duration: 0.4 })
-      .fromTo('.f-j1', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.5 })
-      .from(['.f-h2', '.f-b li'], { x: -24, autoAlpha: 0, stagger: 0.12, duration: 0.4 })
-      .fromTo('.f-j2', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.5 })
-      .from(['.f-h3', '.funnel-1'], { scale: 0.88, x: -20, autoAlpha: 0, stagger: 0.1, duration: 0.55, transformOrigin: '0 50%' });
-  });
-  mm.add(PHONE, () => {
-    gsap.from('.funnel > *', { y: 18, autoAlpha: 0, stagger: 0.06, duration: 0.8, ease: 'expo.out',
-      scrollTrigger: { trigger: '.funnel', start: 'top 85%', once: true } });
   });
 
   /* ── Light to dark and back: the night panel opens to full bleed, then closes ── */
@@ -152,11 +126,6 @@
   const hint = (i, on) => { recipeButtons[i]?.classList.toggle('hint', on); exits[i]?.classList.toggle('hint', on); };
   let asked = false;
   mm.add(STICKY, () => {
-    // The scene illustration slowly settles across the whole segment.
-    gsap.fromTo('.beat-scenes img', { scale: 1.14, yPercent: -3 }, {
-      scale: 1, yPercent: 3, ease: 'none',
-      scrollTrigger: { trigger: climax, start: 'top top', end: 'bottom bottom', scrub: true },
-    });
     // The cart fills with the scroll, between the cart beat and the ask (cc.js stage 3).
     ScrollTrigger.create({
       trigger: climax, start: 'top top', end: 'bottom bottom',

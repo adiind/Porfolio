@@ -55,7 +55,7 @@
     const pts = stages.map((s, i) => {
       if (vertical) {
         const d = $('.journey-dot', s).getBoundingClientRect();
-        const x = 12 + norm[i] * 22;
+        const x = 8 + norm[i] * 8;
         s.style.setProperty('--dot-x', `${x - 14 - parseFloat(getComputedStyle(list).paddingLeft)}px`);
         return [x, d.top + d.height / 2 - C.top];
       }

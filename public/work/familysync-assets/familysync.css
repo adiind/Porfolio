@@ -727,7 +727,6 @@ html.lenis,html.lenis body{height:auto}
   .moving .stack .ui-logo{position:relative}
   .moving .c-spawn .ui-logo::after{content:"";position:absolute;inset:-6px;border-radius:19px;border:2px solid transparent;border-top-color:#5f8fd0;border-right-color:#5f8fd0;opacity:0;transition:opacity .3s}
   .moving .s0 .c-spawn .ui-logo::after{opacity:1;animation:spin 1s linear infinite}
-  .moving .s1 .c-spawn .ui-logo{animation:pop .5s var(--spring)}
   .moving .s0 .task-indicator{animation:nextdot 1s ease-in-out infinite}
   .moving .stack .task-check{display:inline-block;transform:scale(0);transition:transform .55s var(--spring) .45s}
   .moving .s2 .c-soup .task-check,.moving .s3 .c-soup .task-check{transform:none}

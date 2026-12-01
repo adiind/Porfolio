@@ -15,11 +15,11 @@
   };
   window.__rests = rests;
   const engine = ScrollSettle.init({ rests, enabled: () => !root.classList.contains('still') });
-  root.style.setProperty('--ss-bg', '#0d1b33'); root.style.setProperty('--ss-accent', '#3e76c2'); root.style.setProperty('--ss-font', '"Geist", system-ui, sans-serif'); root.style.setProperty('--ss-lift', '76px');
+  root.style.setProperty('--ss-bg', '#0d1b33'); root.style.setProperty('--ss-accent', '#3e76c2'); root.style.setProperty('--ss-font', '"Geist", system-ui, sans-serif'); root.style.setProperty('--ss-lift', '16px');
   const total = () => Math.max(1, root.scrollHeight - innerHeight);
   ScrollSettle.pill({
     progress: () => scrollY / total(),
-    show: () => scrollY > 120 && scrollY < total() - innerHeight * 0.5,
+    show: () => [scene, climax].some((el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.top <= 1 && -r.top < innerHeight * 0.25; }),
     onClick: engine.advance,
   });
 })();

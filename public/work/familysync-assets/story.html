@@ -18,6 +18,48 @@
   style reference; provenance and source text are in review/familysync-polish/.
 -->
 <link rel="stylesheet" href="familysync.css">
+<style>
+.xp{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:stretch}
+.xp-col{display:flex;flex-direction:column;justify-content:space-around;gap:16px}.xp-col .tag{margin:0}
+.xp figure{margin:0}.xp img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block;border-radius:14px}
+.xp figcaption{margin-top:8px;font-size:15px;font-weight:500;line-height:1.25}
+.xp-last{justify-content:flex-start}
+@media(min-width:861px){.explore#exploration{padding-block:64px}.explore#exploration .explore-lead{margin-bottom:28px}.explore#exploration h2{font-size:44px}.xp-col{justify-content:flex-start;gap:12px}.xp-col:first-child img{width:min(100%,24vh)}.xp-col:nth-child(2) img{width:min(100%,38vh)}.xp figcaption{margin-top:6px}}
+.xp-last .xp-service{margin:auto 0;background:var(--navy,#173b79);color:#dfe8f7;border-radius:24px;padding:26px 28px;font-size:17px;line-height:1.4}
+.xp-service b{display:block;font-weight:500;font-size:28px;letter-spacing:-.03em;color:#fff;margin:14px 0 6px}
+.xp-service .avatar{background:#fff;color:#173b79}
+@media(max-width:860px){.xp{grid-template-columns:minmax(0,1fr);gap:28px}
+ .xp-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.xp-col .tag{grid-column:1/-1}
+ .xp-col:first-child{grid-template-columns:repeat(3,minmax(0,1fr))}.xp-col:first-child img{width:100%}
+ .xp-col:first-child figcaption{font-size:13px}.xp-last{display:block}.xp-last .xp-service{margin-top:12px}}
+</style>
+<style id="fixes">
+.moving .c-spawn .ui-logo::after{content:none}
+.c-spawn .task-indicator{width:20px;height:20px;box-sizing:border-box;position:relative;background:none;border:2.5px solid rgba(40,92,160,.18);border-top-color:#285ca0}
+.moving .s0 .c-spawn .task-indicator{animation:spin .8s linear infinite}
+.s1 .c-spawn .task-indicator,.s2 .c-spawn .task-indicator,.s3 .c-spawn .task-indicator,.s4 .c-spawn .task-indicator,.still .c-spawn .task-indicator{border:0;background:#2f8a43;animation:none}
+.s1 .c-spawn .task-indicator::after,.s2 .c-spawn .task-indicator::after,.s3 .c-spawn .task-indicator::after,.s4 .c-spawn .task-indicator::after,.still .c-spawn .task-indicator::after{content:"";position:absolute;left:7px;top:4px;width:4px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+</style>
+<style id="fixes-layout">
+.moving .stack .thread{transform:none;clip-path:inset(0 0 100% 0);transition:clip-path .9s var(--ease)}
+.moving .s2 .thread{clip-path:inset(0 0 66.7% 0)}.moving .s3 .thread{clip-path:inset(0 0 33.3% 0)}.moving .sc .thread{clip-path:inset(0)}
+.stack{margin-inline:0}@media(min-width:861px){.c-recipe{right:auto;left:0}}
+@media(max-width:1023px){html.fs-embedded .scene-inner,html.fs-embedded .climax-inner{top:101px;height:calc(100svh - 101px)}}
+.research#research{display:block}.research#research .research-lead{max-width:760px;margin-bottom:48px;position:static}
+.research#research .findings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+@media(max-width:860px){.research#research .findings{grid-template-columns:minmax(0,1fr);gap:0}}
+.beat-scenes .art-home img{object-position:50% 23%}.beat-scenes .art-kitchen img{object-position:50% 22%}
+</style>
+<style id="fixes-more">.r2-pickup{display:block;width:100%;height:auto;margin-top:16px;border-radius:16px}
+@media(min-width:861px) and (max-height:820px){.explore#exploration{padding-block:32px}.explore#exploration .explore-lead{margin-bottom:16px}.explore#exploration h2{font-size:32px}.xp-col:first-child img{width:min(100%,22vh)}.xp-col:nth-child(2) img{width:min(100%,34vh)}.xp figcaption{font-size:13px}}</style>
+<style id="fixes-plates">
+.fs-plate{margin:0;border-radius:22px;overflow:hidden;box-shadow:0 0 0 8px #a46a4124,0 40px 80px -48px #3a2a22aa}
+.fs-plate img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.fs-dinner{width:min(100%,820px);margin:8px 0 56px}
+.fs-night{margin-top:36px}
+@media(min-width:861px){.tension .fs-night{grid-column:1;grid-row:4;margin-top:40px;width:100%}.tension .art-work{grid-row:1/5}}
+@media(max-width:860px){.fs-plate{border-radius:16px;box-shadow:0 0 0 6px #a46a4124}.fs-dinner{margin:4px 0 36px}}
+</style>
 </head>
 <body>
 
@@ -111,8 +153,8 @@
     <p class="kicker">02 · Research</p>
     <h2 id="h-research">We started with the afternoons that went wrong.</h2>
     <p>Interviews with caregivers about recent child-health emergencies. Two findings set the rules for everything after.</p>
-  </div><figure class="section-atmosphere atmosphere-research"><img src="assets/scenes/research-pass3.webp" alt="" loading="lazy"></figure>
-<figure class="story-art art-pickup"><img loading="lazy" src="assets/scenes/pickup.webp" alt="Illustrated school pickup: a grandmother meets Leo at the school entrance."></figure>
+  </div>
+
   <!-- frame 85 -->
   <ol class="findings">
     <li class="reveal"><span class="tag">Care vs control</span><p>People want an agent that feels caring and proactive, but still keeps them in control.</p></li>
@@ -126,7 +168,7 @@
     <div class="lead-row"><div class="synth-lead reveal">
       <p class="kicker">03 · Synthesis</p>
       <h2 id="h-synth">Three principles. Each one is a handoff.</h2>
-    </div><figure class="story-art scene-plate plate-synthesis"><img loading="lazy" src="assets/scenes/synthesis-pass3.webp" alt="Illustrated family entryway: coats, a child’s school backpack and keys by the door."></figure></div>    <div class="relay">
+    </div></div>    <div class="relay">
       <figure class="relay-item r1 reveal">
         <figcaption>
           <p class="handoff"><b>1</b>Stacy <i></i> FamilySync</p>
@@ -144,7 +186,7 @@
         </figcaption>
         <!-- frame 43, node 94:3551 -->
 <article class="ui-card "><div class="ui-head"><span class="ui-logo"><svg viewBox="0 0 106.953 136.365" aria-hidden="true"><use href="#fs-mark"/></svg></span><div><b>FAMILYSYNC</b><span>Care Request</span></div><time>now</time></div><h4>Pickup request for Leo</h4><label class="slide-accept"><span>Slide left to accept the request</span><input type="range" min="0" max="100" value="100" aria-label="Slide left to accept the request" data-slide-accept></label><p class="accept-result" hidden>Pickup request for Leo accepted</p></article>
-      </figure>
+      <img class="r2-pickup" src="assets/scenes/pickup.webp" width="1536" height="1024" alt="Illustrated school pickup: Leo runs to his grandmother."></figure>
       <figure class="relay-item r3 reveal">
         <figcaption>
           <p class="handoff"><b>3</b>Cynthia <i></i> Stacy and Robert</p>
@@ -161,7 +203,7 @@
     <div class="wrap">
       <p class="tag">The tension</p>
       <p class="tension-line">Automation can create checking work.</p>
-      <p class="tension-sub">If a parent has to verify everything the agent did, it has handed them a second job. So each handoff ends in one clear ask that a person answers.</p><figure class="story-art art-work"><img loading="lazy" src="assets/scenes/work.webp" alt="Illustrated parent at work receiving a nudge during a meeting."></figure><figure class="story-art scene-plate plate-tension"><img loading="lazy" src="assets/scenes/tension-pass3.webp" alt="Illustrated meeting table with a notebook and a phone waiting face down."></figure>
+      <p class="tension-sub">If a parent has to verify everything the agent did, it has handed them a second job. So each handoff ends in one clear ask that a person answers.</p><figure class="story-art art-work"><img loading="lazy" src="assets/scenes/work.webp" alt="Illustrated parent at work receiving a nudge during a meeting."></figure><figure class="fs-plate fs-night"><img loading="lazy" width="1200" height="800" src="assets/scenes/tension-night.webp" alt="Illustrated: late at night, Stacy sits at the kitchen table with her hand on her forehead, checking her phone beside a laptop and a pile of papers."></figure>
     </div>
   </div>
 </section>
@@ -171,28 +213,7 @@
   <div class="lead-row"><div class="explore-lead reveal">
     <p class="kicker">04 · Exploration</p>
     <h2 id="h-explore">Three directions, two concepts, one service.</h2>
-  </div><figure class="story-art scene-plate plate-exploration"><img loading="lazy" src="assets/scenes/exploration-pass3.webp" alt="Illustrated design desk with sketch paper, pencils and building blocks in afternoon light."></figure></div>  <div class="funnel reveal">
-    <p class="tag f-h1">3 directions</p>
-    <ul class="f-list f-a">
-      <li>Wait-time updates</li>
-      <li>Monitoring</li>
-      <li>Calendar support</li>
-    </ul>
-    <svg class="f-join f-j1" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 16.7 C 50 16.7, 50 25, 100 25"/><path d="M0 50 C 50 50, 50 25, 100 25"/>
-      <path d="M0 50 C 50 50, 50 75, 100 75"/><path d="M0 83.3 C 50 83.3, 50 75, 100 75"/>
-    </svg>
-    <p class="tag f-h2">2 concepts</p>
-    <ul class="f-list f-b">
-      <li>Concept one</li>
-      <li>Concept two</li>
-    </ul>
-    <svg class="f-join f-j2" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 25 C 50 25, 50 50, 100 50"/><path d="M0 75 C 50 75, 50 50, 100 50"/>
-    </svg>
-    <p class="tag f-h3">1 service</p>
-    <p class="funnel-1"><span class="avatar"><svg><use href="#fs-mark"/></svg></span><b>FamilySync</b>One coordinator that carries a single event from the school's alert to dinner.</p>
-  </div>
+  </div></div>  <div class="xp"><div class="xp-col"><p class="tag">3 directions</p><figure><img width="900" height="600" src="assets/explore/1-wait-times.webp" alt="Illustration: Wait-time updates"><figcaption>Wait-time updates</figcaption></figure><figure><img width="900" height="600" src="assets/explore/2-monitoring.webp" alt="Illustration: Monitoring"><figcaption>Monitoring</figcaption></figure><figure><img width="900" height="600" src="assets/explore/3-calendar.webp" alt="Illustration: Calendar support"><figcaption>Calendar support</figcaption></figure></div><div class="xp-col"><p class="tag">2 concepts</p><figure><img width="900" height="600" src="assets/explore/4-patient-advocacy.webp" alt="Illustration: Patient advocacy and updates"><figcaption>Patient advocacy and updates</figcaption></figure><figure><img width="900" height="600" src="assets/explore/5-caregiver-coordination.webp" alt="Illustration: Caregiver coordination manager"><figcaption>Caregiver coordination manager</figcaption></figure></div><div class="xp-col xp-last"><p class="tag">1 service</p><p class="xp-service"><span class="avatar"><svg><use href="#fs-mark"/></svg></span><b>FamilySync</b>One coordinator that carries a single event from the school's alert to dinner.</p></div></div>
 </section>
 
 <div class="night">
@@ -272,7 +293,8 @@
   <div class="wrap outcome-body">
     <div class="lead-row"><div class="outcome-lead"><p class="kicker">07 · Outcome</p>
     <h2 id="h-outcome">One event, carried end to end.</h2>
-    <p class="outcome-lede" data-outcome-lede>From the school's alert to dinner, in one thread. The agent did the legwork; a person answered at every handoff.</p></div><figure class="story-art scene-plate plate-outcome"><img loading="lazy" src="assets/scenes/outcome-pass3.webp" alt="Illustrated family kitchen at dinner time with soup on the stove."></figure></div>
+    <p class="outcome-lede" data-outcome-lede>From the school's alert to dinner, in one thread. The agent did the legwork; a person answered at every handoff.</p></div></div>
+    <figure class="fs-plate fs-dinner"><img loading="lazy" width="1200" height="800" src="assets/scenes/outcome-dinner.webp" alt="Illustrated: Stacy, Leo and his grandmother eat soup together at the kitchen table."></figure>
 
     <!-- frames 14, 26-61 and 92: Stacy, the agent and the services, 11:00 to 15:00.
      The deck gives no times for stages 4-6, so they show none. -->

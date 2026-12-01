@@ -188,7 +188,6 @@
     }
     railN.textContent = String(now + 1).padStart(2, '0');
     railLabel.textContent = steps[now].dataset.label;
-    $('.rail').classList.toggle('on-dark', now === 4 || now === 5);
     $('.rail').dataset.svc = ['school', '', '', '', 'instacart', 'pay', ''][now];
     $('.rail').style.setProperty('--rail-c', `var(--${['school', 'clay', 'calendar', 'fs', 'pin', 'pay', 'cart'][now]})`);
   }
