@@ -34,6 +34,10 @@ const BAD_WARNING = /INVALID_(VALUE|OPERATION|ENUM)|GL_INVALID|bad image data|CO
 // known and harmless: the old case-study shell still loads Tailwind from its CDN
 const IGNORE = /cdn\.tailwindcss\.com should not be used in production/;
 
+// The site's owner can let this check through his own Cloudflare rules: a rule there that skips its challenges for
+// requests carrying this header, with the same value stored as the repository's LIVE_CHECK_TOKEN secret. Sent only to the
+// site itself, never to another host, and never printed. Without the secret nothing is sent.
+const TOKEN = process.env.LIVE_CHECK_TOKEN || '';
 const results = [];
 const books = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`); };
@@ -45,6 +49,41 @@ async function waitForBuild() {
     await new Promise((r) => setTimeout(r, 20000));
   }
   return false;
+}
+
+/** A fresh browser context; with LIVE_CHECK_TOKEN, every request to the site itself carries it (see TOKEN). */
+async function openContext(browser, options) {
+  const context = await browser.newContext(options);
+  if (TOKEN) await context.route(`${base}/**`, (route) => route.continue({ headers: { ...route.request().headers(), 'x-live-check': TOKEN } }));
+  return context;
+}
+
+/**
+ * Before anything else: is this browser let in at all? Cloudflare may answer a browser it takes for a bot with a challenge
+ * page (403, "Just a moment..."), and then every check after it fails for a reason that is not the site. Said once, here,
+ * with what Cloudflare itself says about it, so the log names the cause.
+ */
+async function door(browser) {
+  const context = await openContext(browser, { viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  let answer = null;
+  try {
+    const response = await page.goto(`${base}/`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    const headers = response ? response.headers() : {};
+    await page.waitForTimeout(1500);
+    answer = {
+      status: response ? response.status() : 0, mitigated: headers['cf-mitigated'] || '', server: headers.server || '',
+      title: (await page.title().catch(() => '')).slice(0, 60),
+      kind: await page.evaluate(() => (window._cf_chl_opt && (window._cf_chl_opt.cType || 'unnamed')) || '').catch(() => ''),
+      agent: (await page.evaluate(() => navigator.userAgent).catch(() => '')).replace(/^.*?((Headless)?Chrome\/[\d.]+).*$/, '$1'),
+    };
+  } catch (e) { answer = { status: 0, mitigated: '', server: '', title: '', kind: '', agent: '', error: e.message.slice(0, 100) }; }
+  await context.close();
+  const challenged = answer.status === 403 || answer.status === 503 || Boolean(answer.mitigated) || Boolean(answer.kind);
+  check('the site lets this check\'s desktop browser in (no Cloudflare challenge)', !challenged && !answer.error,
+    answer.error ? answer.error : challenged
+      ? `Cloudflare answered ${answer.status}${answer.mitigated ? `, cf-mitigated: ${answer.mitigated}` : ''}${answer.kind ? `, challenge type: ${answer.kind}` : ''}, page "${answer.title}", browser ${answer.agent}, token ${TOKEN ? 'sent' : 'not set'}. The failures below are this, not the site: see AGENTS.md, "Live check and Cloudflare"`
+      : `${answer.status}, ${answer.agent}`);
 }
 
 function watch(page) {
@@ -72,9 +111,11 @@ try {
     if (!served) { await browser.close(); process.exit(1); }
   }
 
+  await door(browser);
+
   // 1. the 3D home, cold, at a laptop size
   {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const context = await openContext(browser, { viewport: { width: 1440, height: 900 } });
     const page = await context.newPage(); const seen = watch(page);
     const cdp = await context.newCDPSession(page); await cdp.send('Network.enable'); await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
     const bytes = new Map(); cdp.on('Network.loadingFinished', (e) => bytes.set(e.requestId, e.encodedDataLength));
@@ -99,7 +140,7 @@ try {
 
   // 2. every place the mat opens, cold
   for (const name of [...MAT_OBJECTS, ...books]) {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const context = await openContext(browser, { viewport: { width: 1440, height: 900 } });
     const page = await context.newPage(); const seen = watch(page);
     await page.goto(`${base}/`, { waitUntil: 'commit' });
     let opened = false;
@@ -120,7 +161,7 @@ try {
 
   for (const [path, width] of PAGES.flatMap((p) => [[p, 1440], [p, 390]])) {
     const phone = width < 768;
-    const context = await browser.newContext(phone
+    const context = await openContext(browser, phone
       ? { viewport: { width, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' }
       : { viewport: { width, height: 900 } });
     const page = await context.newPage(); const seen = watch(page);
@@ -140,7 +181,7 @@ try {
 
   // 3. the phone home, scrolled top to bottom
   for (const width of [360, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
+    const context = await openContext(browser, { viewport: { width, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
       userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
     const page = await context.newPage(); const seen = watch(page);
     const cdp = await context.newCDPSession(page); await cdp.send('Network.enable'); await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });

@@ -31,5 +31,8 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps --only-shell chromium
       # waits (up to 15 min) until adidesign.org/build.txt names this commit: the build writes it (vite.config.ts buildStamp)
+      # (LIVE_CHECK_TOKEN: the value the site's Cloudflare rule lets through; see AGENTS.md, "Live check and Cloudflare")
       - name: Check the live site
+        env:
+          LIVE_CHECK_TOKEN: ${{ secrets.LIVE_CHECK_TOKEN }}
         run: node scripts/perf/live-check.mjs https://adidesign.org --wait-for "${{ github.sha }}"
