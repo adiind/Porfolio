@@ -775,11 +775,12 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     if (debug) (window as unknown as { __self?: unknown }).__self = play;
   }, [book.slug, debug, fallback, reducedMotion, stageSpec, staged]);
   useEffect(() => () => { selfRef.current?.remove(); selfRef.current = null; }, []);
-  // Once the room is lit and has settled, everything the play needs is built and sent to the graphics card, unseen, a
-  // little a frame: the click then makes nothing (measured: scripts/perf/self-frames.mjs).
+  // Half a second after the room is lit (or the moment the pointer reaches the box, if that is sooner), everything the
+  // play needs is built and sent to the graphics card, unseen, a little a frame: the click then makes nothing (measured:
+  // scripts/perf/self-frames.mjs).
   useEffect(() => {
     if (!staged || fallback || !lit) return undefined;
-    const soon = window.setTimeout(() => { void selfRef.current?.play.warmUp(); }, reducedMotion ? 0 : 1600);
+    const soon = window.setTimeout(() => { void selfRef.current?.play.warmUp(); }, reducedMotion ? 0 : 500);
     return () => window.clearTimeout(soon);
   }, [fallback, lit, reducedMotion, staged, stageSpec]);
 
@@ -1695,6 +1696,8 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       },
       hover(id) {
         if (modeRef.current === 'vault') return;
+        // resting on Self's box: its play is made ready now, if it is not yet
+        if (id === SELF_ID && litRef.current) void selfRef.current?.play.warmUp();
         if (id === SOUND_RECORD_PROP) ensureEmbed();
         recordRingRef.current?.layer.hover(id === SOUND_RECORD_PROP && modeRef.current === 'wide' && !diving.current);
         // resting on the résumé: its full page is fetched, so the close-up is sharp when it arrives
