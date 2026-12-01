@@ -519,6 +519,9 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   const vaultRef = useRef<HTMLDivElement>(null);
   const vaultSceneRef = useRef<HTMLDivElement>(null);
   const vaultBackRef = useRef<HTMLButtonElement>(null);
+  /** The room's light has begun to come up (the opening's switchOn): Self's box is built then, in the dark. */
+  const lightBegun = useRef<{ promise: Promise<void>; open(): void } | null>(null);
+  if (!lightBegun.current) { let open = () => {}; const promise = new Promise<void>((resolve) => { open = resolve; }); lightBegun.current = { promise, open }; }
   const handoutsRef = useRef<{ layer: HandoutsLayer; engine: FlipBookEngine; remove(): void } | null>(null);
   const recordRingRef = useRef<{ layer: SoundRecordRing; engine: FlipBookEngine; remove(): void } | null>(null);
   /** The GitHub card's opened print (lib/mat/githubRiseLayer.ts): one for each engine and card picture. */
@@ -767,9 +770,8 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     if (!staged || fallback || !engine || !canvas || !target || !vaultRef.current || !vaultSceneRef.current || selfRef.current?.engine === engine) return;
     selfRef.current?.remove();
     const here = bookPlace(Math.max(0, FLIP_BOOKS.findIndex((item) => item.slug === book.slug)));
-    const play = createSelfPlay({ engine, canvas, x: target.x, y: target.y, px: matStage.booklet.w, here, screen: vaultRef.current, scene: vaultSceneRef.current, reducedMotion });
-    const removes = play.layers.map((layer) => engine.addLayer(layer));
-    selfRef.current = { play, engine, remove: () => { removes.forEach((remove) => remove()); play.dispose(); } };
+    const play = createSelfPlay({ engine, canvas, x: target.x, y: target.y, px: matStage.booklet.w, here, screen: vaultRef.current, scene: vaultSceneRef.current, reducedMotion, after: lightBegun.current!.promise });
+    selfRef.current = { play, engine, remove: () => play.dispose() };
     if (debug) (window as unknown as { __self?: unknown }).__self = play;
   }, [book.slug, debug, fallback, reducedMotion, stageSpec, staged]);
   useEffect(() => () => { selfRef.current?.remove(); selfRef.current = null; }, []);
@@ -1244,6 +1246,8 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       // (the moment the light starts, for scripts that time the page: scripts/perf/probe.mjs)
       document.documentElement.setAttribute('data-mat-light', 'on');
       engineRef.current?.dawn();
+      // (one frame on, so the light's first frame is out before the box's build holds the page)
+      window.requestAnimationFrame(() => lightBegun.current?.open());
       // the greeting travels onto the cut letters on the mat while the light comes up, and hands over to them once it is full
       void landHello(landingRef.current(), reducedMotion).then(() => setGreeting((g) => (g === 'held' ? 'landed' : g)));
     };
@@ -1263,7 +1267,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       if (scrolledEarly.current) hurry();
       else { window.addEventListener('wheel', hurry, { passive: true }); window.addEventListener('touchmove', hurry, { passive: true }); window.addEventListener('keydown', onKey); }
     }
-    const sure = window.setTimeout(() => { setLit(true); litGate.open(); dropHello(); showRef.current(); setGreeting((g) => (g === 'held' ? 'landed' : g)); }, reducedMotion ? 0 : 4200);
+    const sure = window.setTimeout(() => { lightBegun.current?.open(); setLit(true); litGate.open(); dropHello(); showRef.current(); setGreeting((g) => (g === 'held' ? 'landed' : g)); }, reducedMotion ? 0 : 4200);
     return () => { window.clearTimeout(start); window.clearTimeout(sure); stopListening(); };
   }, [fallback, ready, reducedMotion, staged]);
   // a scroll before the scene is drawn: remembered, so the opening hurries the moment it can

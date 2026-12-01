@@ -40,10 +40,9 @@ const glide = (t: number) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
 const smooth = (t: number) => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };
 
 export interface SelfPlay {
-  /** the play's own layers, in the order the engine must be given them */
-  readonly layers: MatLayer[];
   readonly lockbox: LockboxLayer;
-  readonly chip: ChipLayer;
+  /** the circuit, once it is built (the warm-up or the first click builds it) */
+  readonly chip: ChipLayer | null;
   /** the box is built */
   readonly ready: Promise<void>;
   /** the play is running, or the vault is open */
@@ -63,7 +62,7 @@ export interface SelfPlay {
 
 export function createSelfPlay(opts: {
   /** the engine's room light and its loop */
-  engine: { setRoomLight(level: number): void; pause(): void; resume(): void };
+  engine: { setRoomLight(level: number): void; pause(): void; resume(): void; addLayer(layer: MatLayer): () => void };
   canvas: HTMLCanvasElement;
   /** the box's middle, table units */
   x: number; y: number;
@@ -72,11 +71,29 @@ export function createSelfPlay(opts: {
   /** the vault's page over the mat, and the element its scene is built into */
   screen: HTMLElement; scene: HTMLElement;
   reducedMotion: boolean;
+  /** the box is built once this has happened: the room's light has begun to come up */
+  after?: Promise<unknown>;
 }): SelfPlay {
   const { engine, canvas, screen } = opts;
-  const chip = createChipLayer({ x: opts.x, y: opts.y, block: SELF_BLOCK, px: opts.px, here: opts.here, seed: 7 });
-  const lockbox = createLockboxLayer({ x: opts.x, y: opts.y, turn: 0 });
-  const inside = createInside(opts.scene);
+  const lockbox = createLockboxLayer({ x: opts.x, y: opts.y, turn: 0, after: opts.after });
+  /**
+   * Only the box is on the mat when the room lights up. The circuit (its traces laid out, its meshes built) and the
+   * vault's page (its markup and a dozen pictures) are made later, by the warm-up once the room is lit and still, or by
+   * the click if it comes first: made before the light, they held it back by a third of a second (measured, HISTORY.md).
+   */
+  let chip: ChipLayer | null = null;
+  let inside: ReturnType<typeof createInside> | null = null;
+  const removes: Array<() => void> = [];
+  function ensure(): ChipLayer {
+    if (!chip) {
+      const t0 = performance.now();
+      chip = createChipLayer({ x: opts.x, y: opts.y, block: SELF_BLOCK, px: opts.px, here: opts.here, seed: 7 });
+      removes.push(engine.addLayer(chip));
+      inside = createInside(opts.scene);
+      performance.measure('self-play-build', { start: t0 });
+    }
+    return chip;
+  }
 
   /**
    * The camera's flight: the engine places the home camera each frame; this blends from it to a shot framed on the box
@@ -110,7 +127,7 @@ export function createSelfPlay(opts: {
   function pose3d(t: number) {
     // the light: out fast, then up a little once we are close, so the box reads while its lock turns
     setDark(glide(t / 0.35) * DARK - 0.1 * smooth((t - 0.7) / 0.6));
-    chip.setProgress(1 - (1 - Math.min(1, t / 1.0)) ** 2.2);
+    chip?.setProgress(1 - (1 - Math.min(1, t / 1.0)) ** 2.2);
     // the camera: leaves at once, on the box by 1.2 s, then over the open box and down into it
     const dive = smooth((t - 1.75) / 0.8);
     shot.mix = glide((t - 0.1) / 1.1);
@@ -130,7 +147,7 @@ export function createSelfPlay(opts: {
     if (opacity !== shownOpacity) { screen.style.opacity = opacity; shownOpacity = opacity; }
     const events = t >= SELF_PLAY_END ? 'auto' : 'none';
     if (events !== shownEvents) { screen.style.pointerEvents = events; shownEvents = events; }
-    if (t >= 2.3 && !sceneOn) { sceneOn = true; inside.play(); } else if (t < 2.3 && sceneOn) { sceneOn = false; inside.reset(); }
+    if (t >= 2.3 && !sceneOn) { sceneOn = true; inside?.play(); } else if (t < 2.3 && sceneOn) { sceneOn = false; inside?.reset(); }
     const mark = t.toFixed(2);
     if (mark !== shownAt) { screen.dataset.at = mark; shownAt = mark; }
   }
@@ -186,12 +203,11 @@ export function createSelfPlay(opts: {
     const scissorTest = r.getScissorTest(); r.getScissor(scissorWas);
     pose3d(t);
     warmCam.copy(camera); placeShot(warmCam);
-    chip.update(0, warmCam, view);
+    chip!.update(0, warmCam, view);
     r.setRenderTarget(null); r.setScissorTest(true); r.setScissor(0, 0, 1, 1);
     r.render(c.scene, warmCam);
     r.setScissor(scissorWas); r.setScissorTest(scissorTest);
     pose3d(0);
-    chip.update(0, camera, view);
     if (!warmLeft.length) { const done = warmDone; warmDone = null; done?.(); } else c.invalidate();
   }
   /**
@@ -203,17 +219,20 @@ export function createSelfPlay(opts: {
   const warmInsideUnderPointer = () => {
     removeEventListener('pointermove', warmInsideUnderPointer);
     if (disposed || playing || at > 0) return;
-    inside.play();
-    void frame().then(frame).then(frame).then(() => { if (!sceneOn) inside.reset(); });
+    inside?.play();
+    void frame().then(frame).then(frame).then(() => { if (!sceneOn) inside?.reset(); });
   };
   let warmed: Promise<void> | null = null;
   function warmUp(): Promise<void> {
     warmed ??= (async () => {
-      await Promise.all([chip.ready, lockbox.ready]);
+      await lockbox.ready;
       const c = ctx;
       if (!c || disposed || playing || at > 0) return;
+      const made = ensure();
+      await made.ready;
+      if (disposed || playing || at > 0) return;
       // every shader of the play (the circuit's too, hidden till the click) compiled in parallel, without holding the page
-      await Promise.all([c.renderer.compileAsync(c.scene, aim), chip.prepare()]);
+      await Promise.all([c.renderer.compileAsync(c.scene, aim), made.prepare()]);
       if (disposed || playing || at > 0) return;
       await new Promise<void>((resolve) => { warmLeft = [...WARM_AT]; warmDone = resolve; c.invalidate(); });
       // the vault's pictures decoded and its type loaded
@@ -251,8 +270,13 @@ export function createSelfPlay(opts: {
     dispose() { /* nothing held */ },
   };
 
+  // (the director first: the circuit and the box draw the moment it has just posed)
+  removes.push(engine.addLayer(director), engine.addLayer(lockbox));
+
   function play(): Promise<void> {
     if (playing || at > 0 || disposed) return Promise.resolve();
+    // (a click that came before the warm-up: the circuit and the vault's page are made now)
+    ensure();
     playing = true;
     // (reduced motion: no flight, the vault opens at once)
     playStart = performance.now() - (opts.reducedMotion ? SELF_PLAY_END * 1000 : 0);
@@ -268,21 +292,22 @@ export function createSelfPlay(opts: {
   }
 
   return {
-    layers: [director, chip, lockbox],
-    lockbox, chip,
+    lockbox,
+    get chip() { return chip; },
     ready: lockbox.ready,
     get open() { return playing || at > 0; },
     get at() { return at; },
     warmUp, play, back,
     // (a finished play leaves the engine paused under the vault's page: a moment asked for by hand draws again)
-    pose(t: number) { playing = false; engine.resume(); pose(t); },
+    pose(t: number) { ensure(); playing = false; engine.resume(); pose(t); },
     dispose() {
       disposed = true;
       removeEventListener('pointermove', warmInsideUnderPointer);
       playing = false; warmLeft = []; warmDone?.(); warmDone = null; playDone?.(); playDone = null;
-      inside.reset();
+      inside?.reset();
       scaleCanvas('');
       engine.setRoomLight(1);
+      removes.forEach((remove) => remove());
     },
   };
 }

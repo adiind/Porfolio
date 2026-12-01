@@ -394,7 +394,7 @@ export interface LockboxLayer extends MatLayer {
   debug(v: number): void;
 }
 
-export function createLockboxLayer(opts: { x: number; y: number; /** radians, counter-clockwise */ turn: number }): LockboxLayer {
+export function createLockboxLayer(opts: { x: number; y: number; /** radians, counter-clockwise */ turn: number; /** build only once this has happened (the home: the room's light has begun to come up) */ after?: Promise<unknown> }): LockboxLayer {
   let ctx: MatLayerContext | null = null;
   const root = new Group();
   const parts: Array<{ dispose(): void }> = [];
@@ -452,12 +452,14 @@ export function createLockboxLayer(opts: { x: number; y: number; /** radians, co
     const k = cm(1); // centimetres to table units: every shape is drawn in cm and scaled by k
     /** a low dome of radius R and height h, rising along +z from z 0 (rivets, screw heads) */
     const dome = (R: number, h: number) => sweep(circleRing(R, 20), Array.from({ length: 6 }, (_, i) => { const a = (i / 5) * (Math.PI / 2); return [R * Math.cos(a) - R, h * Math.sin(a)] as P2; }), k);
-    const lidTopArt = drawLidTop({ px: 90, side: S.W, markCm: S.mark, markCy: S.markCy, lockCm: S.bezelOut, wordCm: S.word, wordCy: S.wordCy, mark, logo });
+    // (56 px a centimetre, a 1456 px lid: at 90 the build took 0.18 s of solid work just before the room lights, and the
+    // light came up a third of a second later; the box is at most about 770 px wide on screen)
+    const lidTopArt = drawLidTop({ px: 56, side: S.W, markCm: S.mark, markCy: S.markCy, lockCm: S.bezelOut, wordCm: S.word, wordCy: S.wordCy, mark, logo });
     const lidColor = tex(lidTopArt.color); const lidHeight = tex(lidTopArt.height);
     const felt = tex(drawFelt(512), true);
     const faceR = S.bossR - S.bossTopR;
-    const bossFace = tex(drawBossFace(1024, faceR));
-    const bezelArt = tex(drawBezel(1024, S.bezelOut));
+    const bossFace = tex(drawBossFace(512, faceR));
+    const bezelArt = tex(drawBezel(512, S.bezelOut));
     const ring = rrectRing(HW, HW, S.Rc, 6);
     const black = mat({ kind: 2, base: BLACK });
     const graphite = mat({ kind: 2, base: '#2b3431' });
@@ -649,8 +651,10 @@ export function createLockboxLayer(opts: { x: number; y: number; /** radians, co
     ready,
     attach(c) {
       ctx = c;
-      Promise.all([loadPicture('/images/self-mark.svg'), loadPicture('/images/self-logo.svg')])
-        .then(([mark, logo]) => { if (ctx !== c) return; build(c, mark, logo); c.invalidate(); })
+      // (its 0.1 s of solid work is done in the first dark instant of the room's light coming up, never just before it:
+      // there it held the light back, measured)
+      Promise.all([loadPicture('/images/self-mark.svg'), loadPicture('/images/self-logo.svg'), opts.after])
+        .then(([mark, logo]) => { if (ctx !== c) return; const t0 = performance.now(); build(c, mark, logo); performance.measure('self-box-build', { start: t0 }); c.invalidate(); })
         .catch((error: unknown) => { console.error('The Self lockbox could not be built', error); })
         .then(resolve);
     },
