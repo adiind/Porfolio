@@ -1,0 +1,209 @@
+/* The inside of the Self vault (./inside.ts). The page's values are the live site's own: paper, cut edge, navy and
+   black from lib/mat/wordPieces.ts; Self's colours from lib/mat/selfCards.ts and public/home-flat/self-cards.css; the
+   pills from components/flipbook/flipbook.css. The ground is #self-vault's
+   own (#06150f), continued from the dive.
+   Exceptions, on the drawn payment cards only (print on an object): agentvault.io's own card look and colours
+   (agentvault.io, read 2026-12-01), one deep blue of ours (#0d1b4f, under the site's aura blue #4775ef), and a
+   system monospace standing in for the site's JetBrains Mono. */
+
+/* the vault's page over the mat: unseen and untouchable until the play brings it up (selfPlay.ts poseDom) */
+#self-vault {
+  position: absolute; inset: 0; z-index: 30; opacity: 0; pointer-events: none;
+  display: grid; grid-template-rows: auto 1fr; padding: 22px 28px 26px; box-sizing: border-box; overflow: auto;
+  overscroll-behavior: contain;
+  background: #06150f; color: #dffcf1;
+  font-family: 'FB Geist', Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+}
+#self-vault > #self-vault-back { justify-self: start; border: 0; cursor: pointer; font-family: inherit; }
+
+/* the way out: the live dark pill (fb-pill fb-pill--back), at its full 44 px */
+#self-vault > #self-vault-back {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px;
+  background: #0b0e16; color: #fff; font-size: 15px; font-weight: 600;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 8px 18px -10px rgba(0, 0, 0, 0.6);
+}
+#self-vault > #self-vault-back:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+#self-vault-scene { display: grid; place-items: center; min-height: 0; }
+
+/* his role, first thing read: the home's Self strip (cream card, navy words, the real Self logo) carrying the facts
+   card's line, in the top band beside the way out */
+.sv-role {
+  position: absolute; top: 22px; left: 50%; transform: translateX(-50%); z-index: 1;
+  display: flex; align-items: center; gap: 12px; height: 44px; margin: 0; padding: 0 18px; box-sizing: border-box;
+  border-radius: 7px; background: #fbf6ea; white-space: nowrap;
+  box-shadow: -1.5px 2px 0 #e3d9c0, -8px 12px 20px -8px rgba(2, 10, 44, 0.8);
+  font-family: 'FB Geist', Geist, system-ui, sans-serif; font-size: 18px; font-weight: 600; color: #18204f;
+}
+.sv-role-when { font-weight: 600; color: #4a4f6e; }
+.sv-role .sv-self, .sv-role .sv-self svg { height: 21px; }
+
+.sv-vault {
+  --paper: #fbf6ea; --edge: #e3d9c0; --navy: #18204f;
+  --green: #008d68; --green-text: #065c46; --deep: #084c38; --mint-text: #a5f4d4; --panel: #d9f6e8;
+  width: min(1180px, 100%);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(6, auto) auto; /* the two halves' rows, then the tools row under both */
+  column-gap: clamp(36px, 5vw, 72px);
+  row-gap: 0;
+  padding: 0 clamp(0px, 1.6vw, 20px);
+  box-sizing: border-box;
+  font-family: 'FB Geist', Geist, system-ui, sans-serif;
+  color: #fff;
+}
+
+/* each half: kicker, heading (+ the way on), the paper (picture, one line, one more, my part); rows line up across
+   both halves */
+.sv-half { grid-row: 1 / span 6; display: grid; grid-template-rows: subgrid; min-width: 0; }
+
+.sv-kicker {
+  margin: 0 0 clamp(4px, 0.9vh, 8px); min-height: 26px; display: flex; align-items: center; gap: 10px;
+  font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--mint-text);
+}
+.sv-self { display: block; height: 22px; }
+.sv-self svg { display: block; height: 22px; width: auto; }
+.sv-x { font-weight: 500; color: var(--mint-text); }
+.sv-deleteme { display: block; height: 17px; width: auto; }
+
+.sv-head { margin: 0 0 clamp(10px, 2vh, 20px); display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; }
+.sv-title {
+  margin: 0;
+  font: 800 clamp(38px, 3.9vw, 58px)/1 'FB Bricolage', 'FB Geist', system-ui, sans-serif;
+  letter-spacing: -0.02em; color: #fff;
+}
+
+/* the paper: the mat's cream card stock, its cut edge showing down and to the left, the navy shadow under it */
+.sv-paper {
+  grid-row: span 4; display: grid; grid-template-rows: subgrid; min-width: 0;
+  padding: clamp(12px, 1.5vw, 20px);
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: -2px 3px 0 var(--edge), -3px 5px 0 #cfc6b0, -16px 24px 36px -12px rgba(2, 10, 44, 0.9);
+}
+
+.sv-panel { position: relative; height: clamp(156px, calc(100vh - 560px), 268px); border-radius: 12px; background: var(--panel); overflow: hidden; container-type: size; }
+
+.sv-line { margin: clamp(10px, 1.4vh, 12px) 2px 0; font-size: clamp(16px, 1.25vw, 18px); font-weight: 500; line-height: 1.38; color: var(--navy); }
+
+/* my part: Self's dark "role" card (the live 3 of 4, titled "AI product manager"), there from the first moment;
+   his verbs in the card's mint, what he did in short bold white words */
+.sv-part { margin-top: clamp(10px, 1.4vh, 12px); padding: clamp(9px, 1.5vh, 12px) 16px clamp(10px, 1.7vh, 14px); border-radius: 12px; background: var(--deep); }
+.sv-part-k { margin: 0 0 clamp(5px, 0.9vh, 8px); display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 600; color: var(--mint-text); }
+.sv-part-role { font: 800 clamp(19px, 1.6vw, 22px)/1.1 'FB Bricolage', 'FB Geist', system-ui, sans-serif; letter-spacing: -0.01em; color: #fff; }
+.sv-did { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: clamp(2px, 0.45vh, 4px) 14px; }
+.sv-did > div { display: contents; }
+.sv-did dt { font-size: 16px; font-weight: 500; line-height: 1.4; color: var(--mint-text); }
+.sv-did dd span { display: block; }
+.sv-did dd { margin: 0; font-size: clamp(16px, 1.25vw, 18px); font-weight: 600; line-height: 1.35; color: #fff; }
+
+.sv-pill { flex: none; }
+
+/* the way on: the live white pill with the arrow (fb-pill fb-pill--open); 16 px, not the live 14, for the reading floor */
+.sv-pill {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px;
+  background: #fff; color: #0b3027; font: inherit; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap;
+  box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.5);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.sv-pill:hover { transform: translateY(-1px); }
+.sv-pill:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* the row under the line: Agent Vault's own controls as things (left); what the work led to (right) */
+.sv-extra { margin: clamp(4px, 0.9vh, 8px) 2px 0; font-size: 16px; font-weight: 500; line-height: 1.45; color: var(--navy); }
+.sv-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+.sv-controls b { font-weight: 600; margin-right: 6px; }
+/* the kill switch: a toggle with a thickness, navy track, the paper's own cream for its knob */
+.sv-switch { position: relative; flex: none; width: 40px; height: 24px; border-radius: 999px; background: rgba(24, 32, 79, 0.28); box-shadow: inset 0 2px 2px rgba(2, 10, 44, 0.25); }
+/* off: the agents are running; one push pauses them all */
+.sv-switch i { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--paper); box-shadow: -1px 2px 2px rgba(2, 10, 44, 0.45); }
+/* a setting as the mat's small tab, on Self's mint panel colour so it reads on the cream */
+.sv-tab { padding: 2px 10px; border-radius: 6px; background: var(--panel); font-weight: 600; white-space: nowrap; }
+/* a per-transaction cap as a third setting, only where the window is tall enough for the row to take two lines */
+.sv-tab-tall { display: none; }
+@media (min-height: 800px) { .sv-tab-tall { display: inline; } }
+/* the live caption link (fb-caption-link) on paper, in Self's link green */
+.sv-link {
+  display: inline-flex; align-items: center; gap: 4px; padding: 12px 0; margin: -12px 0;
+  color: var(--green-text); font-weight: 620; white-space: nowrap;
+  text-decoration: underline; text-decoration-color: rgba(6, 92, 70, 0.45); text-underline-offset: 4px;
+}
+.sv-link:hover { text-decoration-color: var(--green-text); }
+.sv-link svg { flex: none; }
+.sv-link:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; border-radius: 3px; }
+
+/* the tools of the whole Self role: one quiet row under both halves, each tool's own icon (one optical size) and its
+   name in small text, evenly spaced */
+.sv-tools {
+  grid-column: 1 / -1; list-style: none; margin: clamp(8px, 1.6vh, 24px) 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 22px;
+  font-size: 15px; font-weight: 500; line-height: 1.2; color: #e5fff2;
+}
+.sv-tools li { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.sv-tools-k { margin-right: -4px; font-weight: 600; color: var(--mint-text); }
+.sv-tool-icon { display: block; height: var(--ih, 22px); width: auto; max-width: 34px; flex: none; }
+/* until its file has loaded: a same-size empty slot, so the row never jumps */
+.sv-tool-icon[data-wait] { box-sizing: border-box; width: 22px; height: 22px; border: 1px dashed rgba(165, 244, 212, 0.35); border-radius: 6px; }
+
+/* ---------- the line of agents (left) ---------- */
+.sv-agent { position: absolute; top: 0; bottom: 0; left: calc(var(--i) * 25%); width: 25%; }
+.sv-name { position: absolute; top: 5.5%; left: 0; right: 0; text-align: center; font-size: 16px; font-weight: 600; line-height: 1.2; color: var(--navy); white-space: nowrap; }
+.sv-art {
+  position: absolute; left: 50%; bottom: 32%; transform: translateX(-50%);
+  width: calc(var(--h) * var(--a) * 100cqh); height: calc(var(--h) * 100cqh);
+}
+.sv-art img.sv-pixel { image-rendering: pixelated; }
+.sv-art img, .sv-art svg { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; user-select: none; }
+/* each stands: a soft navy contact shadow where it meets the tray */
+.sv-art::before {
+  content: ''; position: absolute; left: 6%; right: 6%; bottom: -5cqh; height: 10cqh;
+  background: radial-gradient(closest-side, rgba(2, 10, 44, 0.3), rgba(2, 10, 44, 0));
+}
+
+/* the cards, as agentvault.io draws its agent cards: ISO shape (85.6 x 53.98) and corners, padding 7% of the width, a
+   radial light at 78% across from the bright ground to the deep colour, white print; the deep colour is its cut edge */
+.sv-deal {
+  --cw: min(46cqh, 23.6cqw);
+  position: absolute; z-index: 2; width: var(--cw); aspect-ratio: 85.6 / 53.98; min-height: 0;
+  left: calc(12.5% + var(--i) * 25% - var(--cw) / 2); bottom: 3.5%;
+}
+.sv-pay {
+  position: relative; box-sizing: border-box; width: 100%; height: 100%; container-type: inline-size;
+  display: flex; flex-direction: column; padding: 7%; overflow: hidden; /* % of the card's width (cqw would read the tray) */
+  border-radius: 3.715% / 5.891%; color: #fff; transform: rotate(var(--r));
+  background: radial-gradient(circle at 78% 50%, var(--ground), var(--deep) 95%);
+  box-shadow: -1.5px 2px 0 var(--deep), -2px 4px 6px -2px rgba(2, 10, 44, 0.42);
+  font-family: 'FB Geist', system-ui, sans-serif; line-height: 1;
+}
+.sv-pay-top { display: flex; align-items: center; gap: 2.6cqw; white-space: nowrap; }
+.sv-pay-v { width: 10.5cqw; height: auto; flex: none; }
+.sv-pay-word { font-size: 10cqw; font-weight: 500; }
+.sv-pay-chip { width: 13cqw; height: auto; margin: 4.5cqw 0 0; }
+/* the agent's name, as the site's agent cards print theirs: capitals, letter-spaced, the biggest print on the card */
+.sv-pay-name { margin-top: auto; font: 600 11.5cqw ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.sv-pay-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 3cqw; margin-top: 2.6cqw; font: 600 6.2cqw ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0.12em; }
+.sv-pay-num { min-width: 0; overflow: hidden; text-overflow: clip; white-space: nowrap; font-weight: 500; letter-spacing: 0; opacity: 0.8; }
+
+/* ---------- the details it found and deleted (right) ---------- */
+.sv-slip {
+  position: absolute; left: 50%; top: 50%; box-sizing: border-box; width: min(88%, 430px);
+  padding: clamp(8px, 5cqh, 12px) 18px clamp(6px, 4cqh, 10px); border-radius: 8px; background: var(--paper);
+  transform: translate(-50%, -50%) rotate(-1.2deg);
+  box-shadow: -1px 1.5px 0 var(--edge), -8px 12px 18px -8px rgba(2, 10, 44, 0.5);
+}
+.sv-slip-head { margin: 0; padding-bottom: clamp(4px, 2.8cqh, 7px); border-bottom: 1.3px solid rgba(24, 32, 79, 0.55); font-size: 16px; font-weight: 600; line-height: 1.25; color: var(--navy); }
+.sv-rows { list-style: none; margin: 0; padding: 0; }
+.sv-rows li {
+  display: grid; grid-template-columns: 8.2em minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  min-height: clamp(24px, 15.5cqh, 34px); border-bottom: 1px solid rgba(24, 32, 79, 0.13);
+}
+.sv-rows li:last-child { border-bottom: 0; }
+.sv-row-k { font-size: 16px; font-weight: 500; color: #4a4f6e; white-space: nowrap; }
+/* where the detail was: its bar is wiped away, a faint rule is left */
+.sv-row-v { position: relative; height: 10px; background: linear-gradient(rgba(24, 32, 79, 0.16), rgba(24, 32, 79, 0.16)) 0 50% / 100% 1px no-repeat; }
+.sv-row-v i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--w) * 100%); border-radius: 3px; background: var(--navy); transform-origin: 0 50%; transform: scaleX(0); }
+.sv-row-done { display: inline-flex; align-items: center; gap: 5px; font-size: 16px; font-weight: 600; color: var(--green-text); white-space: nowrap; clip-path: inset(0 0 0 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-pill { transition: none; }
+}

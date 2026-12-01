@@ -33,3 +33,16 @@ The flip-book route (`/book`) loads Geist (Vercel), Bricolage Grotesque (Mathieu
 <!-- port-home:END notices -->
 
 The home page's HTML overlay self-hosts **Bricolage Grotesque** (Mathieu Triay, variable font, latin and latin-ext subsets as served by Google Fonts) and **Instrument Serif** (Rodrigo Fuenzalida and Jordan Egstad of Instrument, regular and italic, latin and latin-ext subsets as served by Google Fonts) from `public/fonts/mat/`. Both are licensed under the SIL Open Font License 1.1.
+
+## Self vault: other companies' marks and mascots
+
+The inside of the Self lockbox on the home mat (`lib/mat/self/vault.ts`, files in `public/images/mat/self/`) shows marks and characters that belong to their owners. Each was taken from the company's own page on 2026-12-01 and is shown to name the product, not to claim any tie to it.
+
+- **Claude's creature** (`clawd.png`): Anthropic, cropped from frame 0 of `demo.gif` in github.com/anthropics/claude-code, enlarged 4x pixel for pixel.
+- **Grok Bot** (`grok.png`): xAI, one face cropped from the picture on x.ai/news/designing-grok-bot.
+- **Jolly, the Muse mascot** (`muse.webp`): Meta, cut out of the picture on about.fb.com/news/2026/11/muse-is-now-available-in-australia, made smaller.
+- **dots** (`dots.webp`): OpenAI, the character "Felipe" from openai.com/index/introducing-dots, as published.
+- **DeleteMe** (`deleteme-white.png`): the logo from joindeleteme.com. Self and DeleteMe announced Crypto Privacy Agent together.
+- **Tool icons** (`tools/`): Figma (figma.com/using-the-figma-brand), Linear (linear.app/brand), Claude spark (anthropic.com/press-kit), OpenRouter (openrouter.ai/brand), GitHub (github.com/logos), Slack (slack.com's own site logo), PostHog (brand.posthog.com). Unchanged, except Figma's, whose empty margins were trimmed.
+- The four payment cards are drawn in code after the look of the agent cards on agentvault.io (Self).
+

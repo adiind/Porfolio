@@ -1,4 +1,3 @@
-import { STORY_ILLUSTRATIONS } from '../../lib/mat/storyIllustrations';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Download, ZoomIn, ZoomOut } from 'lucide-react';
 import { FLIP_BOOKS, FLIP_BOOKS_BY_SLUG } from '../../data/flipbooks';
@@ -20,7 +19,7 @@ import { fetchBookPages, loadBookImages, loadFlipbookFonts, type BookImages, typ
 import { POSTER_LINKS } from '../../lib/mat/posterLinks';
 import { matScroll, type Hold } from '../../lib/mat/timelineScene';
 import { RESCUE_SCHEMES, RESCUE_SOURCES, RESCUE_STORY, drawRescueCard, drawRescueStoryCard, type NotchStyle, type RescueScheme } from '../../lib/mat/foodRescueCards';
-import { SELF_STORY, drawSelfStoryCard } from '../../lib/mat/selfCards';
+import { createSelfPlay, SELF_BLOCK, type SelfPlay } from '../../lib/mat/self/selfPlay';
 import { createMailerLayer, type MailerLayer } from '../../lib/mat/snapdeal/mailerLayer';
 import { createBookTrayLayer, trayFootprint, type BookTrayLayer, type TrayBook } from '../../lib/mat/bookTrayLayer';
 import { createBotTabletLayer, type BotTabletLayer } from '../../lib/mat/botTabletLayer';
@@ -123,13 +122,23 @@ const trayBook = (item: FlipBook): TrayBook => ({
 // Zomato is his red rider's bag (lib/mat/zomatoBag.ts), lying where the Zomato card was: it takes the place of the ~10M
 // card and of the Food Rescue card, which now comes out of it (Adi, 2026-11-17). Both pictures stay in data/matStage.json
 // for the flat page.
-const STAGE_POSTERS = (matStage.posters as StagePoster[]).filter((poster) => !['printer', 'zomato', 'rescue', 'design', 'snapdeal'].includes(poster.id));
+const STAGE_POSTERS = (matStage.posters as StagePoster[]).filter((poster) => !['printer', 'zomato', 'rescue', 'design', 'snapdeal', 'self'].includes(poster.id));
 // (The design poster is gone from the stage too: its three case studies lie on the mat as three clipboards, each opening
 // its own page in one click. Adi, 2026-11-18. Its picture stays in data/matStage.json for the flat page.)
 // Snapdeal is his red courier bag (lib/mat/snapdeal/mailerLayer.ts), lying where the Snapdeal card was: torn open it lays out
 // the invoice, the team shirt and tag and a stock box, each clickable to read (Adi, 2026-11-20 to 23). The card and its four
 // dealt story cards are gone from the stage; their picture stays in data/matStage.json for the flat page.
 const SNAPDEAL_ID = 'snapdeal';
+// Self is a lockbox (lib/mat/self/): a 26 cm mint box with Self's mark and a padlock on its lid, standing where the Self
+// card was. A click puts the room's light out, runs a circuit's lines out from it over the mat, flies into its lock,
+// opens it and goes inside: his two Self projects, side by side (Adi, 2026-12-01). The card and its four dealt story
+// cards are gone from the stage; their picture stays in data/matStage.json for the flat page.
+const SELF_ID = 'self';
+const SELF_CARD = (matStage.posters as StagePoster[]).find((poster) => poster.id === SELF_ID)!;
+/** The lockbox's middle on the 1440 by 900 drawing: the old card's. */
+const SELF_AT = { x: SELF_CARD.x + SELF_CARD.w / 2, y: SELF_CARD.y + SELF_CARD.h / 2 };
+let selfTargetPicture: HTMLCanvasElement | null = null;
+const selfTarget = () => { if (!selfTargetPicture) { selfTargetPicture = document.createElement('canvas'); selfTargetPicture.width = 8; selfTargetPicture.height = 8; } return selfTargetPicture; };
 /** Where the courier bag lies, on the 1440 by 900 drawing. */
 const SNAPDEAL_AT = { x: 625, y: 662, turn: 4 };
 const SNAPDEAL_LOOK: StagePoster = { ...(matStage.posters as StagePoster[]).find((poster) => poster.id === SNAPDEAL_ID)!, label: 'Snapdeal, Data Analyst' };
@@ -276,7 +285,7 @@ async function loadStage(active: FlipBook, windowWidth = 1440, holdGreeting = fa
   // the Zomato bag's pictures start coming now, beside the stage's (not waited for: the bag is built when they are in)
   void preloadZomatoBag().catch(() => undefined);
   const hasRescue = STAGE_POSTERS.some((poster) => poster.id === 'rescue');
-  const [posterPictures, rescuePictures, , selfLogo, toolMarks, resumePage, selfArt, clipPictures] = await Promise.all([
+  const [posterPictures, rescuePictures, , selfLogo, toolMarks, resumePage, clipPictures] = await Promise.all([
     Promise.all(STAGE_POSTERS.map((poster) => loadPicture(poster.src))),
     hasRescue ? Promise.all([loadPicture(RESCUE_SOURCES.bag), loadPicture(RESCUE_SOURCES.logo), loadPicture(RESCUE_SOURCES.offer)]) : Promise.resolve(null),
     Promise.all(others.map((item) => loadPicture(item.pages[0].art.src))),
@@ -286,7 +295,6 @@ async function loadStage(active: FlipBook, windowWidth = 1440, holdGreeting = fa
     // page (RESUME_PAGE, 215 KB) is swapped in when it is about to be read (fullResume). (Written out, not a constant: the
     // ship kit's first-frame preloads read loadStage's literal pictures.)
     loadPicture('/images/mat/resume-p1-small.webp'),
-    loadPicture(STORY_ILLUSTRATIONS.self),
     // the three clipboards' pictures and P&G's mark: they lie on the mat from the first light, so they come with the stage
     // (the same pictures as lib/mat/designCards.ts DESIGN_PICTURES and DESIGN_PG_MARK, written out for the ship kit)
     Promise.all([loadPicture('/images/familysync_jpmorgan_chase.webp'), loadPicture('/images/mcdonalds_order.webp'), loadPicture('/images/pg/rooms/room-hero.webp'), loadPicture('/images/pg/pg-logo-official.svg')]),
@@ -325,19 +333,9 @@ async function loadStage(active: FlipBook, windowWidth = 1440, holdGreeting = fa
       });
     });
   }
-  // Self uses the same deal and camera framing as Food Rescue, with four short story cards.
-  const self = posters.find((poster) => poster.id === 'self');
-  if (self) {
-    const gap = self.w * 0.13;
-    const middle = at(matStage.ref.w / 2, matStage.ref.h / 2);
-    const left = middle.x - (self.w * 5 + gap * 4) / 2 + self.w / 2;
-    Object.assign(self, { open: { x: left, y: middle.y } });
-    SELF_STORY.forEach((card, i) => story.push({
-      id: `self:${card.id}`, image: drawnOnce(`self:${i}`, [selfLogo, selfArt], () => drawSelfStoryCard(i, selfLogo, selfArt)), x: self.x, y: self.y,
-      w: self.w, h: self.h, radius: self.radius, dealtFrom: 'self',
-      open: { x: left + (i + 1) * (self.w + gap), y: middle.y },
-    }));
-  }
+  // Self's lockbox (its layers draw it, lib/mat/self/selfPlay.ts): an unseen prop over its footprint, for clicks (a
+  // cut-out, its shadow from its empty picture: otherwise the engine lays a card's dark slab under the box, like a tray)
+  const selfBox = { id: SELF_ID, image: selfTarget(), ...at(SELF_AT.x, SELF_AT.y), w: SELF_BLOCK * 1.06, h: SELF_BLOCK * 1.06, radius: 0.03, cutout: true, alphaShadow: true };
   // Adi's three human-centered design case studies (FamilySync with JPMorgan Chase, Squad Up for McDonald's, P&G hair care
   // packaging) lie on the mat as three clipboards, side by side and a little over one another, where the design poster
   // was. A click on one opens its case study: there is no close-up and nothing is dealt (lib/mat/designClipboards.ts).
@@ -384,7 +382,7 @@ async function loadStage(active: FlipBook, windowWidth = 1440, holdGreeting = fa
   const handouts = { id: HANDOUTS_ID, image: handoutsTarget(), ...at(HANDOUTS_AT.x, HANDOUTS_AT.y), w: 0.74, h: 0.6, radius: 0.01, turn: HANDOUTS_AT.turn, cutout: true, alphaShadow: true };
   return {
     greeting: words.greeting,
-    props: [...posters, ...clipboards, soundRecord, ...bot, bag, snapdealBag, handouts, ...story, tray, ...pieces].map(withShadowHeight),
+    props: [...posters, selfBox, ...clipboards, soundRecord, ...bot, bag, snapdealBag, handouts, ...story, tray, ...pieces].map(withShadowHeight),
     frame: { ...at(matStage.ref.w / 2, matStage.ref.h / 2), w: matStage.ref.w / px, h: matStage.ref.h / px },
     turn: here.turn,
     unit: 1 / px,
@@ -471,7 +469,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   const arrival = homeLink?.arrival ?? null;
   const [landed, setLanded] = useState(!arrival && !staged);
   // the home stage: the wide view of the mat, down at one poster, or in the book
-  const [mode, setMode] = useState<'wide' | 'poster' | 'book' | 'dive'>('wide');
+  const [mode, setMode] = useState<'wide' | 'poster' | 'book' | 'dive' | 'vault'>('wide');
   const modeRef = useRef(mode);
   /** The yellow record has been clicked: the camera is on its way down and the board's page is next. */
   const diving = useRef(false);
@@ -516,6 +514,11 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   /** The Snapdeal courier bag (lib/mat/snapdeal/mailerLayer.ts): one for each engine. */
   const snapdealRef = useRef<{ layer: MailerLayer; engine: FlipBookEngine; remove(): void } | null>(null);
   const botTabletRef = useRef<{ layer: BotTabletLayer; engine: FlipBookEngine; remove(): void } | null>(null);
+  /** Self's lockbox and its play (lib/mat/self/selfPlay.ts): one for each engine. Its vault is a page over the mat. */
+  const selfRef = useRef<{ play: SelfPlay; engine: FlipBookEngine; remove(): void } | null>(null);
+  const vaultRef = useRef<HTMLDivElement>(null);
+  const vaultSceneRef = useRef<HTMLDivElement>(null);
+  const vaultBackRef = useRef<HTMLButtonElement>(null);
   const handoutsRef = useRef<{ layer: HandoutsLayer; engine: FlipBookEngine; remove(): void } | null>(null);
   const recordRingRef = useRef<{ layer: SoundRecordRing; engine: FlipBookEngine; remove(): void } | null>(null);
   /** The GitHub card's opened print (lib/mat/githubRiseLayer.ts): one for each engine and card picture. */
@@ -754,6 +757,29 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     botTabletRef.current = { layer, engine, remove: engine.addLayer(layer) };
   }, [fallback, stageSpec, staged]);
   useEffect(() => () => { botTabletRef.current?.remove(); botTabletRef.current = null; }, []);
+
+  // Self's lockbox, the circuit under everything and the play that joins them (lib/mat/self/selfPlay.ts), built on the
+  // box's empty click target.
+  useEffect(() => {
+    const engine = engineRef.current;
+    const canvas = canvasRef.current;
+    const target = stageSpec?.props.find((prop) => prop.id === SELF_ID);
+    if (!staged || fallback || !engine || !canvas || !target || !vaultRef.current || !vaultSceneRef.current || selfRef.current?.engine === engine) return;
+    selfRef.current?.remove();
+    const here = bookPlace(Math.max(0, FLIP_BOOKS.findIndex((item) => item.slug === book.slug)));
+    const play = createSelfPlay({ engine, canvas, x: target.x, y: target.y, px: matStage.booklet.w, here, screen: vaultRef.current, scene: vaultSceneRef.current, reducedMotion });
+    const removes = play.layers.map((layer) => engine.addLayer(layer));
+    selfRef.current = { play, engine, remove: () => { removes.forEach((remove) => remove()); play.dispose(); } };
+    if (debug) (window as unknown as { __self?: unknown }).__self = play;
+  }, [book.slug, debug, fallback, reducedMotion, stageSpec, staged]);
+  useEffect(() => () => { selfRef.current?.remove(); selfRef.current = null; }, []);
+  // Once the room is lit and has settled, everything the play needs is built and sent to the graphics card, unseen, a
+  // little a frame: the click then makes nothing (measured: scripts/perf/self-frames.mjs).
+  useEffect(() => {
+    if (!staged || fallback || !lit) return undefined;
+    const soon = window.setTimeout(() => { void selfRef.current?.play.warmUp(); }, reducedMotion ? 0 : 1600);
+    return () => window.clearTimeout(soon);
+  }, [fallback, lit, reducedMotion, staged, stageSpec]);
 
   // The words round the yellow record while it is hovered (lib/mat/soundRecordRing.ts), on the mat under it.
   useEffect(() => {
@@ -1372,7 +1398,8 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     const own = (event: Event) => {
       const target = event.target as Element | null;
       const look = target?.closest?.('.fb-look');
-      return Boolean(target?.closest?.('dialog') || (look && look.scrollHeight > look.clientHeight + 1));
+      const vault = target?.closest?.('#self-vault');
+      return Boolean(target?.closest?.('dialog') || (look && look.scrollHeight > look.clientHeight + 1) || (vault && vault.scrollHeight > vault.clientHeight + 1));
     };
     // At the résumé the same wheel, finger and keys move the reader down the sheet instead (engine.readBy): it is taller
     // than the window, so that its type can be read.
@@ -1469,10 +1496,20 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
      * Back or Forward has moved the address: the view follows the step it landed on. A poster's step (?look=) is its
      * close-up, a book's step its open book, and any other step the wide view. (Each step's history.state says which.)
      */
+    /** Into Self's vault (from the wide view): the light goes out, the lines run, the lock opens, the camera goes in. */
+    const openVault = () => {
+      const self = selfRef.current?.play;
+      if (!self) return;
+      setMode('vault'); modeRef.current = 'vault';
+      void self.play().then(() => { if (modeRef.current === 'vault') vaultBackRef.current?.focus({ preventScroll: true }); });
+    };
     const toWide = () => {
       const engine = engineRef.current;
       if (!engine) return;
       const state = window.history.state as { mat?: string; id?: string; matExperience?: boolean } | null;
+      // Self's vault: its step in, Forward to it from the wide view, and any step out of it (the lit mat, at once)
+      if (state?.mat === 'vault') { if (modeRef.current === 'wide') openVault(); return; }
+      if (modeRef.current === 'vault') { selfRef.current?.play.back(); setMode('wide'); modeRef.current = 'wide'; toWide(); return; }
       const look = state?.mat === 'poster' ? state.id ?? new URLSearchParams(window.location.search).get('look') : null;
       // A poster's "Open ..." pill is a plain link to #experience-<id>: the story opens over the close-up, which stays, at
       // /?look=<poster>#experience-<id>. The step it made is marked as the poster's and the story's, so that closing the
@@ -1512,6 +1549,15 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     };
     stageActs.current = {
       prop(id) {
+        // (in Self's vault, and on the way into it, nothing else on the mat answers)
+        if (modeRef.current === 'vault') return;
+        if (id === SELF_ID) {
+          if (modeRef.current !== 'wide' || !selfRef.current) return;
+          window.history.pushState({ mat: 'vault' }, '', `${window.location.pathname}?look=${SELF_ID}`);
+          trackEvent('mat_poster_opened', { poster: SELF_ID });
+          openVault();
+          return;
+        }
         if (id === null) {
           // (at the bag a click off it goes back one level: out of an open thing first)
           if (modeRef.current === 'poster') { if (lookingRef.current === ZOMATO_ID) bagActs.current.back(); else if (lookingRef.current === SNAPDEAL_ID && snapdealRef.current?.layer.reading) snapdealRef.current.layer.read(null); else window.history.back(); }
@@ -1644,6 +1690,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
         openBook();
       },
       hover(id) {
+        if (modeRef.current === 'vault') return;
         if (id === SOUND_RECORD_PROP) ensureEmbed();
         recordRingRef.current?.layer.hover(id === SOUND_RECORD_PROP && modeRef.current === 'wide' && !diving.current);
         // resting on the résumé: its full page is fetched, so the close-up is sharp when it arrives
@@ -1690,6 +1737,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === 'Escape' && embedOpen.current) { event.preventDefault(); window.history.back(); return; }
+      if (event.key === 'Escape' && modeRef.current === 'vault') { event.preventDefault(); window.history.back(); return; }
       // on the stage the book's keys only work once you are in the book; Escape always steps back out
       if (staged && modeRef.current !== 'book') {
         // (a story open over the close-up closes itself on Escape, one step Back: not two)
@@ -1808,6 +1856,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       {staged && !fallback && (
         <ul className="fb-sr" aria-label="On the mat">
           {STAGE_POSTERS.map((poster) => <li key={poster.id}><button type="button" tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => ringOn(poster.id, event)} onBlur={ringOff} onClick={() => { ringOff(); stageActs.current.prop(poster.id); }}>{poster.label}</button></li>)}
+          <li><button type="button" tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => ringOn(SELF_ID, event)} onBlur={ringOff} onClick={() => { ringOff(); stageActs.current.prop(SELF_ID); }}>Self, AI Product Manager intern: a lockbox. Opens it to his two projects there, Agent Vault and Privacy Agent.</button></li>
           <li><button type="button" tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => ringOn(ZOMATO_ID, event)} onBlur={ringOff} onClick={() => { ringOff(); stageActs.current.prop(ZOMATO_ID); }}>Zomato, Senior Product Analyst: a delivery rider's bag. Opens it and lays out his Zomato work.</button></li>
           <li><button type="button" tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => ringOn(SNAPDEAL_ID, event)} onBlur={ringOff} onClick={() => { ringOff(); stageActs.current.prop(SNAPDEAL_ID); }}>Snapdeal, Data Analyst: a courier bag. Tears open and lays out his Snapdeal work.</button></li>
           <li><button type="button" tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => ringOn(HANDOUTS_ID, event)} onBlur={ringOff} onClick={() => { ringOff(); stageActs.current.prop(HANDOUTS_ID); }}>Presentations: a clipped stack of his printed decks. Deals them out on the mat.</button></li>
@@ -1887,7 +1936,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
         <aside
           className="fb-look"
           data-shown={mode === 'poster' ? 'true' : 'false'}
-          data-set={['rescue', 'self', 'snapdeal'].includes(looking.id) ? 'true' : 'false'}
+          data-set={['rescue', 'snapdeal'].includes(looking.id) ? 'true' : 'false'}
           data-profile={looking.id === 'photo' ? 'true' : 'false'}
           data-sheet={looking.id === RESUME_ID ? 'true' : 'false'}
           // the résumé is read on the left: its words take a narrower column at the right (the engine keeps that room clear)
@@ -1899,20 +1948,24 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
           {looking.id === 'rescue' && (
             <ol className="fb-sr">{RESCUE_STORY.map((card) => <li key={card.id}>{card.kicker}. {card.figure ? `${card.figure} ` : ''}{card.title}. {card.lines.join(' ')}</li>)}</ol>
           )}
-          {looking.id === 'self' && (
-            <ol className="fb-sr">{SELF_STORY.map((card) => <li key={card.id}>{card.kicker}. {card.title}. {card.lines.join(' ')}</li>)}</ol>
-          )}
           {looking.id === 'snapdeal' && (
             <ol className="fb-sr"><li>{SNAPDEAL_PAGE.title}, {SNAPDEAL_PAGE.company}, {SNAPDEAL_PAGE.dates}. {SNAPDEAL_PAGE.headline}</li>{SNAPDEAL_PAGE.bullets.map((line) => <li key={line}>{line}</li>)}</ol>
           )}
           {looking.id !== 'photo' && <div className="fb-look-actions">
             {(POSTER_LINKS[looking.id] ?? []).map((link) => <a key={link.href} className="fb-pill fb-pill--open" href={link.href}>{link.label} <ArrowUpRight size={16} aria-hidden="true" /></a>)}
-            {looking.id === 'self' && <a className="fb-pill fb-pill--open" href="https://agentvault.io/" target="_blank" rel="noopener noreferrer">Visit Agent Vault <ArrowUpRight size={16} aria-hidden="true" /></a>}
             {looking.id === RESUME_ID && <a className="fb-pill fb-pill--open" href={RESUME_PDF} download>Download PDF <Download size={16} aria-hidden="true" /></a>}
             {/* how to read on, and how far down the page the reader is */}
             {looking.id === RESUME_ID && <p className="fb-look-read"><span>Scroll to read down the page</span><i aria-hidden="true"><b style={{ transform: `translateY(${(readAt * 200).toFixed(1)}%)` }} /></i></p>}
           </div>}
         </aside>
+      )}
+
+      {/* inside Self's vault: a page over the mat, built by lib/mat/self/vault.ts and shown by the play (selfPlay.ts) */}
+      {staged && !fallback && (
+        <div id="self-vault" ref={vaultRef} role="region" aria-label="Self: AI Product Manager intern. Agent Vault and Privacy Agent." aria-hidden={mode === 'vault' ? undefined : true}>
+          <button id="self-vault-back" ref={vaultBackRef} type="button" tabIndex={mode === 'vault' ? 0 : -1} onClick={() => window.history.back()}>Back to the mat</button>
+          <div id="self-vault-scene" ref={vaultSceneRef} />
+        </div>
       )}
 
       <header className="fb-top" inert={!landed}>

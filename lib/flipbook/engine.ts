@@ -234,6 +234,12 @@ export interface FlipBookEngine {
    * every frame after the camera is placed. Returns the way to take it off again.
    */
   addLayer(layer: MatLayer): () => void;
+  /**
+   * Self's lights-out (lib/mat/self/selfPlay.ts): hold the room's light down to this level, 0 dark to 1 lit (1: as it
+   * is). It is the same light as the opening's (every shader's uDawn), applied only while the frame is drawn: the
+   * opening's own level (props landing, onLit, dawnLevel, the hidden-window guard) is untouched.
+   */
+  setRoomLight(level: number): void;
   resize(): void;
   dispose(): void;
 }
@@ -339,6 +345,8 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
   const leafGeometry = new PlaneGeometry(1, 1, 72, 28);
   /** How far the opening has come: 0 dark, 1 lit. Every material shares this one value. */
   const dawnUniform = { value: 1 };
+  /** The room's light held down for a moment of the page (setRoomLight), 1 when it is not. */
+  let roomLight = 1;
   const blank = (() => {
     const c = document.createElement('canvas');
     c.width = 2; c.height = 2;
@@ -423,7 +431,11 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
       renderer.render(sunScene, sunCamera);
       renderer.setRenderTarget(null);
     }
+    // (setRoomLight: the room's light held down for this draw only, then the opening's own level is put back)
+    const opening = dawnUniform.value;
+    dawnUniform.value = opening * roomLight;
     renderer.render(scene, camera);
+    dawnUniform.value = opening;
     if (captureReq) {
       // (read in the same task as the render: the drawing buffer is not kept between frames)
       const done = captureReq; captureReq = null;
@@ -2365,6 +2377,12 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
         layer.dispose();
         invalidate();
       };
+    },
+    setRoomLight(level: number) {
+      const next = Math.min(1, Math.max(0, level));
+      if (next === roomLight) return;
+      roomLight = next;
+      invalidate();
     },
     resize,
     dispose() {
