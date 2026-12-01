@@ -97,3 +97,38 @@
 .sd-lid>.sd-feature::before{content:"";display:block;height:26px;margin-bottom:12px;background:repeating-linear-gradient(90deg,#15171c 0 3px,transparent 3px 6px,#15171c 6px 7px,transparent 7px 11px,#15171c 11px 15px,transparent 15px 17px)}
 /* the head's two pills never wrap: on a 360 px phone "Snapdeal" squeezed the Back pill onto two lines (2026-11-28) */
 .self-story-head button,.self-story-head .self-story-full{white-space:nowrap;flex:none}
+
+/* Self: the inside of his lockbox, the 3D home's own vault (self-cards.js renderVault; self-scroll.json and self-vault.css
+   are written by scripts/phone/make-self.mjs). Here: its ground, and one column where the window is narrow. */
+.self-story-dialog[data-vault]{background:#06150f}
+.self-story-track[data-vault]{padding:6px 16px 56px}
+.self-story-track[data-vault]>*{max-width:1180px}
+.self-story-track[data-vault] .sv-art img{height:100%}
+.self-story-track[data-vault] .sv-deleteme{height:17px;width:auto}
+.self-story-track[data-vault] .sv-tool-icon{height:var(--ih,22px);width:auto}
+.sv-phone .sv-role{position:static;transform:none;width:max-content;max-width:100%;margin:6px auto 26px}
+.sv-phone .sv-title,.sv-phone .sv-part-role{font-family:var(--disp,"Bricolage Grotesque"),Geist,system-ui,sans-serif}
+.sv-phone .sv-tab-tall{display:inline}
+.sv-phone .sv-panel{height:clamp(200px,24vw,268px)}
+@media(max-width:860px){
+  .sv-phone .sv-role{height:auto;min-height:44px;padding:8px 14px;flex-wrap:wrap;justify-content:center;gap:4px 10px;white-space:normal;font-size:16px}
+  .sv-phone .sv-vault{display:block;padding:0}
+  .sv-phone .sv-half,.sv-phone .sv-paper{display:block}
+  .sv-phone .sv-half+.sv-half{margin-top:44px}
+  .sv-phone .sv-head{flex-wrap:wrap;gap:10px 16px;margin-bottom:14px}
+  .sv-phone .sv-title{font-size:40px}
+  .sv-phone .sv-paper{padding:12px}
+  .sv-phone .sv-panel{height:clamp(190px,58vw,268px)}
+  .sv-phone .sv-line{font-size:17px}
+  /* four agents across a narrow tray: each a little smaller, so none leans on the next */
+  .sv-phone .sv-art{width:calc(var(--h)*var(--a)*78cqh);height:calc(var(--h)*78cqh)}
+  /* my part: each verb over what he did, so "Human-in-the-loop" is never cut at a hyphen */
+  .sv-phone .sv-did{grid-template-columns:minmax(0,1fr);gap:0}
+  .sv-phone .sv-did dt{margin-top:9px;font-size:15px}
+  .sv-phone .sv-did>div:first-child dt{margin-top:2px}
+  .sv-phone .sv-did dd{font-size:17px}
+  .sv-phone .sv-did dd span{white-space:nowrap}
+  .sv-phone .sv-led .sv-link{white-space:normal}
+  .sv-phone .sv-tools{margin-top:30px;gap:14px 20px;font-size:16px}
+  .sv-phone .sv-tools-k{flex-basis:100%;justify-content:center;margin:0}
+}

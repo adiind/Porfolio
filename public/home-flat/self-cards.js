@@ -1,4 +1,4 @@
-/* Self story for the flat, narrow-screen mat. Copy is shared with the 3D cards. */
+/* The stories of the flat, narrow-screen mat. Self, Zomato and Snapdeal show what their 3D things hold. */
 (function () {
   var dialog = document.createElement('dialog');
   dialog.className = 'self-story-dialog';
@@ -130,6 +130,24 @@
     var box = make('section', 'zs-thing sd-box', ''); box.dataset.card = 'warehouse';
     var label = make('div', 'sd-lid', ''); label.appendChild(bars()); label.appendChild(feature(w.warehouse, '')); box.appendChild(label); track.appendChild(box);
   }
+  /* Self: not cards but the inside of his lockbox, the 3D home's own vault (self-scroll.json and self-vault.css, written
+     by scripts/phone/make-self.mjs from lib/mat/self/). Asked for only when opened. */
+  var vaultStyle = null;
+  function vaultStyles() {
+    if (!vaultStyle) vaultStyle = new Promise(function (done) {
+      var sheet = document.createElement('link'); sheet.rel = 'stylesheet'; sheet.href = '/home-flat/self-vault.css';
+      sheet.onload = done; sheet.onerror = done; document.head.appendChild(sheet);
+    });
+    return vaultStyle;
+  }
+  function renderVault(d) {
+    track.replaceChildren();
+    var page = make('div', 'sv-phone', '');
+    page.innerHTML = d.html;
+    /* a tool whose icon cannot be loaded keeps its name only */
+    page.querySelectorAll('.sv-tool-icon').forEach(function (icon) { icon.addEventListener('error', function () { icon.remove(); }); });
+    track.appendChild(page);
+  }
   async function open(link, type, restore) {
     var ticket = ++request;
     returnTo = link;
@@ -141,20 +159,25 @@
     /* the stop's full page (Adi, 2026-11-24: a link for now) */
     var full = dialog.querySelector('.self-story-full');
     full.href = '/experience/' + (type === 'self' ? 'self-xyz' : type); full.setAttribute('aria-label', names[type] + ': open the full page');
-    var scrollable = type === 'zomato' || type === 'snapdeal';
-    if (scrollable && !scrolls[type]) {
+    var scrollable = type === 'zomato' || type === 'snapdeal' || type === 'self';
+    if (type === 'self' && !scrolls.self) {
+      try { var vault = await fetch('/home-flat/self-scroll.json'); if (vault.ok) { scrolls.self = await vault.json(); await vaultStyles(); } } catch (_) { /* the cards below stand in */ }
+      if (ticket !== request) return;
+    }
+    if (scrollable && type !== 'self' && !scrolls[type]) {
       try { var papers = await fetch('/home-flat/' + type + '-scroll.json'); if (papers.ok) scrolls[type] = await papers.json(); } catch (_) { /* the cards below stand in */ }
       if (ticket !== request) return;
     }
     var asScroll = scrollable && !!scrolls[type];
     if (asScroll) { dialog.dataset.scroll = 'true'; track.dataset.scroll = 'true'; } else { delete dialog.dataset.scroll; delete track.dataset.scroll; }
-    track.setAttribute('aria-label', names[type] + (asScroll ? (type === 'zomato' ? ' work, from his rider\u2019s bag' : ' work, from his courier bag') : ' story cards'));
+    if (asScroll && type === 'self') { dialog.dataset.vault = 'true'; track.dataset.vault = 'true'; } else { delete dialog.dataset.vault; delete track.dataset.vault; }
+    track.setAttribute('aria-label', names[type] + (asScroll ? (type === 'zomato' ? ' work, from his rider\u2019s bag' : type === 'self' ? ' work, from inside his lockbox' : ' work, from his courier bag') : ' story cards'));
     if (!asScroll && !cached[type]) {
       try { var response = await fetch('/data/' + type + '-story.json'); if (!response.ok) throw Error('unavailable'); cached[type] = await response.json(); }
       catch (_) { if (ticket === request) track.textContent = 'The story could not be loaded. Please try again.'; }
     }
     if (ticket !== request) return;
-    if (asScroll) (type === 'zomato' ? renderScroll : renderSnapdeal)(scrolls[type]); else if (cached[type]) render(cached[type], type);
+    if (asScroll) (type === 'zomato' ? renderScroll : type === 'self' ? renderVault : renderSnapdeal)(scrolls[type]); else if (cached[type]) render(cached[type], type);
     track.scrollLeft = 0; track.scrollTop = 0;
     if (!dialog.open) { if (!restore) history.pushState({ selfStory: true }, '', '#experience-' + type); dialog.showModal(); }
     if (link && link.classList.contains('bx-rescue')) { var rc = track.querySelector('[data-card="rescue"]'); if (rc) rc.scrollIntoView({ inline: 'start', block: asScroll ? 'start' : 'nearest' }); }

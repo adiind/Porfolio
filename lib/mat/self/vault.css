@@ -142,8 +142,6 @@
 .sv-tools li { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 .sv-tools-k { margin-right: -4px; font-weight: 600; color: var(--mint-text); }
 .sv-tool-icon { display: block; height: var(--ih, 22px); width: auto; max-width: 34px; flex: none; }
-/* until its file has loaded: a same-size empty slot, so the row never jumps */
-.sv-tool-icon[data-wait] { box-sizing: border-box; width: 22px; height: 22px; border: 1px dashed rgba(165, 244, 212, 0.35); border-radius: 6px; }
 
 /* ---------- the line of agents (left) ---------- */
 .sv-agent { position: absolute; top: 0; bottom: 0; left: calc(var(--i) * 25%); width: 25%; }
