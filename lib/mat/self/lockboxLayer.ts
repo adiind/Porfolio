@@ -386,6 +386,14 @@ export interface LockboxLayer extends MatLayer {
   readonly ready: Promise<void>;
   /** the lid (0 shut, 1 open against its hinge), the lock (radians: 0 shut, pi and past fully open), the bolt */
   pose(p: Partial<LockboxPose>): void;
+  /**
+   * Whether the box is on the mat at all (its body and its shadows). The home asks for it only while the mat's wide view or
+   * Self's vault is the view: in any other close-up (Zomato's bag, a book, the record) the box is not drawn, so it never
+   * lies over another piece. A box not yet built stays unseen either way.
+   */
+  present(on: boolean): void;
+  /** the box is in the scene and drawn now (built, and asked for): for checks */
+  readonly shown: boolean;
   /** for stills: hold the camera on the box ('close', a slanted close-up as the Zomato bag's) or give it back ('home') */
   view(mode: 'home' | 'close'): void;
   /** for stills: set the room's light (the engine's own opening light, 0 dark to 1 lit) */
@@ -401,6 +409,9 @@ export function createLockboxLayer(opts: { x: number; y: number; /** radians, co
   const mats: ShaderMaterial[] = [];
   const state: LockboxPose = { open: 0, dial: 0, locked: true };
   let viewMode: 'home' | 'close' = 'home';
+  /** built and shown at the end of its build; asked for by the view (present) */
+  let built = false; let wanted = true;
+  const showing = () => { const on = built && wanted; root.visible = on; shadows.forEach((s) => { s.mesh.visible = on; }); };
   const pivot = new Group(); const lid = new Group(); const lockG = new Group(); const shackle = new Group(); const bolt = new Group();
   const shadows: Array<{ mat: ShaderMaterial; mesh: Mesh }> = [];
   /** what the lock's boss shades: the lid's paint and the steel ring round the boss */
@@ -685,7 +696,7 @@ export function createLockboxLayer(opts: { x: number; y: number; /** radians, co
         await c.renderer.compileAsync(root, new PerspectiveCamera(), c.scene).catch(() => undefined);
         for (const picture of pictures) { if (ctx !== c) return; c.renderer.initTexture(picture); await next(); }
         if (ctx !== c) return;
-        root.visible = true; shadows.forEach((s) => { s.mesh.visible = true; });
+        built = true; showing();
         performance.measure('self-box-build', { start: t0 });
         c.invalidate();
       })().catch((error: unknown) => { console.error('The Self lockbox could not be built', error); }).then(resolve);
@@ -700,6 +711,8 @@ export function createLockboxLayer(opts: { x: number; y: number; /** radians, co
       return false;
     },
     pose(p) { Object.assign(state, p); if (ctx) { apply(); ctx.invalidate(); } },
+    get shown() { return built && wanted && root.visible; },
+    present(on) { if (wanted === on) return; wanted = on; showing(); ctx?.invalidate(); },
     view(mode) { viewMode = mode; ctx?.invalidate(); },
     setDawn(v) { if (!ctx) return; ctx.dawn.value = v; ctx.invalidate(); },
     debug(v: number) { mats.forEach((m) => { m.uniforms.uDebug.value = v; }); ctx?.invalidate(); },
