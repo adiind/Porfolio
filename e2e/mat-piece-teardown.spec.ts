@@ -7,17 +7,42 @@ import { expect, test, type Page } from '@playwright/test';
  * nothing of the mat at all. Needs a browser that can draw WebGL 2 (skipped where there is none).
  */
 
+// (the window is set before the page loads: the mat is laid out once for the window it starts in)
+test.use({ viewport: { width: 1440, height: 900 } });
+// (the three 3D tests one after another: two software-rendered mats at once starve each other's frames, and the pixel checks then time out)
+test.describe.configure({ mode: 'serial' });
+
 type SelfProbe = { lockbox: { shown: boolean; ready: Promise<void> } };
 const boxShown = (page: Page) => page.evaluate(() => (window as unknown as { __self?: SelfProbe }).__self?.lockbox.shown ?? null);
 
+/**
+ * Self's mint box is really on the screen: the share of mint pixels in the strip over its lid (1440 x 900, where the box
+ * stands left of the Zomato bag). The `shown` flag alone could be true with nothing drawn.
+ */
+async function mintShare(page: Page): Promise<number> {
+  const png = (await page.screenshot({ clip: { x: 530, y: 262, width: 150, height: 60 } })).toString('base64');
+  return page.evaluate(async (data) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${data}`;
+    await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d')!; g.drawImage(img, 0, 0);
+    const px = g.getImageData(0, 0, c.width, c.height).data;
+    let mint = 0;
+    for (let i = 0; i < px.length; i += 4) if (px[i + 1] > 70 && px[i + 1] > px[i + 2] && px[i + 1] > px[i] + 40) mint++; // green over blue and red, whatever the light (the mat is blue)
+    return mint / (px.length / 4);
+  }, png);
+}
+
 async function openMat(page: Page) {
-  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/?debug', { waitUntil: 'domcontentloaded' });
   const canWebGL2 = await page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2')));
   test.skip(!canWebGL2, 'no WebGL 2 in this browser');
   await page.waitForFunction(() => Boolean((window as unknown as { __self?: SelfProbe }).__self), undefined, { timeout: 60_000 });
   await page.evaluate(() => (window as unknown as { __self: SelfProbe }).__self.lockbox.ready);
   await expect.poll(() => boxShown(page), { timeout: 30_000 }).toBe(true);
+  // (a frame or two for the first draw, and the wide view's pose to settle)
+  await expect.poll(() => mintShare(page), { timeout: 45_000 }).toBeGreaterThan(0.15);
 }
 
 /** a piece's keyboard button (the mat's list of links, also what a screen reader gets) */
@@ -25,18 +50,20 @@ const press = (page: Page, name: RegExp) => page.getByRole('button', { name }).f
 
 for (const [label, name] of [['Zomato', /^Zomato, Senior Product Analyst/], ['Snapdeal', /^Snapdeal, Data Analyst/]] as const) {
   test(`mat: Self's box is out of the scene in the ${label} close-up and back after`, async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
     await openMat(page);
     await press(page, name);
     await expect(page).toHaveURL(/\?look=/);
     await expect.poll(() => boxShown(page), { timeout: 20_000 }).toBe(false);
     await page.goBack();
     await expect.poll(() => boxShown(page), { timeout: 30_000 }).toBe(true);
+    // and on the screen again, not only flagged (the wide view's camera is back)
+    await expect.poll(() => mintShare(page), { timeout: 30_000 }).toBeGreaterThan(0.15);
   });
 }
 
 test("mat: Self's box stays while its own vault is the view", async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   await openMat(page);
   await press(page, /^Self, AI Product Manager intern/);
   await expect(page).toHaveURL(/\?look=self/);
