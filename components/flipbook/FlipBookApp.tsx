@@ -772,9 +772,14 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     const here = bookPlace(Math.max(0, FLIP_BOOKS.findIndex((item) => item.slug === book.slug)));
     const play = createSelfPlay({ engine, canvas, x: target.x, y: target.y, px: matStage.booklet.w, here, screen: vaultRef.current, scene: vaultSceneRef.current, reducedMotion, after: lightBegun.current!.promise });
     selfRef.current = { play, engine, remove: () => play.dispose() };
+    play.lockbox.present(modeRef.current === 'wide' || modeRef.current === 'vault');
     if (debug) (window as unknown as { __self?: unknown }).__self = play;
   }, [book.slug, debug, fallback, reducedMotion, stageSpec, staged]);
   useEffect(() => () => { selfRef.current?.remove(); selfRef.current = null; }, []);
+  // Self's box is drawn only while the wide view or its own vault is the view. In a close-up of anything else (the Zomato
+  // bag unpacks onto the ground the box stands on; a book; the record) the box is out of the scene, not just out of sight
+  // of the camera, so it can never lie over another piece (a leak reported 2026-12-01; e2e/mat-piece-teardown.spec.ts).
+  useEffect(() => { selfRef.current?.play.lockbox.present(mode === 'wide' || mode === 'vault'); }, [mode, stageSpec]);
   // Half a second after the room is lit (or the moment the pointer reaches the box, if that is sooner), everything the
   // play needs is built and sent to the graphics card, unseen, a little a frame: the click then makes nothing (measured:
   // scripts/perf/self-frames.mjs).
