@@ -34,6 +34,12 @@ async function mintShare(page: Page): Promise<number> {
   }, png);
 }
 
+async function expectMintLid(page: Page) {
+  // Give the renderer a frame after the visibility change, then sample the composited page once.
+  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  expect(await mintShare(page)).toBeGreaterThan(0.15);
+}
+
 async function openMat(page: Page) {
   await page.goto('/?debug', { waitUntil: 'domcontentloaded' });
   const canWebGL2 = await page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2')));
@@ -41,32 +47,53 @@ async function openMat(page: Page) {
   await page.waitForFunction(() => Boolean((window as unknown as { __self?: SelfProbe }).__self), undefined, { timeout: 60_000 });
   await page.evaluate(() => (window as unknown as { __self: SelfProbe }).__self.lockbox.ready);
   await expect.poll(() => boxShown(page), { timeout: 30_000 }).toBe(true);
-  // Software GL in CI can take tens of seconds to draw the lid after lockbox.ready.
-  await expect.poll(() => mintShare(page), { timeout: 75_000 }).toBeGreaterThan(0.15);
+  await expectMintLid(page);
 }
 
 /** a piece's keyboard button (the mat's list of links, also what a screen reader gets) */
 const press = (page: Page, name: RegExp) => page.getByRole('button', { name }).first().evaluate((button) => (button as HTMLButtonElement).click());
 
+async function waitForCloseUp(page: Page, label: 'Zomato' | 'Snapdeal') {
+  await expect(page.locator('.fb-exit[data-shown="true"]')).toHaveText('Back to the mat', { timeout: 90_000 });
+  await page.waitForFunction((piece) => {
+    const debug = window as Window & {
+      __bag?: { layer: { state: string } };
+      __snapdeal?: { layer: { hit(x: number, y: number, rect: DOMRect): string | null } };
+    };
+    if (piece === 'Zomato') return debug.__bag?.layer.state === 'open';
+
+    // Snapdeal only exposes hits on its readable props once the opening has nearly finished.
+    const layer = debug.__snapdeal?.layer;
+    const rect = document.querySelector('canvas.fb-canvas')?.getBoundingClientRect();
+    if (!layer || !rect) return false;
+    for (let y = 0.25; y <= 0.75; y += 0.05) {
+      for (let x = 0.2; x <= 0.8; x += 0.05) {
+        if (layer.hit(rect.left + rect.width * x, rect.top + rect.height * y, rect)) return true;
+      }
+    }
+    return false;
+  }, label, { polling: 1000, timeout: 130_000 });
+}
+
 for (const [label, name] of [['Zomato', /^Zomato, Senior Product Analyst/], ['Snapdeal', /^Snapdeal, Data Analyst/]] as const) {
   test(`mat: Self's box is out of the scene in the ${label} close-up and back after`, async ({ page }) => {
-    test.setTimeout(240_000);
+    test.setTimeout(390_000);
     await openMat(page);
     await press(page, name);
-    await expect(page).toHaveURL(/\?look=/);
+    await expect(page).toHaveURL(/\?look=/, { timeout: 30_000 });
+    await waitForCloseUp(page, label);
     await expect.poll(() => boxShown(page), { timeout: 20_000 }).toBe(false);
     await page.goBack();
-    await expect.poll(() => boxShown(page), { timeout: 30_000 }).toBe(true);
-    // and on the screen again, not only flagged (the wide view's camera is back)
-    await expect.poll(() => mintShare(page), { timeout: 60_000 }).toBeGreaterThan(0.15);
+    await expect.poll(() => boxShown(page), { timeout: 100_000, intervals: [1000] }).toBe(true);
+    await expectMintLid(page);
   });
 }
 
 test("mat: Self's box stays while its own vault is the view", async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(210_000);
   await openMat(page);
   await press(page, /^Self, AI Product Manager intern/);
-  await expect(page).toHaveURL(/\?look=self/);
+  await expect(page).toHaveURL(/\?look=self/, { timeout: 30_000 });
   await page.waitForTimeout(1500);
   expect(await boxShown(page)).toBe(true);
 });
