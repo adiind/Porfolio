@@ -41,8 +41,8 @@ async function openMat(page: Page) {
   await page.waitForFunction(() => Boolean((window as unknown as { __self?: SelfProbe }).__self), undefined, { timeout: 60_000 });
   await page.evaluate(() => (window as unknown as { __self: SelfProbe }).__self.lockbox.ready);
   await expect.poll(() => boxShown(page), { timeout: 30_000 }).toBe(true);
-  // (a frame or two for the first draw, and the wide view's pose to settle)
-  await expect.poll(() => mintShare(page), { timeout: 45_000 }).toBeGreaterThan(0.15);
+  // Software GL in CI can take tens of seconds to draw the lid after lockbox.ready.
+  await expect.poll(() => mintShare(page), { timeout: 75_000 }).toBeGreaterThan(0.15);
 }
 
 /** a piece's keyboard button (the mat's list of links, also what a screen reader gets) */
@@ -58,7 +58,7 @@ for (const [label, name] of [['Zomato', /^Zomato, Senior Product Analyst/], ['Sn
     await page.goBack();
     await expect.poll(() => boxShown(page), { timeout: 30_000 }).toBe(true);
     // and on the screen again, not only flagged (the wide view's camera is back)
-    await expect.poll(() => mintShare(page), { timeout: 30_000 }).toBeGreaterThan(0.15);
+    await expect.poll(() => mintShare(page), { timeout: 60_000 }).toBeGreaterThan(0.15);
   });
 }
 
