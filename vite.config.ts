@@ -1,6 +1,8 @@
 /// <reference types="vitest/config" />
 import path from 'path';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { defineConfig, loadEnv, type Plugin, type Rollup } from 'vite';
 import react from '@vitejs/plugin-react';
 import sourceHistoryFallback from './data/portfolio-source-history.json';
@@ -166,6 +168,32 @@ function buildStamp(): Plugin {
   };
 }
 
+// Speed plan step 1 (2026-12-02): the list public/sw.js works from. Every built file's address with a fingerprint of its
+// contents, written last so it sees the finished dist. Pages are left out (always fetched) and so is /assets/ (those
+// names already carry a hash and are cached for a year by public/_headers).
+function siteFileList(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'site-file-list',
+    apply: 'build',
+    enforce: 'post',
+    configResolved(config) { outDir = path.resolve(config.root, config.build.outDir); },
+    closeBundle() {
+      const skip = /\.html$|^\/(assets\/|_headers$|sw\.js$|sw-files\.json$|build\.txt$)/;
+      const files: Record<string, string> = {};
+      const walk = (dir: string, at: string) => {
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+          const address = `${at}/${entry.name}`;
+          if (entry.isDirectory()) walk(path.join(dir, entry.name), address);
+          else if (!skip.test(address)) files[address] = createHash('sha1').update(readFileSync(path.join(dir, entry.name))).digest('hex').slice(0, 8);
+        }
+      };
+      walk(outDir, '');
+      writeFileSync(path.join(outDir, 'sw-files.json'), JSON.stringify({ files }));
+    },
+  };
+}
+
 export default defineConfig(async ({ mode }) => {
   const env = loadEnv(mode, '.', '');
   const portfolioHistory: PortfolioHistory = await getGitHubPortfolioHistory()
@@ -179,7 +207,7 @@ export default defineConfig(async ({ mode }) => {
         // Force download with correct filename for PDFs
       },
     },
-    plugins: [react(), shipHeadPreloads(), buildStamp(), flatHomeGithubPill(portfolioHistory), sharePreviewPages(), liveHostPageAddresses()],
+    plugins: [react(), shipHeadPreloads(), buildStamp(), flatHomeGithubPill(portfolioHistory), sharePreviewPages(), liveHostPageAddresses(), siteFileList()],
     test: { exclude: ['**/node_modules/**', '**/.git/**', '.claude/**', 'dist/**', 'e2e/**'] },
     build: {
       rollupOptions: {

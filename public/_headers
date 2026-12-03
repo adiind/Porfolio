@@ -8,5 +8,6 @@
   Cache-Control: public, max-age=31536000, immutable
 
 # Pictures and fonts get no rule on purpose. Their names do not change when the picture does, so a long cache would keep
-# showing an old poster after a new one is published. Cloudflare's default (check with the server every time, answer
-# "not changed" when it is the same file) costs a small request and never shows a stale picture.
+# showing an old poster after a new one is published. Cloudflare's default (check with the server every time) stays as the
+# fallback; since 2026-12-02 public/sw.js answers them from the device by content fingerprint (sw-files.json, written by
+# the build), so a return visit sends no request for a file that has not changed and still never shows a stale one.

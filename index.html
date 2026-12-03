@@ -551,6 +551,26 @@
       });
     })();
   </script>
+  <!-- Speed plan step 1 (2026-12-02): public/sw.js keeps this site's files on the device. Registered after the page has
+       loaded, then handed the list of what was loaded (again when the tab is hidden), so the next visit asks for nothing. -->
+  <script>
+    (function () {
+      if (!('serviceWorker' in navigator) || !window.caches) return;
+      var reg = null;
+      var hand = function () {
+        var sw = (reg && reg.active) || navigator.serviceWorker.controller;
+        if (sw) sw.postMessage({ fill: performance.getEntriesByType('resource').map(function (e) { return e.name; }) });
+      };
+      var start = function () {
+        navigator.serviceWorker.register('/sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) {
+          reg = r;
+          setTimeout(hand, 3000);
+          document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') hand(); });
+        }).catch(function () {});
+      };
+      if (document.readyState === 'complete') start(); else addEventListener('load', start);
+    })();
+  </script>
   <script type="module" src="/index.tsx"></script>
 </body>
 
