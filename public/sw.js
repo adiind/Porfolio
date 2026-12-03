@@ -68,7 +68,8 @@ async function serve(event, path) {
 }
 
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (event) => { fresh = newestList(); event.waitUntil(self.clients.claim()); });
+// No clients.claim(): the visit that installs the worker is left to the network; the worker answers from the next page load.
+self.addEventListener('activate', (event) => { fresh = newestList(); event.waitUntil(fresh); });
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;

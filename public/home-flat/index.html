@@ -206,11 +206,17 @@ setTimeout(function(){location.assign(href)},600)})})();
       var start = function () {
         navigator.serviceWorker.register('/sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) {
           reg = r;
-          setTimeout(hand, 3000);
+          setTimeout(hand, 1000);
           document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') hand(); });
         }).catch(function () {});
       };
-      if (document.readyState === 'complete') start(); else addEventListener('load', start);
+      // Not before the first view is up: starting during the first visit made a slow line light 1.2 s later (2026-12-03).
+      var since = 0;
+      var soon = function () {
+        var flat = !document.getElementById('root');
+        if (flat || document.querySelector('.fb-root[data-lit="true"]') || ++since > 30) setTimeout(start, 3000); else setTimeout(soon, 1000);
+      };
+      if (document.readyState === 'complete') soon(); else addEventListener('load', soon);
     })();
   </script>
 </body>
