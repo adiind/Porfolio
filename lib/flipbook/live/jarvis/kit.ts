@@ -29,21 +29,8 @@ export interface JarvisStoryPage {
   alt: string;
 }
 
-/**
- * What a picture page (jarvis<Word>.ts) says about itself, exported as `COPY`: data/flipbooks.ts reads it,
- * so a builder never touches that file. `kicker` is the small line over the title (at least 4 characters),
- * `title` a sentence (more than 8 characters), `body` one or two plain lines, `alt` what moves.
- */
-export interface JarvisPictureCopy { kicker: string; title: string; body: string; alt: string }
-
-/** The amber family of the first spread (Sensor | PRESENT). */
-export const AMBER: StoryTone = { paper: [255, 241, 219], ink: [92, 46, 8], mid: [224, 132, 20] };
-/** One colour family per later spread; both pages of a spread share it (data/flipbooks.ts derives the page colours from these). */
-export const ROSE: StoryTone = { paper: [255, 238, 240], ink: [106, 18, 48], mid: [216, 55, 94] };
-export const GREEN: StoryTone = { paper: [238, 250, 236], ink: [20, 73, 42], mid: [47, 143, 78] };
-export const BLUE: StoryTone = { paper: [234, 244, 255], ink: [13, 42, 110], mid: [47, 125, 240] };
-export const PLUM: StoryTone = { paper: [246, 236, 253], ink: [58, 26, 85], mid: [142, 85, 196] };
-export const RED: StoryTone = { paper: [255, 236, 231], ink: [111, 23, 17], mid: [220, 58, 44] };
+export { AMBER, BLUE, GREEN, PLUM, RED, ROSE } from './words';
+export type { JarvisPictureCopy } from './words';
 
 const PARTS = '/images/flipbook/jarvis/parts';
 /** Adi's own photographs of the device. Never prints.webp on these pages, and never anything from project-worlds. */

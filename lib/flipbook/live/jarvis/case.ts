@@ -26,6 +26,7 @@ import { lerp, mixRgb, rgba, smoothstep } from '../motion';
 import { SENSOR } from '../jarvisWire';
 import { AREA, SANS, label, tracking, type Copy, type Drawing, type StoryTone } from '../suryaStory';
 import { RED, type JarvisStoryPage } from './kit';
+import { CASE_WORDS } from './words';
 
 /** The play is complete at this moment, and this is the still. */
 const SETTLE = 2;
@@ -173,19 +174,10 @@ const drawCase: Drawing = (kit, ctx, t, clock) => {
   ctx.restore();
 };
 
-const COPY: Copy = {
-  kicker: '06 · OPEN SOURCE',
-  title: ['Open', 'source.'],
-  body: 'The code and the 3D files for the case are open. Anyone can build their own.',
-  note: {
-    label: 'THE RESULT',
-    head: 'Top 10.',
-    text: 'IoT & Edge AI Project Challenge 2024, run by Circuit Digest with DigiKey.',
-  },
-};
+const COPY: Copy = CASE_WORDS.copy;
 
 export const CASE_PAGE: JarvisStoryPage = {
-  id: 'jarvis-case',
+  id: CASE_WORDS.id,
   tone: RED,
   copy: COPY,
   drawing: drawCase,
@@ -193,5 +185,5 @@ export const CASE_PAGE: JarvisStoryPage = {
   rest: SETTLE,
   sources: [TOP],
   words: Object.values(LABELS),
-  alt: `A line drawing of the 3D-printed case seen from above, long side upright. In under a second it draws itself: the lid's outline, the sensor head's rectangle at the top and the eight petals of the flower cut-out, each as measured. Then his real photograph of the case, on the cutting mat, fades in exactly under the lines, which stay on top at about half strength. Size lines appear: about ${WIDTH_MM} mm across and about ${LENGTH_MM} mm along, and a label pointing to the flower cut-out. Under it: measured from this photo, using the cutting mat's grid.`,
+  alt: CASE_WORDS.alt,
 };

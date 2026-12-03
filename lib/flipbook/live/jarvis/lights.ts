@@ -30,6 +30,7 @@ import { clamp, lerp, rgba, smoothstep } from '../motion';
 import { JARVIS_FIRMWARE } from '../sprites/jarvisFirmware';
 import { AREA, SANS, label, tracking, type Copy, type Drawing } from '../suryaStory';
 import { BLUE, type JarvisStoryPage } from './kit';
+import { LIGHTS_WORDS } from './words';
 
 /** The play is complete at this moment, and this is the still. */
 const SETTLE = 2;
@@ -140,20 +141,10 @@ const drawLights: Drawing = ({ k, tone }, ctx, t, clock) => {
   label(ctx, k, tone, LABELS.bottom, LED_X[2], ROWS[2].y + R + 12, LED_X[2] - 70, AREA.y + AREA.h - 76, smoothstep(1.55, 1.9, t) * drawn);
 };
 
-const COPY: Copy = {
-  kicker: '04 · LIGHTS',
-  title: ['No screen.', 'Light gestures.'],
-  body: 'Jarvis has no screen and no voice. It answers in light gestures: four white LEDs, and two light bars on the wall beside it.',
-  note: {
-    label: 'The choice',
-    head: 'Light, not a voice.',
-    text: 'Instant and quiet, no noise in the room. The cost: less expressive than speech.',
-  },
-  photo: { src: WALL, caption: 'On the wall, lights on.', whole: true },
-};
+const COPY: Copy = { ...LIGHTS_WORDS.copy, photo: { src: WALL, caption: 'On the wall, lights on.', whole: true } };
 
 export const LIGHTS_PAGE: JarvisStoryPage = {
-  id: 'jarvis-lights',
+  id: LIGHTS_WORDS.id,
   tone: BLUE,
   copy: COPY,
   drawing: drawLights,
@@ -161,5 +152,5 @@ export const LIGHTS_PAGE: JarvisStoryPage = {
   rest: SETTLE,
   sources: [WALL],
   words: [...LABELS.rows, ...LABELS.names, LABELS.bottom],
-  alt: 'Three rows of the same four LED circles, drawn in about two seconds. On the first row, labelled starting up, a light fills one LED after another up the row and empties back down, ending with all four filled. On the second, listening, all four fill and stay, then breathe slightly. On the third, phrase heard, the speech LED blinks twice and ends filled. The four LEDs are named under the top row: system, speech, network, motion. Beside it, a photograph of the box on the wall with its lights on, a light bar on each side.',
+  alt: LIGHTS_WORDS.alt,
 };

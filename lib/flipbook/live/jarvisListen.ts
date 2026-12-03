@@ -21,6 +21,7 @@ import { LISTEN_SPRITES } from './sprites/listen';
 import { STAGE_W, createStage, drawLetter, drawSprite, hopInTurn, loopPage, makeCanvas, makeLetters, restPose, spriteNamed, stepLetters, tintSheet, wordSpan, context } from './stage';
 import type { LivePage, LiveScene } from './types';
 import { ROSE, type JarvisPictureCopy } from './jarvis/kit';
+import { LISTEN_COPY } from './jarvis/words';
 
 const DIR = '/images/flipbook/jarvis/listen';
 const SRC = { plate: `${DIR}/plate.webp`, letters: `${DIR}/letters.webp`, people: `${DIR}/people.webp` };
@@ -69,12 +70,7 @@ const RASPBERRY: [number, number, number] = [196, 30, 84];
 const CREAM: [number, number, number] = [255, 246, 224];
 
 /** What data/flipbooks.ts shows for this page: the small line, the sentence, a line or two, and what moves. */
-export const COPY: JarvisPictureCopy = {
-  kicker: 'Jarvis · voice',
-  title: 'It knows my voice.',
-  body: 'A model trained on my own recordings, for ten exact commands.',
-  alt: 'The word Listen as big letters in a rose-coloured room, a small box on the wall above them, and a man at the left. In about two seconds he calls out and six thin wavy lines, his six recordings, fly from his mouth to the word; inside the letters six raspberry lines run across the word, out of step at first, and join into one bold line. The letters hop in turn, the box blinks, and he cheers. Afterwards the bold line keeps rippling inside the letters, the letters sway and he rocks a little.',
-};
+export const COPY: JarvisPictureCopy = LISTEN_COPY;
 
 function createListen(images: BookImages, width: number, height: number): LivePage {
   const plate = images.get(SRC.plate);

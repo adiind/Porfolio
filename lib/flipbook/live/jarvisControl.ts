@@ -22,17 +22,13 @@ import { CONTROL_SPRITES } from './sprites/control';
 import { SPRITE_PAD, STAGE_W, createStage, drawSprite, hopInTurn, loopPage, makeLetters, restPose, stepLetters, tintSheet, wordSpan, type Letter } from './stage';
 import type { LivePage, LiveScene } from './types';
 import { PLUM, type JarvisPictureCopy } from './jarvis/kit';
+import { CONTROL_COPY } from './jarvis/words';
 
 const DIR = '/images/flipbook/jarvis/control';
 const SRC = { plate: `${DIR}/plate.webp`, letters: `${DIR}/letters.webp`, people: `${DIR}/people.webp` };
 
 /** What data/flipbooks.ts shows for this page. */
-export const COPY: JarvisPictureCopy = {
-  kicker: 'Jarvis · the house',
-  title: 'One phrase runs the room.',
-  body: 'The box passes a short message on, and the lights follow.',
-  alt: 'The word Control as letters in a violet room in the evening, the two round letters O being dials with a pointer straight up. A small black box hangs on the wall at the left, a thin wire runs from it along the picture rail, and four pendant lamps hang from the wire above the letters. A man at the left points along the wall. In about two seconds a bright dot runs along the wire from the box to the right edge; as it passes each lamp that lamp comes on and the room brightens, and as it passes each O that dial turns a quarter turn so its pointer points right. The letters hop, and the man looks pleased. Afterwards the lamps swing a hair on their cords, the dials tremble and he rocks.',
-};
+export const COPY: JarvisPictureCopy = CONTROL_COPY;
 
 /** The play is complete at this moment, and this is the still. */
 const SETTLE = 2;

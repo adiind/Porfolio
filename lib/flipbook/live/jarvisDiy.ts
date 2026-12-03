@@ -20,6 +20,7 @@ import { DIY_SPRITES } from './sprites/diy';
 import { STAGE_W, context, createStage, drawLetter, drawSprite, loopPage, makeCanvas, makeLetters, restPose, spriteNamed, stepLetters, tintSheet, wordSpan } from './stage';
 import type { LivePage, LiveScene } from './types';
 import { RED, type JarvisPictureCopy } from './jarvis/kit';
+import { DIY_COPY } from './jarvis/words';
 
 const DIR = '/images/flipbook/jarvis/diy';
 const SRC = { plate: `${DIR}/plate.webp`, letters: `${DIR}/letters.webp`, people: `${DIR}/people.webp` };
@@ -37,12 +38,7 @@ const PERSON_FEET = 1120;
 const PERSON_H = 230;
 
 /** What data/flipbooks.ts shows for this page: the small line, the sentence, a line or two, and what moves. */
-export const COPY: JarvisPictureCopy = {
-  kicker: 'Jarvis · open',
-  title: 'You can make your own.',
-  body: 'The code and the case files are open. Three people, three letters, each in their own colour.',
-  alt: 'The word Diy as three cardboard letters in a red workshop, under the small black box on the wall. At first the letters lie flat and three people stand or kneel in front of them. In about two seconds three sheets of paper fly from the box to the people, then each letter stands up in turn with a small hop and takes its own colour, D pale coral, I tomato red, Y deep brick, and its person cheers. All three letters hop together. Afterwards the people bob gently, the letters sway and faint rings pulse from the box.',
-};
+export const COPY: JarvisPictureCopy = DIY_COPY;
 
 /** The three letters: when each stands, its colour, and the person who builds it (head to feet in the cheering pose). */
 const TINT = 0.6;

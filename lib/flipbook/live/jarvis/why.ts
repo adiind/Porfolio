@@ -23,6 +23,7 @@
 import { clamp, lerp, mixRgb, rgba, smoothstep } from '../motion';
 import { AREA, SANS, tracking, type Copy, type Drawing } from '../suryaStory';
 import { GREEN, type JarvisStoryPage } from './kit';
+import { WHY_WORDS } from './words';
 
 /** The play is complete at this moment, and this is the still. */
 const SETTLE = 2;
@@ -80,17 +81,7 @@ const LABELS = {
 const BOARD_LINES = ['Maixduino', 'board'];
 const PI_LINES = ['Raspberry Pi 5,', 'Home Assistant'];
 
-const COPY: Copy = {
-  kicker: '03 · WHY',
-  title: ['It stays', 'in the room.'],
-  body: 'Commercial assistants felt slow and opaque. I wanted one I could understand and change.',
-  note: {
-    label: 'The constraint',
-    head: 'Fast, and here.',
-    text: 'The board itself recognises the phrase. Only a short on or off message goes to a Raspberry Pi in my home.',
-  },
-  photo: { src: SKETCH, caption: 'My wiring sketch.', whole: true },
-};
+const COPY: Copy = { ...WHY_WORDS.copy, photo: { src: SKETCH, caption: 'My wiring sketch.', whole: true } };
 
 const drawWhy: Drawing = ({ k, tone }, ctx, t, clock) => {
   const drawn = smoothstep(0, 0.6, t);
@@ -234,7 +225,7 @@ const drawWhy: Drawing = ({ k, tone }, ctx, t, clock) => {
 };
 
 export const WHY_PAGE: JarvisStoryPage = {
-  id: 'jarvis-why',
+  id: WHY_WORDS.id,
   tone: GREEN,
   copy: COPY,
   drawing: drawWhy,
@@ -242,5 +233,5 @@ export const WHY_PAGE: JarvisStoryPage = {
   rest: SETTLE,
   sources: [SKETCH],
   words: [...Object.values(LABELS), ...PI_LINES, COPY.photo!.caption],
-  alt: 'A line drawing of a house with four things in a row inside it: a microphone, a Maixduino board, a Raspberry Pi 5 running Home Assistant, and a lamp. In about two seconds the house draws itself and a dot travels from the microphone to the board, the Pi and the lamp, each outline turning green as it arrives, and the lamp fills with green. A cloud outside the house, labelled no cloud needed, has nothing attached; it drifts slightly and the lamp glows faintly. Beside it, his wiring sketch.',
+  alt: WHY_WORDS.alt,
 };

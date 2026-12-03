@@ -16,6 +16,7 @@ import type { BookImages } from '../pageArt';
 import { clamp, rgba, smoothstep, springTo, type Rgb, type Spring } from './motion';
 import { wallBox, drawBoxLights, drawWallBox } from './jarvisProps';
 import type { JarvisPictureCopy } from './jarvis/kit';
+import { ANSWER_COPY } from './jarvis/words';
 import { SENSOR } from './jarvisWire';
 import { ANSWER_SPRITES } from './sprites/answer';
 import {
@@ -28,12 +29,7 @@ const DIR = '/images/flipbook/jarvis/answer';
 const SRC = { plate: `${DIR}/plate.webp`, letters: `${DIR}/letters.webp`, people: `${DIR}/people.webp` };
 
 /** What data/flipbooks.ts shows for this page. */
-export const COPY: JarvisPictureCopy = {
-  kicker: 'Jarvis · feedback',
-  title: 'It answers in light.',
-  body: 'No screen and no voice. Light gestures instead.',
-  alt: 'The word Answer as dark lantern letters in a dim blue room, under a small black box on the wall, with a tall light bar near each side and a man looking up. In about two seconds the box\'s four lights blink twice, then the two bars light dot by dot from the bottom up while the letters fill with light from their feet to their tops and the room brightens; the letters hop in turn and the man cheers. Afterwards the bars shimmer, the letters sway and flicker a hair and he rocks a little.',
-};
+export const COPY: JarvisPictureCopy = ANSWER_COPY;
 
 /** The play is complete at this moment, and this is the still. */
 const SETTLE = 2;

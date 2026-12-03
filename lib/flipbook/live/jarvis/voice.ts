@@ -27,6 +27,7 @@ import { clamp, lerp, rgba, smoothstep } from '../motion';
 import { JARVIS_VOICE } from '../sprites/jarvisVoice';
 import { AREA, SANS, label, tracking, type Copy, type Drawing } from '../suryaStory';
 import { ROSE, drawWholePrints, type JarvisStoryPage, type WholePrint } from './kit';
+import { VOICE_WORDS } from './words';
 
 /** The play is complete at this moment, and this is the still. */
 const SETTLE = 2;
@@ -179,19 +180,10 @@ const drawVoice: Drawing = (kit, ctx, t, clock) => {
   drawWholePrints(kit, COPY, PRINTS);
 };
 
-const COPY: Copy = {
-  kicker: '02 · VOICE',
-  title: ['Trained on', 'my own voice.'],
-  body: 'I trained a voice model on my own recordings, for ten exact commands and nothing else. That is why it stays fast: it runs here, on the board.',
-  note: {
-    label: 'THE CHOICE',
-    head: 'Explicit commands, on the board.',
-    text: 'Faster and private, no cloud. The cost: careful tuning of the recordings and the cut-off.',
-  },
-};
+const COPY: Copy = VOICE_WORDS.copy;
 
 export const VOICE_PAGE: JarvisStoryPage = {
-  id: 'jarvis-voice',
+  id: VOICE_WORDS.id,
   tone: ROSE,
   copy: COPY,
   drawing: drawVoice,
@@ -199,5 +191,5 @@ export const VOICE_PAGE: JarvisStoryPage = {
   rest: SETTLE,
   sources: PRINTS.map((item) => item.src),
   words: [...LABELS.takes, LABELS.average, LABELS.six, LABELS.slice, LABELS.fact, ...PRINTS.map((item) => item.caption)],
-  alt: "A line drawing of six real recordings of the phrase Jarvis Lights On. In about two seconds the six traces draw themselves one under another, slide together onto one baseline, stretched to the same width, and lie over each other so a shared three-hump shape shows; then a bold line, the average of the six, draws over them. Labels name the six recordings, the 10 ms slices and the average, and a boxed fact says a match further off than 300 is rejected. Beside it, two photographs: the board's processor and the Maixduino board.",
+  alt: VOICE_WORDS.alt,
 };
