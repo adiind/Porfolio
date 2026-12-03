@@ -343,20 +343,18 @@
       var code = {};
       var pictures = []; // the 3D home's first-frame pictures: filled in below by scripts/ship/port-home.mjs
       // port-home:BEGIN first-frame (worked out from SOURCE's data by scripts/ship/ship-layer.mjs firstFramePictures: never edit it here)
+      // (kept by hand since speed plan step 2, 2026-12-03: exactly what the first lit frame waits for, components/flipbook/
+      // FlipBookApp.tsx loadStage and useCoverFirst. The Self card's two pictures and the covers of the books under the top
+      // one were dropped: the Self card is a lockbox now, and the stack fetches those covers once the room is lit.)
       pictures = [
-        '/images/mat/posters/self.webp',
         '/images/mat/posters/photo.webp',
         '/images/self-logo.svg',
         '/images/mat/tool-marks.webp',
         '/images/mat/resume-p1-small.webp',
-        '/images/familysync_jpmorgan_chase.webp',
-        '/images/mcdonalds_order.webp',
-        '/images/pg/rooms/room-hero.webp',
+        '/images/mat/clipboards/familysync.webp',
+        '/images/mat/clipboards/squad-up.webp',
+        '/images/mat/clipboards/pg.webp',
         '/images/pg/pg-logo-official.svg',
-        '/images/mat/story-art/self.webp',
-        '/images/flipbook/jarvis/cover/still.webp',
-        '/images/flipbook/muse/cover/still.webp',
-        '/images/flipbook/bambu/cover.svg',
         '/images/flipbook/surya/cover/still.webp',
         '/images/flipbook/surya/parts/product.webp',
       ];
