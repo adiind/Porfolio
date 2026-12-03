@@ -393,23 +393,28 @@ async function loadStage(active: FlipBook, windowWidth = 1440, holdGreeting = fa
 }
 
 /**
- * The home stage's live book, cover first. Before the light comes on the room waits only for what its first frame
- * draws: the closed cover's own pictures (page 0, and the table it lies on) and the stage's typefaces. The rest of the
- * book comes once the room is lit or the book is picked up (BookStage: "the inside of the live book"). A book picked up
- * once the room is lit waits for every typeface: its cover may draw with one the first frame did not need (Jarvis's
- * title is in the serif), and with motion turned down a cover is drawn once and held.
+ * The home stage's live book, cover first. Before the light comes on the book lies put away in the stack (the stack's
+ * layer draws it from its cover picture), so the room waits for nothing of it but the table it lies on: its cover's
+ * pictures and the live scenes' code are asked for as the light starts to come up (BookStage: "the live book's cover";
+ * speed plan step 2, 2026-12-03: Surya's cover photo, 126 KB, and 314 KB of scene code left the light's wait). The rest
+ * of the book comes once the room is lit or the book is picked up (BookStage: "the inside of the live book"). A book
+ * picked up once the room is lit comes cover and all, and waits for every typeface: its cover may draw with one the
+ * first frame did not need (Jarvis's title is in the serif), and with motion turned down a cover is drawn once and held.
+ * (`picked`: the book taken out of the stack to be opened. Picked before the light is up, it comes cover and all too.)
  */
-function useCoverFirst(book: FlipBook, staged: boolean, lit: React.MutableRefObject<boolean>): { images: BookImages | null; error: string | null } {
+function useCoverFirst(book: FlipBook, staged: boolean, lit: React.MutableRefObject<boolean>, picked: React.MutableRefObject<string | null>): { images: BookImages | null; error: string | null } {
   const [state, setState] = useState<{ slug: string; images: BookImages | null; error: string | null }>({ slug: book.slug, images: null, error: null });
   useEffect(() => {
     if (!staged) return undefined;
     let live = true;
     setState({ slug: book.slug, images: null, error: null });
-    Promise.all([loadFlipbookFonts(lit.current ? 'all' : 'first'), loadBookImages(book, [0])])
+    // (a book picked up is being waited for: its cover at high priority)
+    const now = lit.current || picked.current === book.slug;
+    Promise.all([loadFlipbookFonts(lit.current ? 'all' : 'first'), loadBookImages(book, now ? [0] : [], now ? 'high' : 'auto')])
       .then(([, images]) => { if (live) setState({ slug: book.slug, images, error: null }); })
       .catch((error: unknown) => { if (live) setState({ slug: book.slug, images: null, error: error instanceof Error ? error.message : 'The book could not be loaded.' }); });
     return () => { live = false; };
-  }, [book, lit, staged]);
+  }, [book, lit, picked, staged]);
   return state.slug === book.slug ? { images: state.images, error: state.error } : { images: null, error: null };
 }
 
@@ -548,7 +553,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   }, [arrival]);
   // the home stage lights up on the closed cover; a book opened on its own page waits for all of itself, as before
   const eager = useBookImages(book, !staged);
-  const cover = useCoverFirst(book, staged, litRef);
+  const cover = useCoverFirst(book, staged, litRef, openAfter);
   const { images, error } = staged ? cover : eager;
   const reducedMotion = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
   /** The 3D board, loaded in a same-origin iframe over the home before it is wanted (hidden, drawing slowly), and whether it is up. */
@@ -1136,7 +1141,18 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
         openAfter.current = null;
         const landed = landing.current ?? Promise.resolve();
         landing.current = null;
-        void landed.then(() => { if (live) stageActs.current.book(); });
+        // The stack's copy has landed and the engine has this book now: the engine's book takes its place, cover drawn,
+        // and opens. (Handed over at the landing instead, the engine still held the book before it, which showed where this
+        // one lay until this one's cover came in: seconds, on a slow line.) The hand-over is made even if this effect has
+        // run again meanwhile (the window resized mid-flight: the engine still holds this book, and the stack's copy would
+        // otherwise lie on the mat for good, the book stowed); only the opening is left to a run still current, as before.
+        void landed.then(() => {
+          const engine = engineRef.current;
+          if (!engine) return;
+          engine.drawCover();
+          engine.stow(false); stowedRef.current = false; trayRef.current?.layer.release();
+          if (live) stageActs.current.book();
+        });
       }
     }).catch(() => { if (live) setFallback(true); });
     return () => { live = false; };
@@ -1168,6 +1184,29 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   // (Adi, 2026-11-20: ~17 MB downloaded in the first 6 s after the room lit, 85% of it closed books' inside pages.)
   // Each page goes to the engine as it lands, and the engine draws it while nothing moves. The typefaces the pages draw
   // with come first, so none is drawn in a stand-in one.
+  //
+  // The live book's cover comes first. On the home stage the book lies put away in the stack until it is picked up, and
+  // its cover's pictures and the live scenes' code are left out of the light's wait (useCoverFirst): they are asked for
+  // the moment the room's own pictures are in and its light starts to come up (below), ahead of what is asked for once
+  // it is lit. The engine's book takes over from the stack's copy only once its cover is drawn (openBook).
+  const coverAsked = useRef<{ slug: string; done: Promise<void> } | null>(null);
+  const askCover = useCallback((): Promise<void> => {
+    if (coverAsked.current?.slug === book.slug) return coverAsked.current.done;
+    // (at high priority, as these pictures were when the light waited for them: a click on the book waits for them, and on
+    // a slow line the timeline's and the work pages' pictures asked for once the room is lit would otherwise go first.
+    // The typefaces the first frame drew with are enough for the home book's cover, as when it was drawn before the light;
+    // a book picked up once the room is lit waits for every one, as in useCoverFirst.)
+    const done = Promise.all([loadFlipbookFonts(litRef.current ? 'all' : 'first'), loadBookImages(book, [0], 'high')]).then(([, pictures]) => { engineRef.current?.addImages(book, pictures); });
+    const asked = { slug: book.slug, done: done.catch(() => { if (coverAsked.current === asked) coverAsked.current = null; }) };
+    coverAsked.current = asked;
+    return asked.done;
+  }, [book]);
+  const askCoverRef = useRef(askCover);
+  askCoverRef.current = askCover;
+  // (asked for the moment the room's own pictures are in and its light starts to come up, not once it is lit: on a slow
+  // line what is asked for once it is lit (the timeline's and the work pages' pictures) would otherwise come first, and a
+  // click on the book in its first seconds would wait for them)
+  useEffect(() => { if (staged && ready && setFor === book.slug) void askCover(); }, [askCover, book.slug, ready, setFor, staged]);
   const insideNow = staged && setFor === book.slug && (lit || wanted === book.slug);
   const insideAll = wanted === book.slug;
   useEffect(() => {
@@ -1479,7 +1518,16 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       const tray = trayRef.current?.layer;
       if (stowedRef.current && tray) {
         if (tray.busy) return;
-        void tray.takeOut(book.slug).then(() => { handOver(); if (modeRef.current === 'wide') openBook(); });
+        // (its cover's pictures are normally in long before: asked for as the light came up. Picked up sooner, the stack's
+        // copy lies on the mat until they are, and the cover is drawn before the engine's book shows.)
+        void Promise.all([tray.takeOut(book.slug), askCoverRef.current().catch(() => undefined)]).then(() => {
+          engineRef.current?.drawCover();
+          handOver();
+          // (Back pressed, or another thing on the mat picked, while it came out: the address no longer names the book,
+          // so it goes back into the stack rather than open under the wide view's address)
+          if (modeRef.current === 'wide' && (window.history.state as { mat?: string } | null)?.mat === 'book') openBook();
+          else putAway();
+        });
         return;
       }
       const mine = ++openings;
@@ -1585,7 +1633,8 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
           const slug = id === TRAY_ID ? tray?.pickAt() ?? null : id.slice(5);
           if (!slug || tray?.busy) return;
           if (slug === book.slug) { stageActs.current.book(); return; }
-          landing.current = (tray ? tray.takeOut(slug) : Promise.resolve()).then(handOver);
+          // (the engine's book takes over from the stack's copy once it is this book: the effect that sets the book)
+          landing.current = tray ? tray.takeOut(slug) : Promise.resolve();
           openAfter.current = slug;
           // (out of the click's own task: the whole page is drawn again for the new book, and done at once in the click
           // it held the frame the click is answered in; as a transition React does it in short slices)

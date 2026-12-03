@@ -344,8 +344,9 @@
       var pictures = []; // the 3D home's first-frame pictures: filled in below by scripts/ship/port-home.mjs
       // port-home:BEGIN first-frame (worked out from SOURCE's data by scripts/ship/ship-layer.mjs firstFramePictures: never edit it here)
       // (kept by hand since speed plan step 2, 2026-12-03: exactly what the first lit frame waits for, components/flipbook/
-      // FlipBookApp.tsx loadStage and useCoverFirst. The Self card's two pictures and the covers of the books under the top
-      // one were dropped: the Self card is a lockbox now, and the stack fetches those covers once the room is lit.)
+      // FlipBookApp.tsx loadStage and the stack's top cover. The Self card's two pictures, the covers of the books under the top
+      // one and the live book's own cover (its product photo) were dropped: the Self card is a lockbox now, the stack
+      // fetches its covers once the room is lit, and the live book's cover is asked for as the light starts to come up.)
       pictures = [
         '/images/mat/posters/photo.webp',
         '/images/self-logo.svg',
@@ -356,7 +357,6 @@
         '/images/mat/clipboards/pg.webp',
         '/images/pg/pg-logo-official.svg',
         '/images/flipbook/surya/cover/still.webp',
-        '/images/flipbook/surya/parts/product.webp',
       ];
       // port-home:END first-frame
       // (also read by the 3D home, lib/mat/caseStudyHandoff.ts warmCaseStudies: the branch page's code is what a case study needs)

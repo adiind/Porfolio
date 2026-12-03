@@ -158,6 +158,12 @@ export interface FlipBookEngine {
   setBook(book: FlipBook, images: BookImages, startPage?: number, gradual?: boolean): Promise<void>;
   /** More pictures for a book set with `gradual` (ignored for any other book). */
   addImages(book: FlipBook, more: BookImages): void;
+  /**
+   * The cover is drawn with its own pictures. A gradual book may be set without them (the home stage's book lies put
+   * away in the stack until it is picked up, and its cover's pictures come as the light comes up): this draws the cover
+   * at once if they are in and it is not drawn yet. True once it is drawn.
+   */
+  drawCover(): boolean;
   next(): void;
   prev(): void;
   goTo(page: number): void;
@@ -2130,6 +2136,16 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
       more.forEach((picture, src) => have.set(src, picture));
       lastTried = '';
       pump();
+    },
+    drawCover() {
+      const leaf = leaves[0];
+      if (disposed || !leaf || !book || !images) return false;
+      if (leaf.layered && !leaf.rough) return true;
+      if (!drawable(frontPage(0))) return false;
+      if (leaf.layered) dropLayers(leaf);
+      ensureLayers(0);
+      invalidate();
+      return Boolean(leaf.layered && !leaf.rough);
     },
     next: () => goTo(state.current + 1),
     prev: () => goTo(state.current - 1),
