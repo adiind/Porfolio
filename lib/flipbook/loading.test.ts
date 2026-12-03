@@ -1,10 +1,6 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { FLIP_BOOKS } from '../../data/flipbooks';
 import { insideOrder, pageSources } from './pageArt';
-import { loadLiveScenes } from './liveScenes';
-
-// (the live scenes' code is its own chunk, asked for once the room is lit: the pages' sources need it here)
-beforeAll(() => loadLiveScenes());
 
 /**
  * The home stage lights up on the live book's closed cover and fetches the rest of the book after (FlipBookApp.tsx,
