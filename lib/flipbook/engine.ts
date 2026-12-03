@@ -17,7 +17,8 @@ import { DEFAULT_CURL, leafShadowSpan } from './curl';
 import {
   beginDrag, createFlipState, endDrag, isSettled, setCurrent, stepFlip, updateDrag, type FlipState,
 } from './flipState';
-import { liveSceneFor, type LiveInput, type LivePage } from './live';
+import { liveSceneFor, liveScenesLoaded } from './liveScenes';
+import type { LiveInput, LivePage } from './live/types';
 import { pageBusy, stillFor } from './quiet';
 
 /** On the stage, how long the page must have been left alone before the book draws a piece in the background (ms). */
@@ -633,6 +634,8 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
   const drawable = (page: number): boolean => {
     if (!gradual || !book || !images || page < 0 || page >= book.pages.length) return true;
     const have = images;
+    // (a live page's pictures are listed by its scene: none counts as drawable before the scenes' code is here)
+    if (book.pages[page].live && !liveScenesLoaded()) return false;
     return pageSources(book, page).every((src) => have.has(src));
   };
   /**

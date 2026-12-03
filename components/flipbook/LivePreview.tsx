@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { liveSceneFor } from '../../lib/flipbook/live';
-import type { LiveInput } from '../../lib/flipbook/live';
+import { liveSceneFor } from '../../lib/flipbook/liveScenes';
+import type { LiveInput } from '../../lib/flipbook/live/types';
 import type { FlipBook } from '../../lib/flipbook/types';
 import { useBookImages } from './FlatReview';
 

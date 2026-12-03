@@ -8,7 +8,7 @@
  * flat, used for far-away leaves, review sheets and the no-WebGL fallback.
  */
 
-import { liveSceneFor } from './live';
+import { liveSceneFor, liveScenesLoaded, loadLiveScenes, needsLiveScenes } from './liveScenes';
 import type { BookTheme, FlipBook, FlipPage, PageLayout } from './types';
 
 export interface Rect { x: number; y: number; w: number; h: number }
@@ -113,9 +113,12 @@ export function pageSources(book: FlipBook, index: number): string[] {
  * `[0]`, before its light comes on: those are unpacked before they are handed over). The table comes with any of them.
  */
 export async function loadBookImages(book: FlipBook, pages?: number[], priority: 'high' | 'low' | 'auto' = 'auto'): Promise<BookImages> {
+  // (a live page's pictures are listed by its scene: its code comes first)
+  const indexes = pages ?? book.pages.map((_, index) => index);
+  if (needsLiveScenes(indexes.map((index) => book.pages[index]))) await loadLiveScenes();
   const sources = new Set<string>();
   if (book.table) sources.add(book.table);
-  (pages ?? book.pages.map((_, index) => index)).forEach((index) => pageSources(book, index).forEach((src) => sources.add(src)));
+  indexes.forEach((index) => pageSources(book, index).forEach((src) => sources.add(src)));
   const entries = await Promise.all([...sources].map(async (src) => [src, await loadImage(src, priority, pages !== undefined)] as const));
   return new Map(entries);
 }
@@ -148,6 +151,23 @@ export interface PageFetch {
  */
 export function fetchBookPages(
   book: FlipBook, pages: number[], onPage: (index: number, pictures: BookImages) => void, onDone: () => void, lanes = 3,
+): PageFetch {
+  // A live page's pictures are listed by its scene, so the scenes' code (liveScenes.ts) comes first; asks made meanwhile
+  // are kept and passed on. (Should it fail, the pictures are fetched anyway, and the code is asked for again later.)
+  if (liveScenesLoaded() || !needsLiveScenes([book.pages[0], ...pages.map((index) => book.pages[index])])) return fetchPagesNow(book, pages, onPage, onDone, lanes);
+  let inner: PageFetch | null = null;
+  let stopped = false;
+  const hurried: number[][] = [];
+  const begin = () => { if (stopped) return; inner = fetchPagesNow(book, pages, onPage, onDone, lanes); hurried.forEach((wanted) => inner!.hurry(wanted)); };
+  loadLiveScenes().then(begin, begin);
+  return {
+    hurry(wanted) { if (inner) inner.hurry(wanted); else hurried.push(wanted); },
+    stop() { stopped = true; inner?.stop(); },
+  };
+}
+
+function fetchPagesNow(
+  book: FlipBook, pages: number[], onPage: (index: number, pictures: BookImages) => void, onDone: () => void, lanes: number,
 ): PageFetch {
   const order = insideOrder(book, pages);
   const queue = order.flatMap((page) => page.sources);
