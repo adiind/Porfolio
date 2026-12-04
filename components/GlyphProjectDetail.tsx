@@ -28,6 +28,8 @@ const GlyphProjectDetail: React.FC<{ project: Project; onClose: () => void }> = 
         tabIndex={0}
         src="/work/glyph-assets/story"
         title={project.hero.title}
+        // Hand the keyboard to the story, so arrows, space and Page Down scroll it without a click first.
+        onLoad={(event) => event.currentTarget.contentWindow?.focus()}
         className="min-h-0 flex-1 w-full border-0"
       />
     </div>

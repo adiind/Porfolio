@@ -131,6 +131,8 @@
     else if (opt.then) later(d, t, opt.then);
   }
   const lastFrame = (k) => { const f = SEQ[k].filter((fr) => fr.st.agent === k); return f[f.length - 1].st; };
+  /* what an agent page shows before it starts playing, so scrolling to it never jumps backwards */
+  const restFrame = (k) => (reduce ? lastFrame(k) : SEQ[k].find((fr) => fr.st.agent === k).st);
   /* the list of all agents, with the highlight walking down it as the wrist tilts */
   function playAll(d, opt = {}) {
     clear(d);
@@ -197,7 +199,7 @@
     lightCur = i; lightsStep(i);
     const top = lightsEl.getBoundingClientRect().top + scrollY;
     const span = Math.max(1, lightsEl.offsetHeight - innerHeight);
-    window.scrollTo({ top: Math.round(top + ((i + 0.35) / 5) * span), behavior: 'auto' });
+    window.scrollTo({ top: Math.round(top + ((i + 0.35) / 5) * span), behavior: 'instant' });
   }
   $$('.signals li', lightsEl).forEach((li, i) => {
     const btn = $('.sig-btn', li) || li;
@@ -219,16 +221,27 @@
   const scenes = [[hero, () => { if (heroStarted && !reduce) heroShow(heroNow); }, () => clear(hd)],
     [$('#agents'), () => (reduce ? show(devices.all, { agent: 'all', sel: 'muse' }) : playAll(devices.all, { loop: true })), () => clear(devices.all)]];
   ORDER.forEach((k) => scenes.push([$('#' + k), () => (reduce ? show(devices[k], lastFrame(k)) : playAgent(devices[k], k, { loop: true })), () => clear(devices[k])]));
-  ORDER.forEach((k) => show(devices[k], lastFrame(k)));
+  ORDER.forEach((k) => show(devices[k], restFrame(k)));
   show(devices.all, { agent: 'all', sel: 'muse' });
   if ('IntersectionObserver' in window) {
     const seen = new Map(scenes.map(([el]) => [el, el === hero]));
     const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (seen.get(e.target) === e.isIntersecting) return; seen.set(e.target, e.isIntersecting);
-      const s = scenes.find(([el]) => el === e.target); (e.isIntersecting ? s[1] : s[2])();
-    }), { threshold: 0.3 });
+      /* once an agent page is fully off screen, wind it back while nobody can see it */
+      if (!e.isIntersecting && ORDER.includes(e.target.id)) { clear(devices[e.target.id]); show(devices[e.target.id], restFrame(e.target.id)); }
+      const on = e.isIntersecting && e.intersectionRatio >= 0.3;
+      if (seen.get(e.target) === on) return; seen.set(e.target, on);
+      const s = scenes.find(([el]) => el === e.target); (on ? s[1] : s[2])();
+    }), { threshold: [0, 0.3] });
     scenes.forEach(([el]) => io.observe(el));
   } else scenes.slice(1).forEach((s) => s[1]());
+
+  /* ---------- jumps inside the page ---------- */
+  /* replace, not push: a new history entry here would be what the portfolio's Back button undoes */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); location.replace(a.href);
+  });
 
   /* ---------- reveal on scroll ---------- */
   if ('IntersectionObserver' in window && !reduce) {
