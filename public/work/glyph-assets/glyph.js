@@ -46,7 +46,7 @@
   /* what each agent shows on the wrist, in its own app's look */
   const WRIST = {
     muse: `<div class="ui ui-muse" data-ui="muse"><span class="ui-name">${dots('MUSE', 6.2)}</span><img class="ui-logo" src="${logo('muse')}" alt="">
-      <p class="w-ts">10:11 AM</p>
+      <p class="w-ts">9:42 AM</p>
       <div class="w-card c1" data-at="1">Your 10am moved to 10:30.</div>
       <div class="w-card c2" data-at="2">Two small things before it.</div>
       <div class="w-open" data-at="2"><i></i>Calendar<u>Open</u></div></div>`,
@@ -67,7 +67,7 @@
       <div class="w-read" data-at="3">Read it</div></div>`,
     chatgpt: `<div class="ui ui-gpt" data-ui="chatgpt"><span class="ui-name">${dots('CHATGPT', 6.2)}</span><img class="ui-logo" src="${logo('chatgpt')}" alt="">
       <div class="w-orb" data-only="1"><i></i><i></i><i></i><i></i></div><p class="w-listen" data-only="1">Listening</p>
-      <p class="w-me" data-at="2">What can I cook with eggs, lemons and pasta?</p>
+      <p class="w-me" data-at="2">What can I cook with eggs, lemons, and pasta?</p>
       <p class="w-ans" data-at="3">Lemon pasta.<small>15 minutes. You have everything.</small></p>
       <div class="w-ask">Ask anything${wave}</div></div>`,
   };
@@ -81,7 +81,7 @@
 
   /* each agent's moment, frame by frame: how long it holds and what the device does */
   const SEQ = {
-    muse: [{ ms: 1600, st: { agent: 'clock', step: 0 } }, { ms: 2800, st: { agent: 'muse', f: 1, step: 3 } }, { ms: 4200, st: { agent: 'muse', f: 2, step: 3 } }],
+    muse: [{ ms: 2600, st: { agent: 'muse', f: 1, step: 3 } }, { ms: 4000, st: { agent: 'muse', f: 2, step: 3 } }, { ms: 1100, st: { agent: 'clock', step: 0 } }],
     grok: [{ ms: 2200, st: { agent: 'grok', f: 1, step: 2, fill: 22 } }, { ms: 2400, st: { agent: 'grok', f: 2, step: 2, fill: 62 } }, { ms: 4200, st: { agent: 'grok', f: 3, step: 3, fill: 62 } }],
     claude: [{ ms: 1700, st: { agent: 'claude', f: 1, step: 1 } }, { ms: 3400, st: { agent: 'claude', f: 2, step: 2 } }, { ms: 4200, st: { agent: 'claude', f: 3, step: 3 } }],
     chatgpt: [{ ms: 2500, st: { agent: 'chatgpt', f: 1, step: 0, red: 1 } }, { ms: 2000, st: { agent: 'chatgpt', f: 2, step: 2 } }, { ms: 4200, st: { agent: 'chatgpt', f: 3, step: 3 } }],
@@ -124,12 +124,13 @@
   /* play one agent's frames; loop or hand on when they finish */
   function playAgent(d, k, opt = {}) {
     clear(d); d.el.style.setProperty('--rock', '0deg');
+    const frames = opt.loop ? SEQ[k] : SEQ[k].filter((fr) => fr.st.agent === k);
     let t = 0;
-    SEQ[k].forEach((fr) => { later(d, t, () => show(d, fr.st)); t += fr.ms; });
+    frames.forEach((fr) => { later(d, t, () => show(d, fr.st)); t += fr.ms; });
     if (opt.loop) later(d, t, () => playAgent(d, k, opt));
     else if (opt.then) later(d, t, opt.then);
   }
-  const lastFrame = (k) => SEQ[k][SEQ[k].length - 1].st;
+  const lastFrame = (k) => { const f = SEQ[k].filter((fr) => fr.st.agent === k); return f[f.length - 1].st; };
   /* the list of all agents, with the highlight walking down it as the wrist tilts */
   function playAll(d, opt = {}) {
     clear(d);
@@ -185,9 +186,24 @@
   const LIGHT_STATES = [{ step: 1, fill: 0 }, { step: 2, fill: 0 }, { step: 3, fill: 0 }, { step: 3, red: 1, fill: 0 }, { step: 3, red: 1, fill: 100 }];
   let lightCur = -1;
   function lightsStep(i) {
-    $$('.signals li', lightsEl).forEach((li, n) => { li.classList.toggle('on', n === i); li.classList.toggle('done', n < i); });
+    $$('.signals li', lightsEl).forEach((li, n) => {
+      li.classList.toggle('on', n === i); li.classList.toggle('done', n < i);
+      const btn = $('.sig-btn', li); if (btn) btn.setAttribute('aria-pressed', String(n === i));
+    });
+    $$('.sig-dots [data-sig]', lightsEl).forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
     show(ld, { agent: 'clock', ...LIGHT_STATES[i] });
   }
+  function jumpLight(i) {
+    lightCur = i; lightsStep(i);
+    const top = lightsEl.getBoundingClientRect().top + scrollY;
+    const span = Math.max(1, lightsEl.offsetHeight - innerHeight);
+    window.scrollTo({ top: Math.round(top + ((i + 0.35) / 5) * span), behavior: 'auto' });
+  }
+  $$('.signals li', lightsEl).forEach((li, i) => {
+    const btn = $('.sig-btn', li) || li;
+    btn.addEventListener('click', () => jumpLight(i));
+  });
+  $$('.sig-dots [data-sig]', lightsEl).forEach((b) => b.addEventListener('click', () => jumpLight(+b.dataset.sig)));
   function onScroll() {
     const r = lightsEl.getBoundingClientRect(), vh = innerHeight;
     if (r.bottom < -vh || r.top > 2 * vh) return;

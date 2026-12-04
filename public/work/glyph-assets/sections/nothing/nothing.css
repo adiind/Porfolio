@@ -6,7 +6,7 @@
   --nds-pad:clamp(20px,4.5vw,64px);
   position:relative;background-color:var(--nds-paper);color:var(--nds-ink);font-family:var(--nds-sans);font-size:18px;line-height:1.5;font-weight:400;letter-spacing:normal;text-align:left;
   background-image:radial-gradient(circle,rgba(20,20,20,.13) 1px,transparent 1.45px);background-size:20px 20px;
-  padding:clamp(72px,8vw,112px) var(--nds-pad) clamp(64px,7vw,96px);overflow-x:clip;
+  padding:clamp(92px,8vw,112px) var(--nds-pad) clamp(64px,7vw,96px);overflow-x:clip;
 }
 .nds *,.nds *::before,.nds *::after{box-sizing:border-box}
 .nds :where(h2,h3,p,figure,figcaption){margin:0;padding:0}

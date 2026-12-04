@@ -47,7 +47,7 @@
     <div class="hero-copy">
       <p class="kicker"><span class="tick"></span>Wearable · Northwestern Product Practicum · Spring 2026</p>
       <h1>A body<br />for AI.</h1>
-      <p class="deck">Human attention is the new bottleneck in getting work done in the world of AI-augmented work.</p>
+      <p class="deck">Human attention is the new bottleneck in AI-augmented work.</p>
       <div class="picker" role="group" aria-label="Pick an agent to show on the screen">
         <p class="picker-label">Tap an agent. Watch the screen.</p>
         <div class="chips" data-chips="hero"></div>
@@ -60,7 +60,7 @@
   </section>
 
   <!-- PART ONE: THE PROCESS -->
-  <section class="scene" data-scene data-theme="dark" aria-label="How I made it">
+  <section class="scene" id="built" data-scene data-theme="dark" aria-label="How I made it">
     <div class="scene-stick">
       <div class="scene-copy">
         <h2>How I made it, step by step.</h2>
@@ -68,11 +68,11 @@
       </div>
       <figure class="scene-art">
         <img class="photo" src="./img/built/wrist-prototype.webp" alt="The white shell on the sewn black sleeve, worn on my forearm at the workbench" />
-        <figcaption class="scene-meta"><span>My prototype · 25 May</span></figcaption>
+        <figcaption class="scene-meta"><span>My prototype · May 25</span></figcaption>
       </figure>
     </div>
   </section>
-  <section class="act dotgrid" id="built">
+  <section class="act dotgrid" id="steps">
     <ol class="proc">
       <li class="stage reveal">
         <span class="st-n">1</span>
@@ -80,12 +80,11 @@
           <p class="st-tag">The reference</p>
           <h3>Designed in the style of Nothing.</h3>
           <p>Clear shells, black and white parts, and lights that each have a job. <a href="#nothing">See how, part by part ↓</a></p>
-          <p class="st-take"><b>What I took from it</b>Show how the thing is put together, and never add a light that means nothing.</p>
         </div>
         <div class="st-media brief">
           <a class="prof" href="https://design.northwestern.edu/people/profiles/saubert-michael.html" target="_blank" rel="noreferrer">
             <img src="./img/ref/michael-saubert.webp" width="265" height="265" alt="Portrait of Michael Saubert" loading="lazy" />
-            <span><small>Professor</small><b>Michael Saubert</b><em>Product Practicum · DSGN 495-0, Section 44 · Spring 2026 ↗</em></span>
+            <span><small>Professor</small><b>Michael Saubert</b><em>Product Practicum · DSGN 495-0, Section 44 · <span class="nw">Spring 2026 ↗</span></em></span>
           </a>
         </div>
       </li>
@@ -94,13 +93,13 @@
         <span class="st-n">2</span>
         <div class="st-copy">
           <p class="st-tag">Ask</p>
-          <h3>I asked people who build things what they want from a wearable.</h3>
+          <h3>I asked people who build things what they wanted from a wearable.</h3>
           <p>Three answers kept coming back. Each one turned into a part of the hardware.</p>
         </div>
         <div class="st-media needs-grid">
-          <article><p class="said">“Let me add things.”</p><p class="did"><span>So I made</span> a side module that clips on and off.</p></article>
-          <article><p class="said">“Don’t make me wire it up every time.”</p><p class="did"><span>So I made</span> magnetic contacts instead of plugs.</p></article>
-          <article><p class="said">“Show me what it is doing.”</p><p class="did"><span>So I made</span> three light bars you can read at a glance.</p></article>
+          <article><p class="said">“Let me add things.”</p><p class="did"><span>So I made</span>A side module that clips on and off.</p></article>
+          <article><p class="said">“Don’t make me wire it up every time.”</p><p class="did"><span>So I made</span>Magnetic contacts instead of plugs.</p></article>
+          <article><p class="said">“Show me what it is doing.”</p><p class="did"><span>So I made</span>Three light bars you can read at a glance.</p></article>
         </div>
       </li>
 
@@ -110,7 +109,6 @@
           <p class="st-tag">Sketch</p>
           <h3>I drew every layer apart before opening any software.</h3>
           <p>Clear shell on top, light strips, the board and battery, then the base and the sleeve. Drawing it as a stack told me what parts I had to make.</p>
-          <p class="st-take"><b>What I took from it</b>The stack on paper became my parts list.</p>
         </div>
         <div class="st-media one"><figure><img src="./img/built/concept-sketch.webp" width="900" height="1200" loading="lazy" alt="Hand-drawn exploded sketch of Glyph on paper" /><figcaption>My first sketch</figcaption></figure></div>
       </li>
@@ -118,10 +116,9 @@
       <li class="stage reveal">
         <span class="st-n">4</span>
         <div class="st-copy">
-          <p class="st-tag">Foam · 22 April</p>
+          <p class="st-tag">Foam · April 22</p>
           <h3>I carved it in foam and strapped it to my arm.</h3>
           <p>Foam is quick to cut and cheap to get wrong. Wearing it for an afternoon told me how big the body could be before it got in the way.</p>
-          <p class="st-take"><b>What I took from it</b>Settle the size on the arm first. CAD comes after.</p>
         </div>
         <div class="st-media one"><figure><img src="./img/built/foam-mockup.webp" width="900" height="1200" loading="lazy" alt="Pink and white foam block strapped to a forearm" /><figcaption>Foam model on my arm</figcaption></figure></div>
       </li>
@@ -129,10 +126,9 @@
       <li class="stage reveal">
         <span class="st-n">5</span>
         <div class="st-copy">
-          <p class="st-tag">CAD · 25 May</p>
-          <h3>I modelled it in Fusion as five parts that stack.</h3>
-          <p>A base, a bracket, a top case, the clear shell and the side module. The main body is 104 mm long and 53 mm wide.</p>
-          <p class="st-take"><b>What I took from it</b>Separate parts meant I could reprint one piece without redoing the rest.</p>
+          <p class="st-tag">CAD · May 25</p>
+          <h3>I modeled it in Fusion as five parts that stack.</h3>
+          <p>A base, a bracket, a top case, the clear shell, and the side module. The main body is 104 mm long and 53 mm wide.</p>
         </div>
         <div class="st-media two">
           <figure><img src="./img/built/fusion-screen.webp" width="900" height="1200" loading="lazy" alt="Photo of a laptop showing the Glyph shell in Fusion CAD" /><figcaption>Fusion, on my laptop</figcaption></figure>
@@ -143,21 +139,19 @@
       <li class="stage reveal">
         <span class="st-n">6</span>
         <div class="st-copy">
-          <p class="st-tag">Shells · 25 May</p>
-          <h3>I printed the outline in three colours, then formed the clear shell.</h3>
-          <p>The coloured prints were quick fit tests. The final shell is clear plastic formed over a black layer, so you can see the three light strips inside.</p>
-          <p class="st-take"><b>What I took from it</b>Cheap test prints first. The slow, careful part only once.</p>
+          <p class="st-tag">Shells · May 25</p>
+          <h3>I printed the outline in three colors, then formed the clear shell.</h3>
+          <p>The colored prints were quick fit tests. The final shell is clear plastic formed over a black layer, so you can see the three light strips inside.</p>
         </div>
-        <div class="st-media one"><figure><img src="./img/built/shell-samples.webp" width="900" height="1200" loading="lazy" alt="Red, blue and white printed shell outlines on a table" /><figcaption>Fit tests in red, blue and white</figcaption></figure></div>
+        <div class="st-media one"><figure><img src="./img/built/shell-samples.webp" width="900" height="1200" loading="lazy" alt="Red, blue and white printed shell outlines on a table" /><figcaption>Fit tests in red, blue, and white</figcaption></figure></div>
       </li>
 
       <li class="stage reveal">
         <span class="st-n">7</span>
         <div class="st-copy">
-          <p class="st-tag">Sleeve and contacts · 25 to 26 May</p>
+          <p class="st-tag">Sleeve and contacts · May 25–26</p>
           <h3>I sewed the sleeve and set magnets and pins into it.</h3>
           <p>The sleeve holds the body on the forearm. Spring pins and magnets in the strap let a part snap on and connect, with no cable to plug in.</p>
-          <p class="st-take"><b>What I took from it</b>This answered “don’t make me wire it up every time.”</p>
         </div>
         <div class="st-media four">
           <figure><img src="./img/built/wrist-prototype.webp" width="900" height="1200" loading="lazy" alt="White shell on a sewn black sleeve worn on a forearm at a workbench" /><figcaption>On my arm</figcaption></figure>
@@ -173,10 +167,9 @@
           <p class="st-tag">Working demo</p>
           <h3>I built the electronics as a second, separate model.</h3>
           <p>A small screen board (ESP32-S3) and a motion pod (nRF52840) talk over Bluetooth. Point at a lamp, snap, and the lamp responds through Home Assistant.</p>
-          <p class="st-take"><b>What I took from it</b>One model answered “does it feel right?” The other answered “does it work?”</p>
         </div>
-        <div class="st-media"><div class="gesture" role="img" aria-label="Six gesture steps: lift, point, snap, move for brightness, roll for colour, confirm">
-          <ol><li><i>1</i>Lift</li><li><i>2</i>Point</li><li><i>3</i>Snap</li><li><i>4</i>Move = brightness</li><li><i>5</i>Roll = colour</li><li><i>6</i>Confirm</li></ol>
+        <div class="st-media"><div class="gesture" role="img" aria-label="Six gesture steps: lift, point, snap, move for brightness, roll for color, confirm">
+          <ol><li><i>1</i>Lift</li><li><i>2</i>Point</li><li><i>3</i>Snap</li><li><i>4</i>Move = brightness</li><li><i>5</i>Roll = color</li><li><i>6</i>Confirm</li></ol>
           <p>The six moves of the working demo. One gesture changed the lights in the room.</p>
         </div></div>
       </li>
@@ -260,12 +253,19 @@
       <div class="pin-copy">
         <h2>Five light signals tell you what your AI is doing.</h2>
         <ol class="signals">
-          <li data-i="0"><span class="n">1</span><div><h3>It heard you</h3><p>The first bar lights. Your request landed.</p></div></li>
-          <li data-i="1"><span class="n">2</span><div><h3>It is thinking</h3><p>The second bar joins. Work is happening.</p></div></li>
-          <li data-i="2"><span class="n">3</span><div><h3>The answer is ready</h3><p>All three bars. Look when you want to.</p></div></li>
-          <li data-i="3"><span class="n">4</span><div><h3>The mic is on</h3><p>The red tabs glow. It is listening right now.</p></div></li>
-          <li data-i="4"><span class="n">5</span><div><h3>One dot, one thing done</h3><p>The side strip fills as your agents finish work.</p></div></li>
+          <li data-i="0"><button type="button" class="sig-btn"><span class="n">1</span><div><h3>It heard you</h3><p>The first bar lights. Your request landed.</p></div></button></li>
+          <li data-i="1"><button type="button" class="sig-btn"><span class="n">2</span><div><h3>It is thinking</h3><p>The second bar joins. Work is happening.</p></div></button></li>
+          <li data-i="2"><button type="button" class="sig-btn"><span class="n">3</span><div><h3>The answer is ready</h3><p>All three bars. Look when you want to.</p></div></button></li>
+          <li data-i="3"><button type="button" class="sig-btn"><span class="n">4</span><div><h3>The mic is on</h3><p>The red tabs glow. It is listening right now.</p></div></button></li>
+          <li data-i="4"><button type="button" class="sig-btn"><span class="n">5</span><div><h3>One dot, one thing done</h3><p>The side strip fills as your agents finish work.</p></div></button></li>
         </ol>
+        <div class="sig-dots" role="group" aria-label="Pick a light signal">
+          <button type="button" data-sig="0" aria-pressed="true">1</button>
+          <button type="button" data-sig="1" aria-pressed="false">2</button>
+          <button type="button" data-sig="2" aria-pressed="false">3</button>
+          <button type="button" data-sig="3" aria-pressed="false">4</button>
+          <button type="button" data-sig="4" aria-pressed="false">5</button>
+        </div>
         <p class="scroll-hint">Keep scrolling. Each signal switches on.</p>
       </div>
       <div class="pin-stage">
@@ -299,9 +299,9 @@
     <figure class="ap-app">
       <div class="app app-muse" data-app="muse" aria-label="The same moment in the Muse app">
         <div class="app-top"><span class="a-pill"><i class="burger"></i>Chats</span></div>
-        <p class="a-ts">10:11 AM</p>
+        <p class="a-ts">9:42 AM</p>
         <div class="a-card" data-from="1">Hey, your 10am with the design team moved to 10:30. Same room.</div>
-        <div class="a-card" data-from="2">Two small things before it: your slides still say “draft”, and Thursday’s parcel is at the front door.</div>
+        <div class="a-card" data-from="2">Two small things before it: your slides still say “draft”, and Thursday’s package is at the front door.</div>
         <div class="a-conn" data-from="2"><i class="cal" aria-hidden="true"><b></b></i><span><b>Calendar</b><em>Connector</em></span><u>Open</u></div>
         <div class="a-compose"><span class="plus">+</span><em>Message</em><i class="mic"></i><b class="send">↑</b></div>
       </div>
@@ -363,7 +363,7 @@
       <p class="who"><img src="./img/logo-chatgpt.png" alt="" width="44" height="44" />ChatGPT</p>
       <h2>Conversation modes just got so much easier.</h2>
       <ul class="points">
-        <li><b>How ChatGPT works</b>You ask out loud and it answers straight away.</li>
+        <li><b>How ChatGPT works</b>You ask out loud and it answers right away.</li>
         <li><b>What the lights do</b>The red tabs glow while the mic is on, so you always know it is listening.</li>
         <li><b>What the wrist shows</b>Your words, then the answer in one line.</li>
       </ul>
@@ -372,7 +372,8 @@
     <figure class="ap-app">
       <div class="app app-gpt" data-app="chatgpt" aria-label="The same moment in the ChatGPT app">
         <p class="p-title">ChatGPT <span aria-hidden="true">⌄</span></p>
-        <p class="p-me" data-from="2">What can I cook with eggs, lemons and pasta?</p>
+        <div class="p-voice" data-only="1" aria-hidden="true"><span class="p-orb"><i></i><i></i><i></i><i></i></span><small>Listening…</small></div>
+        <p class="p-me" data-from="2">What can I cook with eggs, lemons, and pasta?</p>
         <div class="p-say" data-from="3"><p><b>Lemon pasta.</b> It takes 15 minutes and you have everything.</p><p>Boil the pasta, whisk the eggs with lemon juice, then toss it all off the heat.</p></div>
         <div class="a-compose p-compose"><span class="plus">+</span><em data-swap="Listening…|Ask anything|Ask anything">Ask anything</em><i class="mic"></i><b class="wave"><i></i><i></i><i></i><i></i></b></div>
       </div>
