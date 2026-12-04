@@ -185,7 +185,7 @@ h1,h2,h3{text-wrap:balance}
 .stage{position:relative;display:grid;grid-template-columns:52px minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,3vw,48px);align-items:start}
 .st-n{width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:650;font-size:21px;position:relative;z-index:1;box-shadow:0 0 0 8px var(--paper)}
 .st-tag{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin:14px 0 12px}
-.st-copy h3{font-size:clamp(24px,2.5vw,34px);margin-bottom:14px}
+.st-copy h3{font-size:clamp(24px,2.5vw,34px);margin:8px 0 14px}
 .st-copy p{color:var(--sub);max-width:30em}
 .st-take{margin-top:18px;padding:14px 18px;background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--ink) !important;font-size:17px}
 .st-take b{display:block;font-family:var(--mono);font-weight:500;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin-bottom:4px}
@@ -258,7 +258,7 @@ h1,h2,h3{text-wrap:balance}
 .who img{border-radius:12px}
 .agent-page h2{font-size:clamp(30px,3.3vw,50px);line-height:1.04;margin-bottom:28px}
 .points{display:grid;gap:0}
-.points li{padding:14px 0;border-top:1px solid var(--rule);font-size:17px;line-height:1.4;color:var(--fg2)}
+.points li{padding:0 0 14px;font-size:18px;line-height:1.45;color:var(--fg2)}
 .points b{display:block;font-family:var(--mono);font-weight:500;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg);margin-bottom:4px}
 .ap-device{position:relative;display:grid;place-items:center}
 .ap-device .glow{width:170%;top:50%}

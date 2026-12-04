@@ -30,8 +30,7 @@
 .nds-crop>img{position:absolute;max-width:none;
   width:calc(var(--iw) / var(--cw) * 100%);height:calc(var(--ih) / var(--ch) * 100%);
   left:calc(var(--cx) / var(--cw) * -100%);top:calc(var(--cy) / var(--ch) * -100%)}
-.nds-label{display:flex;gap:8px;font-family:var(--nds-mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;line-height:1;color:var(--nds-sub)}
-.nds-label b{font-weight:600;color:var(--nds-ink)}
+.nds-label{font-size:15px;line-height:1.2;color:var(--nds-sub)}
 
 @media (max-width:900px){
   .nds-trio{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:36px}
