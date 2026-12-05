@@ -1321,14 +1321,21 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       if (port && portAt.current.y !== y) { port.scrollTop = y; portAt.current = { y, own: true }; }
       // (through the timeline's stops the mat holds still: the page scrolls on, the wide view does not)
       engineRef.current?.setScroll(matScroll(y, holdRef.current) / perUnit);
-      rootRef.current?.style.setProperty('--mat-scroll', `${-y}px`);
+      // (on the two things that move with it, not on the page's root: a custom property is inherited, so set on the root it
+      // made the browser work out the style of every element of the home again on every frame of a scroll)
+      rootRef.current?.querySelectorAll<HTMLElement>(':scope > .fb-stage-words, :scope > .fb-down').forEach((el) => el.style.setProperty('--mat-scroll', `${-y}px`));
       // The second screen lies on the mat. The 3D view looks at the middle of the window from a slant, with a 24 degree
       // lens: the same view in CSS is a perspective of (window height / 2) / tan(12 degrees), turned about the line
       // across the middle of the window. That line moves down the page as it scrolls.
       const second = secondRef.current;
       if (second) {
-        second.style.setProperty('--mat-eye', `${(window.innerHeight / 2 / Math.tan((12 * Math.PI) / 180)).toFixed(1)}px`);
-        second.style.setProperty('--mat-mid', `${(y - window.innerHeight / 2).toFixed(1)}px`);
+        // (written as the plain properties, not as custom properties on .fb-second: those are inherited, and the whole second
+        // screen, every stop and tile, had its style worked out again on every frame)
+        const mid = `50% ${(y - window.innerHeight / 2).toFixed(1)}px`;
+        second.style.perspective = `${(window.innerHeight / 2 / Math.tan((12 * Math.PI) / 180)).toFixed(1)}px`;
+        second.style.perspectiveOrigin = mid;
+        const plane = second.firstElementChild as HTMLElement | null;
+        if (plane) plane.style.transformOrigin = mid;
       }
     };
     onScroll();
@@ -2080,7 +2087,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     {staged && !fallback && lit && (
       <div ref={portRef} className="fb-second-port">
         {/* the timeline's words and the links over its cards (the cards themselves are on the mat, in the 3D scene) */}
-        <React.Suspense fallback={null}><TimelineMat engine={timelineEngine} place={timelinePlace} perUnit={timelinePerUnit} holdRef={holdRef} shown={mode === 'wide'} /></React.Suspense>
+        <React.Suspense fallback={null}><TimelineMat engine={timelineEngine} place={timelinePlace} perUnit={timelinePerUnit} holdRef={holdRef} scrollRef={scrolledRef} shown={mode === 'wide'} /></React.Suspense>
         <div ref={secondRef} className="fb-second" data-shown={mode === 'wide' ? 'true' : 'false'} inert={mode !== 'wide'}>
           <div className="fb-second-plane"><React.Suspense fallback={null}><TimelineMatRoom holdRef={holdRef} /></React.Suspense>
             {/* after the timeline, as on the old home page: experience, then the projects */}

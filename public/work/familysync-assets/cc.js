@@ -7,6 +7,13 @@
   const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
   const ease = t => 1 - Math.pow(1 - t, 3);
   const docTop = el => el.getBoundingClientRect().top + scrollY;
+  // Where the scroll-driven pieces sit on the page, measured once and again only when the page changes size. Read on every
+  // scroll, between the styles the scenes write, these positions made the browser work out the page again several times a
+  // frame. The scroll handlers read only scrollY (once, as Y) and these.
+  let geo = null, Y = 0;
+  const box = el => el ? { top: docTop(el), h: el.offsetHeight } : null;
+  const rectOf = g => ({ top: g.top - Y, height: g.h });
+  const setText = (el, v) => { if (el.textContent !== v) el.textContent = v; };
 
   /* Reveal on entry */
   const reveals = $$('.reveal');
@@ -34,12 +41,12 @@
   }
   function handoff() {
     if (!rest) return;
-    const raw = clamp(scrollY / Math.max(1, rest.end)), t = ease(raw);
+    const raw = clamp(Y / Math.max(1, rest.end)), t = ease(raw);
     // The phone scrolls with the opening, so its empty shell never slides over the next headline.
     const py = 0;
     phone.style.translate = `0 ${py}px`;
-    const sceneTop = Math.max(scene.getBoundingClientRect().top, 0);
-    const fromY = rest.y - scrollY + py, toY = sceneTop + rest.sOff;
+    const sceneTop = Math.max(geo.scene.top - Y, 0);
+    const fromY = rest.y - Y + py, toY = sceneTop + rest.sOff;
     const lift = Math.sin(Math.PI * t) * 0.06;
     const k = 1 + (rest.sw / rest.w - 1) * t + lift;
     card.style.transform = `translate(${(rest.sx - rest.x) * t}px, ${(toY - fromY) * t}px) scale(${k})`;
@@ -51,24 +58,25 @@
   const bar = $('[data-bar]'), time = $('[data-time]'), status = $('[data-status]'), clock = $('[data-clock]');
   const worries = $$('.worries li');
   const CLOSE = 0.6;
+  const swapA = $('.swap-a'), swapB = $('.swap-b');
   const fmt = s => `0${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   function runScene() {
-    const r = scene.getBoundingClientRect();
-    const p = clamp(-r.top / (r.height - innerHeight));
+    const r = rectOf(geo.scene);
+    const p = clamp(-r.top / (r.height - geo.vh));
     const w = clamp(p / CLOSE);
     bar.style.transform = `scaleX(${1 - w})`;
     // Navy while there is time, amber in the last minute, red at the close.
     const hue = w < 0.66 ? [23, 59, 121] : w < 0.9 ? [176, 112, 22] : [196, 58, 50];
     bar.style.backgroundColor = `rgb(${hue})`;
-    time.textContent = fmt(Math.round(180 * (1 - w)));
+    setText(time, fmt(Math.round(180 * (1 - w))));
     // Stacy's phone clock runs with the window: 11:00 when the school calls, 11:03 when it closes.
-    clock.textContent = `11:0${Math.min(3, Math.floor(3 * w))}`;
+    setText(clock, `11:0${Math.min(3, Math.floor(3 * w))}`);
     time.parentNode.classList.toggle('urgent', w >= 0.83 && w < 1);
     worries.forEach((li, i) => li.classList.toggle('on', p > 0.05 + i * 0.085));
     const closed = p >= CLOSE;
     scene.classList.toggle('closed', closed);
-    scene.dataset.svc = closed ? 'calendar' : 'school';
-    $('.swap-a').inert = closed; $('.swap-b').inert = !closed;
+    if (scene.dataset.svc !== (closed ? 'calendar' : 'school')) scene.dataset.svc = closed ? 'calendar' : 'school';
+    if (swapA.inert !== closed || swapB.inert === closed) { swapA.inert = closed; swapB.inert = !closed; }
     const next = !closed ? 'Notify Stacy' : p < 0.8 ? 'Checking Calendar...' : 'Contacting Secondary Caregivers';
     if (status.textContent !== next) {
       status.textContent = next;
@@ -89,9 +97,9 @@
     beats.forEach(el => el.classList.toggle('on', +el.dataset.beat === b));
   }
   function runClimax() {
-    const r = climax.getBoundingClientRect();
-    const p = clamp(-r.top / (r.height - innerHeight));
-    if (r.top > innerHeight * 0.35) return setStage(-1);
+    const r = rectOf(geo.climax);
+    const p = clamp(-r.top / (r.height - geo.vh));
+    if (r.top > geo.vh * 0.35) return setStage(-1);
     setStage(p < 0.14 ? 0 : p < 0.3 ? 1 : p < 0.48 ? 2 : p < 0.7 ? 3 : 4);
     // Frame 58: after the cart, the sub-agent confirms it with Stacy before asking.
     climax.classList.toggle('sc', p >= 0.6);
@@ -166,10 +174,24 @@
   const links = $$('.rail a');
   const railList = $('.rail ol');
   const railN = $('[data-rail-n]'), railLabel = $('[data-rail-label]');
+  const rail = $('.rail'), readingLine = $('.reading-line');
+  let lastNow = -1, lastAnswered = null;
   function track() {
     const answered = !!root.dataset.approval;
+    if (!geo) { Y = scrollY; lay(); }
     let now = 0;
-    steps.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.45) now = i; });
+    geo.steps.forEach((top, i) => { if (top - Y < geo.vh * 0.45) now = i; });
+    rail.style.setProperty('--page', clamp(Y / Math.max(1, geo.end - geo.vh)));
+    readingLine.setAttribute('aria-valuenow', Math.round(clamp(Y / Math.max(1, geo.end - geo.vh)) * 100));
+    if (innerWidth < 1024) {
+      // (on a phone the rail scrolls sideways: keep the current step in view, as every scroll did before)
+      const current = links[now];
+      if (current.parentElement.offsetLeft < railList.scrollLeft || current.parentElement.offsetLeft + current.offsetWidth > railList.scrollLeft + railList.clientWidth)
+        railList.scrollTo({left: Math.max(0, current.parentElement.offsetLeft - 22), behavior: 'instant'});
+    }
+    // (the rest only changes with the step)
+    if (now === lastNow && answered === lastAnswered) return;
+    lastNow = now; lastAnswered = answered;
     links.forEach((a, i) => {
       const gate = i === links.length - 2;
       a.classList.toggle('done', i < now);
@@ -178,18 +200,10 @@
       if (i === now) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
     });
     railList.style.setProperty('--run', clamp(now / (links.length - 1)));
-    const pageProgress = clamp(scrollY / Math.max(1, root.scrollHeight - innerHeight));
-    $('.rail').style.setProperty('--page', pageProgress);
-    $('.reading-line').setAttribute('aria-valuenow', Math.round(pageProgress * 100));
-    if (innerWidth < 1024) {
-      const current = links[now];
-      if (current.parentElement.offsetLeft < railList.scrollLeft || current.parentElement.offsetLeft + current.offsetWidth > railList.scrollLeft + railList.clientWidth)
-        railList.scrollTo({left: Math.max(0, current.parentElement.offsetLeft - 22), behavior: 'instant'});
-    }
     railN.textContent = String(now + 1).padStart(2, '0');
     railLabel.textContent = steps[now].dataset.label;
-    $('.rail').dataset.svc = ['school', '', '', '', 'instacart', 'pay', ''][now];
-    $('.rail').style.setProperty('--rail-c', `var(--${['school', 'clay', 'calendar', 'fs', 'pin', 'pay', 'cart'][now]})`);
+    rail.dataset.svc = ['school', '', '', '', 'instacart', 'pay', ''][now];
+    rail.style.setProperty('--rail-c', `var(--${['school', 'clay', 'calendar', 'fs', 'pin', 'pay', 'cart'][now]})`);
   }
   // Scroll navigation must not add iframe entries to the browser's history.
   // The portfolio dialog owns the single Back/Forward entry for this story.
@@ -225,11 +239,26 @@
       parent.postMessage({type:'familysync-focus-back'},location.origin);
     }
   });
-  function onScroll() {
+  function lay() {
+    geo = { vh: innerHeight, scene: box(scene), climax: box(climax), steps: steps.map(docTop), end: root.scrollHeight };
+  }
+  // (the page can change height with no resize, e.g. something overflowing it: measured again once a scroll stops, when
+  // reading layout costs nothing, and drawn again from the fresh numbers)
+  let relayAt = 0;
+  function draw() {
+    if (!geo) lay();
     if (!still) { handoff(); runScene(); runClimax(); }
     track();
   }
-  function onResize() { if (!still) measure(); onScroll(); }
+  function onScroll() {
+    Y = scrollY;
+    draw();
+    clearTimeout(relayAt);
+    relayAt = setTimeout(() => { geo = null; Y = scrollY; draw(); }, 220);
+  }
+  function onResize() { geo = null; if (!still) measure(); onScroll(); }
+  // (an answer changes a card's height, pictures and fonts arrive: the page changes size without a resize)
+  if ('ResizeObserver' in window) new ResizeObserver(() => { geo = null; }).observe(document.body);
   if (still) { root.classList.add('handed'); setStage(4); climax.classList.add('sc'); clock.textContent = '11:03'; }
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onResize);

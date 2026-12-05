@@ -196,6 +196,9 @@ export interface TimelinePlace {
 export interface TimelinePage {
   hold(): Hold | null;
   perUnit(): number | null;
+  /** the page's scroll as the last scroll event left it. Read here, mid-frame after other layers have written styles,
+   *  window.scrollY made the browser work out the whole page's style again on every frame of a scroll. */
+  scrollY?(): number;
 }
 
 /** The HTML lying over the cards: one button per card (Tinker Verse's pile too), and words placed on the mat. */
@@ -454,7 +457,7 @@ export function createTimelineLayer(opts: {
       idle(next, needed);
     };
     // (needed once any of the timeline's window shows: its intro plays when most of it does)
-    const needed = () => { const hold = page.hold(); return Boolean(hold) && window.scrollY > hold!.start - hold!.view * 0.85; };
+    const needed = () => { const hold = page.hold(); return Boolean(hold) && (page.scrollY?.() ?? window.scrollY) > hold!.start - hold!.view * 0.85; };
     idle(next, needed);
     window.addEventListener('scroll', onScroll, { passive: true });
   };
@@ -593,7 +596,7 @@ export function createTimelineLayer(opts: {
     const hold = page.hold(); const perUnit = page.perUnit();
     if (!hold || !perUnit) return false;
     offset = hold.start / perUnit;
-    const scrollY = window.scrollY;
+    const scrollY = page.scrollY?.() ?? window.scrollY;
     let moving = false;
     // the intro: once the timeline is in view, it plays by itself
     if (introT < 0 && (introDue(scrollY, hold) || reduced)) introT = reduced ? endT : 0;

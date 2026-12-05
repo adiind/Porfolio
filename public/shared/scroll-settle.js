@@ -20,15 +20,47 @@
 (function () {
   const ZETA = 0.74, RAMP = 0.26, HANDOFF = 520;
 
+  /* The window's scroll and size, kept as they last were. Read from a frame callback or a scroll handler after the page's own
+     scenes have written their styles, window.scrollY, scrollHeight and getBoundingClientRect make the browser work out the
+     page's style and layout again there and then, on every frame of a scroll. These answer from what the last scroll event
+     and the last measuring left: ScrollSettle.page.y(), .vh(), .height(), .box(el) -> { top (in the page), h }. */
+  const root = document.documentElement;
+  let pageY = window.scrollY, laid = null;
+  const boxes = new Map(), relaid = new Set();
+  const unlay = () => { laid = null; boxes.clear(); };
+  // (sizes can also change with no resize, e.g. something overflowing the page: measured again once a scroll stops, when
+  // reading layout costs nothing, and the pills are drawn again from the fresh numbers)
+  let still = 0;
+  // capture, on window: at the window, capture listeners run before every page's own scroll handler (which write styles)
+  addEventListener('scroll', () => {
+    pageY = window.scrollY;
+    clearTimeout(still);
+    still = setTimeout(() => { unlay(); relaid.forEach((f) => f()); }, 220);
+  }, { passive: true, capture: true });
+  addEventListener('resize', unlay);
+  addEventListener('load', unlay);
+  if (window.ResizeObserver) new ResizeObserver(unlay).observe(root);
+  const lay = () => laid || (laid = { vh: innerHeight, height: root.scrollHeight });
+  const page = {
+    y: () => pageY,
+    vh: () => lay().vh,
+    height: () => lay().height,
+    box: (el) => {
+      let b = boxes.get(el);
+      if (!b) { const r = el.getBoundingClientRect(); b = { top: r.top + window.scrollY, h: r.height }; boxes.set(el, b); }
+      return b;
+    },
+  };
+
   function init(opts) {
     const o = opts || {};
     const scroller = o.scroller || window;
     const isWin = scroller === window;
     const evt = isWin ? window : scroller;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const getScroll = o.getScroll || (() => (isWin ? window.scrollY : scroller.scrollTop));
+    const getScroll = o.getScroll || (() => (isWin ? pageY : scroller.scrollTop));
     const rawSet = o.setScroll || ((y) => (isWin ? window.scrollTo({ top: y, behavior: 'instant' }) : (scroller.scrollTop = y)));
-    const viewH = () => (isWin ? window.innerHeight : scroller.clientHeight);
+    const viewH = () => (isWin ? page.vh() : scroller.clientHeight);
     const dpr = () => window.devicePixelRatio || 1;
     const px = (v) => Math.round(v * dpr()) / dpr();
     const log = (e) => { if (window.__pgDebug) (window.__pgLog = window.__pgLog || []).push(e); };
@@ -145,19 +177,21 @@
     b.innerHTML = `<span>${o.label || 'Keep scrolling'}</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M7 2v9m0 0L3 7m4 4l4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b aria-hidden="true"><i></i></b>`;
     (o.host || document.body).appendChild(b);
     const fill = b.querySelector('i');
-    let nudge = 0;
+    let nudge = 0, lastFill = '';
     const sync = () => {
       b.classList.toggle('on', !!(o.show ? o.show() : true));
-      fill.style.transform = `scaleX(${Math.max(0, Math.min(1, o.progress ? o.progress() : 0)).toFixed(3)})`;
+      const f = `scaleX(${Math.max(0, Math.min(1, o.progress ? o.progress() : 0)).toFixed(3)})`;
+      if (f !== lastFill) { lastFill = f; fill.style.transform = f; }
       b.classList.remove('nudge'); clearTimeout(nudge); nudge = setTimeout(() => b.classList.add('nudge'), 1400);
     };
     b.addEventListener('click', () => o.onClick && o.onClick());
     const src = o.scroller || window;
     src.addEventListener('scroll', sync, { passive: true });
     addEventListener('resize', sync);
+    relaid.add(sync);
     sync();
-    return { sync, el: b, destroy() { src.removeEventListener('scroll', sync); removeEventListener('resize', sync); b.remove(); } };
+    return { sync, el: b, destroy() { src.removeEventListener('scroll', sync); removeEventListener('resize', sync); relaid.delete(sync); b.remove(); } };
   }
 
-  window.ScrollSettle = { init, pill };
+  window.ScrollSettle = { init, pill, page };
 })();

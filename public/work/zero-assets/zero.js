@@ -146,35 +146,54 @@
     scrollTo({ top: document.querySelector(a.getAttribute('href')).offsetTop + 2, behavior: STATIC ? 'auto' : 'smooth' });
   }));
   const chapters = railLinks.map((a) => document.getElementById(a.dataset.ch));
+  const prog = $('.prog');
   let frame = 0;
+  // Where everything sits on the page, measured once and again only when the page changes size: read inside render, after
+  // the scenes had written their styles, each section's position made the browser work out the page again, several times a
+  // frame. render itself reads only the scroll.
+  let laid = null;
+  const docTop = (el) => el.getBoundingClientRect().top + scrollY;
+  const lay = () => {
+    laid = {
+      vh: innerHeight,
+      secs: sections.map((sec) => ({ sec, top: docTop(sec), h: sec.offsetHeight })),
+      tops: chapters.map(docTop),
+      end: document.documentElement.scrollHeight,
+    };
+  };
 
   function render() {
     frame = 0;
-    const vh = innerHeight;
-    sections.forEach((sec) => {
-      const r = sec.getBoundingClientRect();
-      if (r.bottom < -vh || r.top > vh * 2) return;
-      const max = sec.offsetHeight - vh;
-      const p = max > 0 ? clamp(-r.top / max) : 1;
+    if (!laid) lay();
+    const { vh, secs, tops, end } = laid;
+    const sy = scrollY;
+    secs.forEach(({ sec, top, h }) => {
+      const t = top - sy;
+      if (t + h < -vh || t > vh * 2) return;
+      const max = h - vh;
+      const p = max > 0 ? clamp(-t / max) : 1;
       SCENES[sec.dataset.scene](p);
     });
     // Chapter rail: the section that holds the middle of the screen is current.
     let cur = 0;
-    chapters.forEach((c, i) => { if (c.getBoundingClientRect().top <= vh * 0.5) cur = i; });
+    tops.forEach((top, i) => { if (top - sy <= vh * 0.5) cur = i; });
     railLinks.forEach((a, i) => { a.classList.toggle('on', i === cur); a.classList.toggle('past', i < cur); });
-    const doc = document.documentElement;
-    const mid = scrollY + vh * 0.5, last = chapters.length - 1;
+    const mid = sy + vh * 0.5, last = chapters.length - 1;
     let y = dots[cur] || 0;
-    if (cur < last) y = lerp(dots[cur], dots[cur + 1], clamp((mid - chapters[cur].offsetTop) / (chapters[cur + 1].offsetTop - chapters[cur].offsetTop)));
+    if (cur < last) y = lerp(dots[cur], dots[cur + 1], clamp((mid - tops[cur]) / (tops[cur + 1] - tops[cur])));
     railFill.style.height = y - dots[0] + 'px';
     railCap.style.top = y - dots[0] + 'px';
-    doc.style.setProperty('--prog', clamp(scrollY / (doc.scrollHeight - vh)));
+    // (on the bar itself: a custom property set on the page's root made the browser restyle the whole page every frame)
+    if (prog) prog.style.setProperty('--prog', clamp(sy / (end - vh)));
   }
   const schedule = () => { if (!frame) frame = requestAnimationFrame(render); };
   addEventListener('scroll', schedule, { passive: true });
-  addEventListener('resize', () => { measureRail(); schedule(); });
-  document.fonts && document.fonts.ready.then(() => { measureRail(); schedule(); });
-  addEventListener('load', () => { measureRail(); schedule(); });
+  const relay = () => { laid = null; measureRail(); schedule(); };
+  addEventListener('resize', relay);
+  document.fonts && document.fonts.ready.then(relay);
+  addEventListener('load', relay);
+  // (pictures arriving and fonts swapping change the page's height without a resize)
+  if (window.ResizeObserver) new ResizeObserver(() => { laid = null; schedule(); }).observe(document.body);
   measureRail();
   render();
 })();

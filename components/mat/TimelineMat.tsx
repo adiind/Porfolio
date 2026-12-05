@@ -77,11 +77,13 @@ interface Props {
   /** CSS pixels to one table unit at the wide view */
   perUnit: number | null;
   holdRef: HoldRef;
+  /** the page's scroll, kept by the home's own scroll listener (read from here, never from window.scrollY mid-frame) */
+  scrollRef?: MutableRefObject<number>;
   /** the wide view is up (not flown down to a poster or a book) */
   shown: boolean;
 }
 
-export default function TimelineMat({ engine, place, perUnit, holdRef, shown }: Props) {
+export default function TimelineMat({ engine, place, perUnit, holdRef, scrollRef, shown }: Props) {
   const stops = useMemo<MatStop[]>(() => matStops(), []);
   const steps = useMemo(() => openingOrder(layoutCards(matStops())).map((card) => card.stop.id), []);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -117,7 +119,7 @@ export default function TimelineMat({ engine, place, perUnit, holdRef, shown }: 
       stopPictures(stops).forEach((src, i) => { const image = loaded[i + 1] as HTMLImageElement | null; if (image) pictures.set(src, image); });
       const made = createTimelineLayer({
         stops, pictures, place, reduced: reduceMotion(),
-        page: { hold: () => holdRef.current, perUnit: () => perUnitRef.current },
+        page: { hold: () => holdRef.current, perUnit: () => perUnitRef.current, ...(scrollRef ? { scrollY: () => scrollRef.current } : {}) },
       });
       remove = engine.addLayer(made);
       setLayer(made);

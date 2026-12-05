@@ -15,12 +15,16 @@
   window.__rests = rests;
   const setScroll = (y) => (window.lenis ? window.lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo({ top: y, behavior: 'instant' }));
   const root = document.documentElement;
-  const engine = ScrollSettle.init({ rests, setScroll, enabled: () => !root.classList.contains('no-motion') && !document.querySelector('dialog[open]') });
-  const total = () => Math.max(1, root.scrollHeight - innerHeight);
+  // (Lenis's own position: the last scroll event's value can be a frame behind what Lenis has written)
+  const getScroll = () => (window.lenis ? window.lenis.scroll : ScrollSettle.page.y());
+  const engine = ScrollSettle.init({ rests, setScroll, getScroll, enabled: () => !root.classList.contains('no-motion') && !document.querySelector('dialog[open]') });
+  // (from the scroll and sizes ScrollSettle keeps, not read fresh after the scenes have written their styles)
+  const P = ScrollSettle.page;
+  const total = () => Math.max(1, P.height() - P.vh());
   ScrollSettle.pill({
     label: 'Keep scrolling',
-    show: () => scrollY > 120 && scrollY < total() - innerHeight * 0.6,   // the first screen has its own cue; the end has the Explore button
-    progress: () => scrollY / total(),
+    show: () => P.y() > 120 && P.y() < total() - P.vh() * 0.6,   // the first screen has its own cue; the end has the Explore button
+    progress: () => P.y() / total(),
     onClick: engine.advance,
   });
 })();
