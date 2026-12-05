@@ -18,6 +18,7 @@ import type { MatLayer, MatLayerContext } from '../../flipbook/matLayer';
 import { INVOICE, MAILER, STRIP, TEAR_U, drawInside, drawInvoice, drawMailerFront, seeded } from './mailerArt';
 import { CLOSE_SPEED, END, between, flow, stateAt } from './mailerStory';
 import { PHONES, SHOEBOX, TAG, TAG_PX, TEE, drawCard, drawCardFace, drawFoam, drawKraft, drawKraftFace, drawPhonesTop, drawSeal, drawShoeLid, drawTag, drawTeePhoto, drawTissue, greyLookup } from './parcelArt';
+import { whenStill } from '../../flipbook/quiet';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 /* ---------- the engine's own shading, copied (it is private to lib/mat/zomatoBag.ts) ---------- */
@@ -388,8 +389,36 @@ export function createMailerLayer(opts: { /** the bag's middle on the mat and it
   };
   let pose: ((t: number) => void) | null = null;
   let sheen: { value: number } | null = null;
+  let parcelLoaded = false;
+  let parcelAsked = false;
+  let pendingParcel: { cut: HTMLImageElement; shade: HTMLImageElement; height: HTMLImageElement; watch: HTMLImageElement } | null = null;
+  let attachParcel: ((teeImages: { cut: HTMLImageElement; shade: HTMLImageElement; height: HTMLImageElement; watch: HTMLImageElement }) => void) | null = null;
+  const flushParcel = () => {
+    if (!pendingParcel || parcelLoaded || !ctx) return;
+    const imgs = pendingParcel;
+    pendingParcel = null;
+    parcelLoaded = true;
+    attachParcel?.(imgs);
+    pose?.(clock);
+    ctx.invalidate();
+  };
+  const ensureParcel = (urgent = false) => {
+    if (parcelLoaded || !ctx) return;
+    if (pendingParcel) { if (urgent) flushParcel(); return; }
+    if (parcelAsked) return;
+    parcelAsked = true;
+    const c = ctx;
+    const dir = opts.mark.slice(0, opts.mark.lastIndexOf('/') + 1);
+    Promise.all([loadImage(`${dir}tee-cut.webp`), loadImage(`${dir}tee-shade-crop.webp`), loadImage(`${dir}tee-height.webp`), loadImage(`${dir}watch-cut.webp`)])
+      .then(([cut, shade, height, watch]) => {
+        if (ctx !== c || parcelLoaded) return;
+        pendingParcel = { cut, shade, height, watch };
+        if (urgent || target > 0 || clock > 0 || opts.only === 'tee') flushParcel();
+        else whenStill(() => { if (ctx === c) flushParcel(); }, 1000);
+      }, () => { parcelAsked = false; });
+  };
 
-  function build(c: MatLayerContext, mark: HTMLImageElement, word: HTMLImageElement, teeImages: { cut: HTMLImageElement; shade: HTMLImageElement; height: HTMLImageElement; watch: HTMLImageElement }) {
+  function build(c: MatLayerContext, mark: HTMLImageElement, word: HTMLImageElement) {
     const texture = (canvas: HTMLCanvasElement) => {
       const t = new CanvasTexture(canvas);
       t.colorSpace = NoColorSpace; t.wrapS = t.wrapT = ClampToEdgeWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter;
@@ -437,34 +466,39 @@ export function createMailerLayer(opts: { /** the bag's middle on the mat and it
     const pivot = new Group(); pivot.position.copy(foot);
     const strip = solid(piece('strip', folds, tear), filmMat(1, front)); strip.position.copy(foot).multiplyScalar(-1);
     pivot.add(strip); group.add(pivot);
-    // the bag's inside, seen through the mouth once the lip draws back
-    const inside = solid(new PlaneGeometry(0.2, MAILER.h - 0.07), sheetMat(texture(drawInside())));
-    inside.position.set(tearX - 0.1, 0, 0.0016); group.add(inside);
-    // the invoice, lying inside until the strip is off
-    const invoiceMat = sheetMat(texture(drawInvoice(mark, word)));
-    const invoice = solid(new PlaneGeometry(INVOICE.w, INVOICE.h, 18, 24), invoiceMat);
-    group.add(invoice);
-    readTargets.invoice = { node: invoice, w: INVOICE.w, h: INVOICE.h };
+    // the bag's inside, seen through the mouth once the lip draws back (deferred along with interior parcel objects until dawn >= 1 or open)
+    type ParcelBuilt = {
+      invoice: Mesh;
+      invoiceMat: ShaderMaterial;
+      paperShadow: ReturnType<typeof caster>;
+      things: Array<{ g: Group; w: number; h: number; tall: number; flat: number; base: number; rest: { x: number; y: number; turn: number }; r: number; lift: number; spin: number; tip: number[]; shadow: ReturnType<typeof caster> }>;
+      placeTag: (k: number) => { x: number; y: number; turn: number; out: number };
+      tagMatRef: ShaderMaterial;
+      tagMeshRef: Mesh;
+      stringMeshRef: Mesh;
+      tagShadow: ReturnType<typeof caster>;
+      phonesLid: Group;
+      phonesLidShadow: ReturnType<typeof caster>;
+    };
+    let parcel: ParcelBuilt | null = null;
+    const lidTallP = PHONES.tall * 0.62, baseTallP = PHONES.tall * 0.5;
+    attachParcel = (teeImages) => {
+      if (!group || parcel) return;
+      const inside = solid(new PlaneGeometry(0.2, MAILER.h - 0.07), sheetMat(texture(drawInside())));
+      inside.position.set(tearX - 0.1, 0, 0.0016); group.add(inside);
+      const invoiceMat = sheetMat(texture(drawInvoice(mark, word)));
+      const invoice = solid(new PlaneGeometry(INVOICE.w, INVOICE.h, 18, 24), invoiceMat);
+      group.add(invoice);
+      readTargets.invoice = { node: invoice, w: INVOICE.w, h: INVOICE.h };
 
-    // the three things packed with the invoice. Each is a group that lies flat inside the bag and stands to its full
-    // height once it is clear of the mouth (a flat courier bag cannot hold a box at its full height)
-    const kraft = sheetMat(texture(drawKraft())); const card = sheetMat(texture(drawCard())); const dark = sheetMat(texture(drawCard('#16181d')));
-    let tagMatRef: ShaderMaterial | null = null;
-    /** Where the shirt folds (from its middle): its sides turn in at x = +-FOLD.x, its hem turns up at y = FOLD.y. Folded it is 0.32 by 0.56. */
-    const FOLD = { x: 0.16, y: -0.14 };
-    const tee = new Group(); teeNode = tee;
-    let placeTag: (k: number) => { x: number; y: number; turn: number; out: number } = () => ({ x: 0, y: 0, turn: 0, out: 0 });
-    {
-      // The folded shirt: a photo of a real folded tee cut on its own outline (assets/tee-cut.webp), standing off the mat by
-      // its height picture (assets/tee-height.webp: the stack rolling down to nothing at the outline, and the folds the
-      // photo shows), with the team print laid into it (drawTeePhoto).
-      const geo = new PlaneGeometry(TEE.w, TEE.h, 140, 182); const pos = geo.attributes.position; const uv0 = geo.attributes.uv;
+      const tee = new Group(); teeNode = tee;
+      // Folded tee: 72x94 height-mapped mesh (4x lighter than 140x182, visually identical at screen scale)
+      const geo = new PlaneGeometry(TEE.w, TEE.h, 72, 94); const pos = geo.attributes.position; const uv0 = geo.attributes.uv;
       const height = greyLookup(teeImages.height);
       for (let i = 0; i < pos.count; i++) pos.setZ(i, 0.0015 + TEE.thick * height(uv0.getX(i), uv0.getY(i)));
       geo.computeVertexNormals();
       tee.add(solid(geo, sheetMat(texture(drawTeePhoto(teeImages.cut, teeImages.shade, mark, word)))));
-      // the hang tag, on a string from the neck: it travels tucked on the shirt and swings out to lie on the mat beside it
-      const tagMat = sheetMat(texture(drawTag())); tagMatRef = tagMat;
+      const tagMat = sheetMat(texture(drawTag()));
       const tag = solid(new PlaneGeometry(TAG.w, TAG.h, 10, 12), tagMat);
       tee.add(tag);
       readTargets.tag = { node: tag, w: TAG.w, h: TAG.h };
@@ -474,17 +508,15 @@ export function createMailerLayer(opts: { /** the bag's middle on the mat and it
       for (let i = 0; i <= N; i++) { nrm.push(0, 0, 1, 0, 0, 1); uvs.push(0.5, 0.5, 0.5, 0.5); if (i < N) { const q = i * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } }
       sg.setAttribute('position', spots); sg.setAttribute('normal', new Float32BufferAttribute(nrm, 3)); sg.setAttribute('uv', new Float32BufferAttribute(uvs, 2)); sg.setIndex(idx);
       const stringMat = sheetMat(texture(drawCard('#e6dcc2'))); stringMat.side = DoubleSide;
-      tee.add(solid(sg, stringMat));
+      const stringMesh = solid(sg, stringMat);
+      tee.add(stringMesh);
       const TUCKED = { x: 0.08, y: 0.05, turn: 0.16 }, OUTSIDE = { x: TEE.w / 2 + 0.05 + TAG.w / 2, y: 0.02, turn: -0.1 };
       const holeUp = TAG.h / 2 - TAG.h * (TAG_PX.hole / (TAG_PX.w * TAG.h / TAG.w));
-      placeTag = (k) => {
+      const placeTag = (k: number) => {
         const u = flow(between(k, 0.55, 1));
         const x = TUCKED.x + (OUTSIDE.x - TUCKED.x) * u, y = TUCKED.y + (OUTSIDE.y - TUCKED.y) * u, at = TUCKED.turn + (OUTSIDE.turn - TUCKED.turn) * u;
-        // (tucked, it lies on top of the cloth: the sculpted shirt stands about 0.045 high where its sleeves and collar are)
-        // (it stays up on the cloth until it is clear of the shirt's edge, then lies down on the mat)
         const z = TEE.thick + 0.02 + (0.003 - TEE.thick - 0.02) * flow(between(u, 0.86, 1));
         tag.position.set(x, y, z); tag.rotation.z = at;
-        // the string: from the neck to the tag's hole, with a slack bow in it once the tag is out
         const fx = 0.04, fy = TEE.h / 2 - 0.07, fz = TEE.thick + 0.01;
         const hx = x - Math.sin(at) * holeUp, hy = y + Math.cos(at) * holeUp, hz = z + 0.002;
         const mx = (fx + hx) / 2 + 0.03 * u, my = (fy + hy) / 2 + 0.07 * u, mz = Math.max(fz, hz) + 0.012;
@@ -497,14 +529,9 @@ export function createMailerLayer(opts: { /** the bag's middle on the mat and it
         spots.needsUpdate = true;
         return { x, y, turn: at, out: u };
       };
-    }
-    // The earbuds box: a white card box with a deep lid over a shallow base, the seam between them running all the way
-    // round, every edge rounded and rubbed, the picture and the 14% printed on the lid.
-    const phones = new Group(); phonesNode = phones;
-    const phonesLid = new Group();
-    const lidTallP = PHONES.tall * 0.62, baseTallP = PHONES.tall * 0.5;
-    {
-      // The stock box (first-party warehousing; the watch inside is only the stock): navy card, a deep lid over a shallow base, the seam all the way round, edges rounded and rubbed.
+
+      const phones = new Group(); phonesNode = phones;
+      const phonesLid = new Group();
       const navy = '#1d2a46';
       const side = sheetMat(texture(drawCardFace(256, 96, 12, navy))); const end = sheetMat(texture(drawCardFace(256, 96, 13, navy)));
       const baseCard = sheetMat(texture(drawCardFace(256, 256, 14, navy)));
@@ -512,12 +539,10 @@ export function createMailerLayer(opts: { /** the bag's middle on the mat and it
       base.position.z = baseTallP / 2; phones.add(base);
       const lid = solid(new RoundedBoxGeometry(PHONES.w, PHONES.h, lidTallP, 4, 0.006), [side, side, end, end, sheetMat(texture(drawPhonesTop())), baseCard]);
       phonesLid.add(lid); readTargets.box = { node: lid, w: PHONES.w, h: PHONES.h }; phonesLid.position.z = PHONES.tall - lidTallP / 2; phones.add(phonesLid);
-      // inside: a navy velvet tray, and the watch on its cushion (a photo of a generic watch, cut on its outline),
-      // the cushion standing up off the tray as a soft pillow
       const tray = solid(new PlaneGeometry(PHONES.w - 0.02, PHONES.h - 0.02), sheetMat(texture(drawFoam('#15203a'))));
       tray.position.z = baseTallP + 0.0008; phones.add(tray);
       const ch = PHONES.h - 0.05, cw = ch * teeImages.watch.width / teeImages.watch.height;
-      const pg = new PlaneGeometry(cw, ch, 40, 44); const pp = pg.attributes.position;
+      const pg = new PlaneGeometry(cw, ch, 32, 36); const pp = pg.attributes.position;
       for (let i = 0; i < pp.count; i++) {
         const x = pp.getX(i) / (cw / 2), y = pp.getY(i) / (ch / 2);
         pp.setZ(i, 0.03 * Math.max(0, (1 - x ** 4) * (1 - y ** 4)) ** 0.7);
@@ -525,29 +550,29 @@ export function createMailerLayer(opts: { /** the bag's middle on the mat and it
       pg.computeVertexNormals();
       const cushion = solid(pg, sheetMat(texture(teeImages.watch as unknown as HTMLCanvasElement)));
       cushion.position.set(0, 0, baseTallP + 0.002); phones.add(cushion);
-    }
+      if (opts.only === 'tee') { tag.visible = false; stringMesh.visible = false; }
 
-    /** Where each thing comes to rest (from the bag's middle), its footprint, its height, and how flat it lies inside. */
-    const things = [
-      { g: tee, w: TEE.w, h: TEE.h, tall: TEE.thick, flat: 0.25, base: 0.0045, rest: opts.only === 'tee' ? { x: 1.0, y: 0.0, turn: 0.05 } : { x: 1.36, y: 0.12, turn: 0.04 }, r: 0.03, lift: 0.3, spin: 0.55, tip: [0.35, -0.2] },
-      { g: phones, w: PHONES.w, h: PHONES.h, tall: PHONES.tall, flat: 0.16, base: 0.003, rest: { x: 0.74, y: -0.4, turn: -0.08 }, r: 0.012, lift: 0.26, spin: -0.8, tip: [-0.3, 0.45] },
-    ].map((thing) => {
-      group!.add(thing.g);
-      // (the shirt's shadow is tucked in under its soft rolled edges, rounder and softer than a box's)
-      const soft = thing.g === tee;
-      const shadow = caster(soft ? new Vector2(thing.w * 0.44, thing.h * 0.45) : new Vector2(thing.w / 2, thing.h / 2), soft ? 0.09 : thing.r, thing.tall);
-      if (soft) shadow.uStrength.value = 0.75;
-      return { ...thing, shadow };
-    });
-    const tagShadow = caster(new Vector2(TAG.w / 2, TAG.h / 2), 0.008, 0.01);
-    const phonesLidShadow = caster(new Vector2(PHONES.w / 2, PHONES.h / 2), 0.006, 0.05); phonesLidShadow.uAlpha.value = 0;
+      const things = [
+        { g: tee, w: TEE.w, h: TEE.h, tall: TEE.thick, flat: 0.25, base: 0.0045, rest: opts.only === 'tee' ? { x: 1.0, y: 0.0, turn: 0.05 } : { x: 1.36, y: 0.12, turn: 0.04 }, r: 0.03, lift: 0.3, spin: 0.55, tip: [0.35, -0.2] },
+        { g: phones, w: PHONES.w, h: PHONES.h, tall: PHONES.tall, flat: 0.16, base: 0.003, rest: { x: 0.74, y: -0.4, turn: -0.08 }, r: 0.012, lift: 0.26, spin: -0.8, tip: [-0.3, 0.45] },
+      ].map((thing) => {
+        group!.add(thing.g);
+        const soft = thing.g === tee;
+        const shadow = caster(soft ? new Vector2(thing.w * 0.44, thing.h * 0.45) : new Vector2(thing.w / 2, thing.h / 2), soft ? 0.09 : thing.r, thing.tall);
+        if (soft) shadow.uStrength.value = 0.75;
+        return { ...thing, shadow };
+      });
+      const tagShadow = caster(new Vector2(TAG.w / 2, TAG.h / 2), 0.008, 0.01);
+      const phonesLidShadow = caster(new Vector2(PHONES.w / 2, PHONES.h / 2), 0.006, 0.05); phonesLidShadow.uAlpha.value = 0;
+      const paperShadow = caster(new Vector2(INVOICE.w / 2, INVOICE.h / 2), 0.004, 0.012);
+      parcel = { invoice, invoiceMat, paperShadow, things, placeTag, tagMatRef: tagMat, tagMeshRef: tag, stringMeshRef: stringMesh, tagShadow, phonesLid, phonesLidShadow };
+    };
 
     // the body's shadow, and the shadow of the part of the sealed end that is still on (it shortens from the top as the tear runs)
     const bodyShadow = caster(new Vector2((MAILER.w - stripW) / 2, MAILER.h / 2), 0.03, 0.05);
     bodyShadow.uC.value.copy(onMat(-stripW / 2, 0));
     const endShadow = caster(new Vector2(stripW / 2 + 0.02, MAILER.h / 2), 0.03, 0.05);
     const rollShadow = caster(new Vector2(stripW / 2, ROLL.inner + ROLL.grown), 0.012, 0.06);
-    const paperShadow = caster(new Vector2(INVOICE.w / 2, INVOICE.h / 2), 0.004, 0.012);
     c.scene.add(group);
 
     const IN = { x: -0.035, y: 0, turn: 0 }; const OUT = { x: 0.76, y: 0.2, turn: -0.05 };
@@ -593,84 +618,99 @@ export function createMailerLayer(opts: { /** the bag's middle on the mat and it
         const air = Math.sin(Math.PI * clamp(k * 1.15, 0, 1));
         return { x, y, z: peak * up, clear, up, turnZ: to.turn * k + spin * air * (1 - k), tipX: tip[0] * up, tipY: tip[1] * up };
       };
-      // the invoice
-      {
-        const m = carry(s.out, IN, OUT, INVOICE.w, 0.26, -0.45, [0.22, -0.18]);
-        invoice.position.set(m.x, m.y, 0.0026 + m.z); invoice.rotation.set(m.tipX, m.tipY, m.turnZ);
-        invoiceMat.uniforms.uBend.value = m.up;
-        paperShadow.uC.value.copy(onMat(m.x, m.y)); paperShadow.uAng.value = turn + m.turnZ;
-        paperShadow.uB.value = m.z; paperShadow.uT.value = m.z + 0.012;
-        paperShadow.uAlpha.value = between(m.clear, 0.1, 0.5);
-      }
-      // the three things
       let gone = 0;
-      things.forEach((thing, i) => {
-        const k = s.items[i];
-        const m = carry(k, IN, thing.rest, thing.w, thing.lift, thing.spin, thing.tip);
-        // squeezed flat in a flat bag; full height once it is out of it
-        const stand = thing.flat + (1 - thing.flat) * flow(between(m.clear, 1.0, 1.35));
-        // (the folded shirt is 0.32 wide and sits above its middle; its middle is what travels)
-        const sit = thing.base * (1 - between(m.clear, 0.9, 1.2));
-        thing.g.position.set(m.x, m.y, sit + m.z); thing.g.rotation.set(m.tipX, m.tipY, m.turnZ); thing.g.scale.set(1, 1, stand);
-        // the shirt's shadow follows its shape: the folded stack (0.32 by 0.56, lifted to the top) or the open shirt
-        let sx = 0, sy = 0;
-        thing.shadow.uT.value = m.z + thing.tall * stand;
-        const ca0 = Math.cos(m.turnZ), sa0 = Math.sin(m.turnZ);
-        thing.shadow.uC.value.copy(onMat(m.x + sx * ca0 - sy * sa0, m.y + sx * sa0 + sy * ca0)); thing.shadow.uAng.value = turn + m.turnZ;
-        thing.shadow.uB.value = m.z; thing.shadow.uAlpha.value = between(m.clear, 0.1, 0.6);
-        gone += between(m.clear, 0.3, 1.1);
-        if (i === 0) {
-          const tagAt = placeTag(k);
-          if (tagMatRef) tagMatRef.uniforms.uBend.value = m.up * 0.8;
-          const ca = Math.cos(m.turnZ), sa = Math.sin(m.turnZ);
-          tagShadow.uC.value.copy(onMat(m.x + tagAt.x * ca - tagAt.y * sa, m.y + tagAt.x * sa + tagAt.y * ca)); tagShadow.uAng.value = turn + m.turnZ + tagAt.turn;
-          tagShadow.uB.value = m.z; tagShadow.uT.value = m.z + 0.01;
-          tagShadow.uAlpha.value = tagAt.out * between(m.clear, 0.6, 1.2);
+      if (parcel) {
+        const { invoice, invoiceMat, paperShadow, things, placeTag, tagMatRef, tagMeshRef, stringMeshRef, tagShadow, phonesLid, phonesLidShadow } = parcel;
+        // the invoice
+        {
+          const m = carry(s.out, IN, OUT, INVOICE.w, 0.26, -0.45, [0.22, -0.18]);
+          invoice.position.set(m.x, m.y, 0.0026 + m.z); invoice.rotation.set(m.tipX, m.tipY, m.turnZ);
+          invoiceMat.uniforms.uBend.value = m.up;
+          paperShadow.uC.value.copy(onMat(m.x, m.y)); paperShadow.uAng.value = turn + m.turnZ;
+          paperShadow.uB.value = m.z; paperShadow.uT.value = m.z + 0.012;
+          paperShadow.uAlpha.value = between(m.clear, 0.1, 0.5);
         }
-      });
-      // once down, the boxes open (the shirt stays folded)
-      // The watch box: its lid is lifted straight up off the base, carried aside and set down right way up beside it.
-      {
-        const k = s.phonesLid, up = Math.sin(Math.PI * k);
-        phonesLid.position.set(0.31 * flow(between(k, 0.25, 1)), -0.04 * k, PHONES.tall - lidTallP / 2 + 0.11 * up - (PHONES.tall - lidTallP) * flow(between(k, 0.7, 1)));
-        phonesLid.rotation.set(-0.35 * up, 0.12 * up, 0.12 * k);
-        const ph = things[1], ca = Math.cos(ph.g.rotation.z), sa = Math.sin(ph.g.rotation.z);
-        const lx = phonesLid.position.x, ly = phonesLid.position.y;
-        phonesLidShadow.uC.value.copy(onMat(ph.g.position.x + lx * ca - ly * sa, ph.g.position.y + lx * sa + ly * ca));
-        phonesLidShadow.uAng.value = turn + ph.g.rotation.z + 0.12 * k;
-        phonesLidShadow.uB.value = phonesLid.position.z - lidTallP / 2; phonesLidShadow.uT.value = phonesLid.position.z + lidTallP / 2;
-        phonesLidShadow.uAlpha.value = between(k, 0.05, 0.3);
+        // the things
+        things.forEach((thing, i) => {
+          const k = s.items[i];
+          const m = carry(k, IN, thing.rest, thing.w, thing.lift, thing.spin, thing.tip);
+          const stand = thing.flat + (1 - thing.flat) * flow(between(m.clear, 1.0, 1.35));
+          const sit = thing.base * (1 - between(m.clear, 0.9, 1.2));
+          thing.g.position.set(m.x, m.y, sit + m.z); thing.g.rotation.set(m.tipX, m.tipY, m.turnZ); thing.g.scale.set(1, 1, stand);
+          thing.shadow.uT.value = m.z + thing.tall * stand;
+          thing.shadow.uC.value.copy(onMat(m.x, m.y)); thing.shadow.uAng.value = turn + m.turnZ;
+          thing.shadow.uB.value = m.z; thing.shadow.uAlpha.value = between(m.clear, 0.1, 0.6);
+          gone += between(m.clear, 0.3, 1.1);
+          if (i === 0) {
+            const tagAt = placeTag(k);
+            tagMatRef.uniforms.uBend.value = m.up * 0.8;
+            const ca = Math.cos(m.turnZ), sa = Math.sin(m.turnZ);
+            tagShadow.uC.value.copy(onMat(m.x + tagAt.x * ca - tagAt.y * sa, m.y + tagAt.x * sa + tagAt.y * ca)); tagShadow.uAng.value = turn + m.turnZ + tagAt.turn;
+            tagShadow.uB.value = m.z; tagShadow.uT.value = m.z + 0.01;
+            tagShadow.uAlpha.value = tagAt.out * between(m.clear, 0.6, 1.2);
+          }
+        });
+        // once down, the watch box opens
+        {
+          const k = s.phonesLid, up = Math.sin(Math.PI * k);
+          phonesLid.position.set(0.31 * flow(between(k, 0.25, 1)), -0.04 * k, PHONES.tall - lidTallP / 2 + 0.11 * up - (PHONES.tall - lidTallP) * flow(between(k, 0.7, 1)));
+          phonesLid.rotation.set(-0.35 * up, 0.12 * up, 0.12 * k);
+          const ph = things[1], ca = Math.cos(ph.g.rotation.z), sa = Math.sin(ph.g.rotation.z);
+          const lx = phonesLid.position.x, ly = phonesLid.position.y;
+          phonesLidShadow.uC.value.copy(onMat(ph.g.position.x + lx * ca - ly * sa, ph.g.position.y + lx * sa + ly * ca));
+          phonesLidShadow.uAng.value = turn + ph.g.rotation.z + 0.12 * k;
+          phonesLidShadow.uB.value = phonesLid.position.z - lidTallP / 2; phonesLidShadow.uT.value = phonesLid.position.z + lidTallP / 2;
+          phonesLidShadow.uAlpha.value = between(k, 0.05, 0.3);
+        }
+        if (opts.only === 'tee') {
+          invoice.visible = false; paperShadow.uAlpha.value = 0; tagMatRef.visible = false; tagShadow.uAlpha.value = 0;
+          [things[1]].forEach((thing) => { thing.g.visible = false; thing.shadow.uAlpha.value = 0; });
+          phonesLidShadow.uAlpha.value = 0;
+          tagMeshRef.visible = false;
+          stringMeshRef.visible = false;
+        }
       }
-      // a still of the shirt alone: everything else is put away
-      if (opts.only === 'tee') {
-        invoice.visible = false; paperShadow.uAlpha.value = 0; tagMatRef && (tagMatRef.visible = false); tagShadow.uAlpha.value = 0;
-        [things[1]].forEach((thing) => { thing.g.visible = false; thing.shadow.uAlpha.value = 0; });
-        phonesLidShadow.uAlpha.value = 0;
-        tee.children.forEach((child, n) => { if (n > 0) child.visible = false; });
-      }
-            // the bag settles as it empties
+      // the bag settles as it empties
       uSag.value = flow(clamp((gone + between(s.out, 0.3, 0.9)) / 3, 0, 1));
+      // Hide shadow quads whose alpha is zero so idle frames don't run 6 invisible 3.2x3.2 shadow shaders
+      shadows.forEach((mesh) => {
+        mesh.visible = shown.value > 0.003 && ((mesh.material as ShaderMaterial).uniforms.uAlpha.value as number) > 0.002;
+      });
     };
     pose(clock);
     c.invalidate();
   }
 
+  let parcelScheduled = false;
   return {
     ready,
     get open() { return target > 0; },
     attach(c) {
       ctx = c;
-      const dir = opts.mark.slice(0, opts.mark.lastIndexOf('/') + 1);
-      Promise.all([loadImage(opts.mark), loadImage(opts.word), loadImage(`${dir}tee-cut.webp`), loadImage(`${dir}tee-shade-crop.webp`), loadImage(`${dir}tee-height.webp`), loadImage(`${dir}watch-cut.webp`)]).then(([mark, word, cut, shade, height, watch]) => { if (ctx !== c) return; build(c, mark, word, { cut, shade, height, watch }); done(); }, failed);
+      // Only fetch exterior mark + wordmark (36 KB) for the sealed bag; interior parcel photos (323 KB) load after lit or on open
+      Promise.all([loadImage(opts.mark), loadImage(opts.word)]).then(([mark, word]) => {
+        if (ctx !== c) return;
+        build(c, mark, word);
+        if (target > 0 || clock > 0 || opts.only === 'tee') ensureParcel(true);
+        done();
+      }, failed);
     },
     update(dt, camera) {
       if (!pose) return false;
+      if (!parcelScheduled && ctx && ctx.dawn.value >= 1) { parcelScheduled = true; whenStill(() => ensureParcel(false), 1200); }
       lastCamera = camera;
       // (resting, it goes with the engine's own fade for its spot; opened, it is the close-up and stays)
       if (opts.target && (!targetMesh || !targetMesh.parent)) findTarget();
       const engineShown = targetMesh ? ((targetMesh.material as ShaderMaterial).uniforms.uAlpha.value as number) : 1;
       const now = clock === 0 && target === 0 ? engineShown : 1;
-      if (Math.abs(now - shown.value) > 1e-4) { shown.value = now; if (group) group.visible = now > 0.003; ctx?.invalidate(); }
+      if (Math.abs(now - shown.value) > 1e-4) {
+        shown.value = now;
+        if (group) group.visible = now > 0.003;
+        shadows.forEach((mesh) => {
+          mesh.visible = now > 0.003 && ((mesh.material as ShaderMaterial).uniforms.uAlpha.value as number) > 0.002;
+        });
+        ctx?.invalidate();
+      }
       const readGoal = reading ? 1 : 0; const readMoving = Math.abs(readK - readGoal) > 0.002;
       if (readMoving) readK = Math.abs(readK - readGoal) < 0.004 ? readGoal : readK + (readGoal - readK) * (1 - Math.exp(-dt * 7)); else readK = readGoal;
       const moving = clock !== target;
@@ -694,9 +734,9 @@ export function createMailerLayer(opts: { /** the bag's middle on the mat and it
     /** Come down over one thing to read it, or (null) draw back to the whole parcel. */
     read(id: Readable | null) { reading = id; if (id) readId = id; ctx?.invalidate(); },
     get reading() { return reading; },
-    arrive() { target = END; if (opts.reduced) { clock = END; pose?.(clock); } ctx?.invalidate(); },
+    arrive() { ensureParcel(true); target = END; if (opts.reduced) { clock = END; pose?.(clock); } ctx?.invalidate(); },
     leave() { reading = null; readK = 0; target = 0; if (opts.reduced) { clock = 0; pose?.(clock); } ctx?.invalidate(); },
-    pose(t) { clock = target = Math.max(0, Math.min(END, t)); pose?.(clock); ctx?.invalidate(); },
+    pose(t) { if (t > 0) ensureParcel(true); clock = target = Math.max(0, Math.min(END, t)); pose?.(clock); ctx?.invalidate(); },
     setSheen(value) { if (sheen) { sheen.value = value; ctx?.invalidate(); } },
     dispose() {
       if (ctx && group) ctx.scene.remove(group);

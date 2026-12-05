@@ -122,6 +122,8 @@ export interface StageProp {
   height?: number;
   /** It lies over the props listed before it: its shadow is drawn just under it, so it falls on them too, not only on the mat. */
   stacked?: boolean;
+  /** Empty click-target prop whose own 3D MatLayer draws its shadow: skip the engine's shadow quad entirely. */
+  noShadow?: boolean;
 }
 
 /**
@@ -416,6 +418,9 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
   tableMaterial.uniforms.uScreen.value = screenSize;
   const sunLean = new Vector2(0, 0);
   const sunLeanTarget = new Vector2(0, 0);
+  const lastSunLean = new Vector2(NaN, NaN);
+  let lastSunT = -1;
+  let sunDirty = true;
   /** The book lies on the sunlit mat (set per book). */
   let onMat = false;
   let sunClock = opts.arrival?.sun ?? 40;
@@ -425,11 +430,18 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
   let drawnOnce = false;
   const draw = () => {
     if (onMat) {
-      sunMaterial.uniforms.uT.value = sunClock;
-      sunMaterial.uniforms.uM.value.copy(sunLean);
-      renderer.setRenderTarget(sunTarget);
-      renderer.render(sunScene, sunCamera);
-      renderer.setRenderTarget(null);
+      // Soft window light drifts gently; redraw the offscreen sun texture at ~30 Hz (or immediately on pointer lean/resize)
+      const moved = sunLean.distanceToSquared(lastSunLean) > 1e-6;
+      if (sunDirty || moved || Math.abs(sunClock - lastSunT) >= 1 / 32) {
+        sunMaterial.uniforms.uT.value = sunClock;
+        sunMaterial.uniforms.uM.value.copy(sunLean);
+        renderer.setRenderTarget(sunTarget);
+        renderer.render(sunScene, sunCamera);
+        renderer.setRenderTarget(null);
+        lastSunT = sunClock;
+        lastSunLean.copy(sunLean);
+        sunDirty = false;
+      }
     }
     // (setRoomLight: the room's light held down for this draw only, then the opening's own level is put back)
     const opening = dawnUniform.value;
@@ -1220,10 +1232,11 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
     const distW = ((1 + strip) * 1.03) / fitW / (2 * tan * aspect);
     dist = Math.max(distH, distW);
     renderer.getDrawingBufferSize(screenSize);
-    const sunW = Math.max(2, Math.round(w * 0.38));
-    const sunH = Math.max(2, Math.round(h * 0.38));
+    const sunW = Math.max(2, Math.round(w * 0.28));
+    const sunH = Math.max(2, Math.round(h * 0.28));
     sunTarget.setSize(sunW, sunH);
     sunMaterial.uniforms.uRes.value.set(sunW, sunH);
+    sunDirty = true;
     viewTan = tan;
     viewAspect = aspect;
     if (stageSpec) {
@@ -1471,13 +1484,15 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
       item.lift += (liftTarget - item.lift) * Math.min(1, dt * (inSet ? 30 : 9));
       if (Math.abs(liftTarget - item.lift) > 0.002) moving = true;
       item.mesh.position.set(px, py, 0.004 + (1 - landed) * 0.3 + item.lift * 0.035);
-      item.shadow.position.set(px, py, 0.002);
       (item.mesh.material as ShaderMaterial).uniforms.uAlpha.value = shown;
-      const shade = (item.shadow.material as ShaderMaterial).uniforms;
-      shade.uAlpha.value = shown * landed;
-      shade.uLift.value = item.lift + (1 - landed) * 2;
-      item.mesh.visible = shown > 0.003;
-      item.shadow.visible = shown > 0.003;
+      item.mesh.visible = !item.prop.noShadow && shown > 0.003;
+      if (!item.prop.noShadow) {
+        item.shadow.position.set(px, py, 0.002);
+        const shade = (item.shadow.material as ShaderMaterial).uniforms;
+        shade.uAlpha.value = shown * landed;
+        shade.uLift.value = item.lift + (1 - landed) * 2;
+        item.shadow.visible = shown > 0.003;
+      }
     });
     // a record flown down to spins up as the camera comes (the 3D board's own record takes the turn from here)
     if (focus?.dive) {
@@ -2218,7 +2233,13 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
         const above = prop.under ? next.props.findIndex((each) => each.id === prop.under) : -1;
         mesh.renderOrder = above >= 0 ? 2 + above * 0.001 - 0.0005 + i * 1e-7 : 2 + i * 0.001;
         if (prop.stacked) shadow.renderOrder = mesh.renderOrder - 0.0002;
-        scene.add(shadow, mesh);
+        if (prop.noShadow) {
+          shadow.visible = false;
+          mesh.visible = false;
+          scene.add(mesh);
+        } else {
+          scene.add(shadow, mesh);
+        }
         return { prop, mesh, shadow, texture, lift: 0 };
       });
       resize();
