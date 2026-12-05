@@ -34,7 +34,7 @@ const PgProjectDetail: React.FC<{ project: Project; onClose: () => void; analyti
     transition={{ duration: reduceMotion ? 0 : .15 }}
   >
     {/* The one way out: Back, top left (same pill as every other page) */}
-    <button type="button" className="pg-close" onClick={onClose} aria-label="Back to portfolio"><ArrowLeft size={16} aria-hidden="true" /><span>Back</span></button>
+    <button type="button" className="pg-close" onClick={onClose} aria-label="Back to the mat"><ArrowLeft size={16} aria-hidden="true" /><span className="hidden sm:inline">Back to the mat</span><span className="sm:hidden">Back</span></button>
     <div ref={engagementRef} className="pg-story-frame-wrap">
       <iframe
         className="pg-story-frame"

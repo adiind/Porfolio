@@ -19,8 +19,9 @@
 
 /* the way out: the live dark pill (fb-pill fb-pill--back), at its full 44 px */
 #self-vault > #self-vault-back {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px;
-  background: #0b0e16; color: #fff; font-size: 15px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px;
+  margin: -4px 0 0 -6px; /* at 22 by 18 px, where every other Back pill sits */
+  background: #0b0e16; color: #fff; font-size: 14px; font-weight: 600;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 8px 18px -10px rgba(0, 0, 0, 0.6);
 }
 #self-vault > #self-vault-back:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }

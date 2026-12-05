@@ -3,7 +3,8 @@ import ReactDOM from 'react-dom';
 import { ArrowLeft } from 'lucide-react';
 
 /**
- * The one way out of every page and overlay: a dark "Back" pill at the top left.
+ * The one way out of every page and overlay: a dark "Back to the mat" pill at the top left ("Back" on phones). The Bot
+ * and Sound pages carry a copy as #close (Adi, 2026-12-04: one exit, one place, never a Close at the other side).
  * Same look as the 3D home's `.fb-pill--back` (components/flipbook/flipbook.css): #0b0e16, white text,
  * 44px tall, top 18px / left 22px; on phones top 12px / left 16px.
  * The same values are repeated where a page cannot use this component: .back (zero/muse story CSS),
@@ -29,7 +30,7 @@ interface Props {
     className?: string;
 }
 
-const BackPill: React.FC<Props> = ({ onClick, ariaLabel, label = 'Back', portal = false, portalTarget, zClass = 'z-[9999]', className = '' }) => {
+const BackPill: React.FC<Props> = ({ onClick, ariaLabel, label, portal = false, portalTarget, zClass = 'z-[9999]', className = '' }) => {
     const button = (
         <button
             type="button"
@@ -40,7 +41,7 @@ const BackPill: React.FC<Props> = ({ onClick, ariaLabel, label = 'Back', portal 
             style={{ fontFamily: 'inherit' }}
         >
             <ArrowLeft size={16} aria-hidden="true" />
-            <span>{label}</span>
+            {label ? <span>{label}</span> : <><span className="hidden sm:inline">Back to the mat</span><span className="sm:hidden">Back</span></>}
         </button>
     );
     if (portalTarget) return ReactDOM.createPortal(button, portalTarget);

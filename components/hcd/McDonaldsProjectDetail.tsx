@@ -85,7 +85,7 @@ const McDonaldsProjectDetail: React.FC<{ project: Project; onClose: () => void }
   return (
     <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={project.hero.title} className="fixed inset-0 z-[100] bg-[#050505] focus:outline-none max-sm:bg-[linear-gradient(90deg,#f6e6c7_0%,#f7e7c9_50%,#f6eddc_100%)]">
       {/* The one way out: Back, top left (same pill as every other page) */}
-      <BackPill zClass="z-[102]" onClick={onClose} ariaLabel="Back to portfolio" />
+      <BackPill zClass="z-[102]" onClick={onClose} ariaLabel="Back to the mat" />
       <nav aria-label="Case study progress" className="fixed bottom-8 left-[22px] top-20 z-[101] hidden w-[150px] flex-col items-start gap-3 text-[#2b2119] lg:flex">
         <p className="m-0 text-[13px] font-semibold tracking-tight">Squad Up</p>
         <svg className="h-[42px] w-[92px] shrink-0" viewBox="0 0 168 78" aria-hidden="true">
