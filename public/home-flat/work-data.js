@@ -78,7 +78,7 @@ window.__WORK = [
     "rest": "Speech-to-Draw Machine",
     "line": "A DIY plotter that turns spoken words into ink drawings: speech to text, text to strokes, strokes to G-code.",
     "status": "shipped",
-    "pic": "https://i.ibb.co/v6nVSTw9/IMG-8392-2.jpg"
+    "pic": "assets/work/plotter.webp"
   },
   {
     "id": "portfolio-website",

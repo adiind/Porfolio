@@ -92,11 +92,11 @@
       "kind": "project",
       "title": "Surya: Kinetic Wall Timepiece · Adi Agarwal",
       "description": "A kinetic wall clock built for my family across time zones. Each flower opens as they wake up and closes as they sleep.",
-      "image": "home.jpg",
-      "imageAlt": "Adi Agarwal's portfolio",
-      "fallback": true,
-      "source": null,
-      "why": "its picture is a remote address"
+      "image": "surya.jpg",
+      "imageAlt": "Surya: Kinetic Wall Timepiece",
+      "fallback": false,
+      "source": "/images/project-worlds/originals/surya.webp",
+      "why": ""
     },
     {
       "path": "/work/solopump",
@@ -140,11 +140,11 @@
       "kind": "project",
       "title": "Plotter: Speech-to-Draw Machine · Adi Agarwal",
       "description": "A DIY plotter that turns spoken words into ink drawings: speech to text, text to strokes, strokes to G-code.",
-      "image": "home.jpg",
-      "imageAlt": "Adi Agarwal's portfolio",
-      "fallback": true,
-      "source": null,
-      "why": "its picture is a remote address"
+      "image": "plotter.jpg",
+      "imageAlt": "Plotter: Speech-to-Draw Machine",
+      "fallback": false,
+      "source": "/images/project-worlds/originals/plotter.webp",
+      "why": ""
     },
     {
       "path": "/work/portfolio-website",

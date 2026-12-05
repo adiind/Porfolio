@@ -714,7 +714,7 @@ I wrote the firmware in Arduino C++, released an updated version of the voice li
         id: "plotter",
         title: "Voice Plotter",
         description: "A machine that turns spoken words into physical pen drawings.",
-        imageUrl: "https://i.ibb.co/v6nVSTw9/IMG-8392-2.jpg",
+        imageUrl: "/images/project-worlds/originals/plotter.webp",
         tags: ["CNC", "Robotics", "Python"]
       }
     ]
