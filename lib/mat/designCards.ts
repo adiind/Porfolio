@@ -29,7 +29,7 @@ export interface DesignCard {
 export const DESIGN_CARDS: DesignCard[] = [
   {
     id: 'familysync-jpmorgan', href: '/work/familysync-jpmorgan', title: 'FamilySync', partner: 'with JPMorgan Chase',
-    line: 'An agent that coordinates a family when a child’s day changes.', kind: 'Human-centered service design',
+    line: 'Coordinates pickup, groceries, and dinner when a kid gets sick.', kind: 'Human-centered service design',
     picture: '/images/familysync_jpmorgan_chase.webp', band: '#059669',
   },
   {
@@ -39,7 +39,7 @@ export const DESIGN_CARDS: DesignCard[] = [
   },
   {
     id: 'pg-haircare', href: '/work/pg-haircare', title: 'Hair Care Product Packaging', partner: 'P&G sponsored',
-    line: 'Rethinking the bottle, and the routine around it.', kind: 'Consumer research · Packaging design',
+    line: 'Studying everyday hair care routines and bottle forms.', kind: 'Consumer research · Packaging design',
     picture: '/images/pg/rooms/room-hero.webp', band: '#4f46e5',
   },
 ];

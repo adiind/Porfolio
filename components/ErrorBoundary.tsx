@@ -37,7 +37,7 @@ class ErrorBoundary extends Component<Props, State> {
               onClick={() => window.location.reload()}
               style={{ marginTop: 16, padding: '8px 16px', background: '#6366f1', color: '#fff', borderRadius: 4, border: 0, cursor: 'pointer' }}
             >
-              Reload Page
+              Reload page
             </button>
           </div>
         </div>

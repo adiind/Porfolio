@@ -9,25 +9,25 @@ export const TIMELINE_DATA: TimelineItem[] = [
     title: "AI Product Manager (Intern)",
     company: "Self",
     companyUrl: "https://self.xyz",
-    headline: "Multi-step AI pipelines, with a human checkpoint.",
+    headline: "Multi-step AI workflows with human checkpoints.",
     type: "corporate",
     subtype: 'role',
     start: "2026-06-01",
     end: "2026-08-31",
-    summary: "Worked across product thinking and hands-on development with engineers on multi-step agentic products, exploring how capable AI workflows can stay understandable and user-directed.",
+    summary: "Co-prototyped privacy and payments agents with engineers, designing evals, human checkpoints, and clickstream dashboards.",
     bullets: [
-      "Partnered with developers to shape and build multiple agentic product experiences.",
-      "Contributed code to multi-step AI pipelines connecting tasks across product workflows.",
-      "Explored how autonomy, evaluation, and human checkpoints affect user trust and control."
+      "Co-prototyped agent products in privacy and payments alongside engineers, including Agent Vault and Privacy Agent.",
+      "Designed agent workflows, context handling, evaluations, and human-in-the-loop checkpoints, plus dashboards to track progress.",
+      "Built a journey-mapping and clickstream reporting setup that handed off clean events to developers and generated dashboards via MCP."
     ],
     logoUrl: "/images/self-mark.svg",
     detailLogoUrl: "/images/self-logo.svg",
     themeColor: "green",
     skills: [
-      { label: "AI Product Management", description: "Framing product direction for multi-step agentic experiences." },
-      { label: "Agentic Systems", description: "Connecting tasks through multi-step agent workflows." },
-      { label: "AI Evaluation", description: "Thinking through quality, reliability, and human checkpoints." },
-      { label: "Hands-on Development", description: "Contributing code alongside developers." }
+      { label: "AI Product Management", description: "Shaping product specs, behavior, and pitches for AI products." },
+      { label: "Agentic Systems", description: "Designing multi-step agent flows and tool handoffs." },
+      { label: "AI Evaluation", description: "Setting evals and human checkpoints for reliability and trust." },
+      { label: "Hands-on Development", description: "Writing code and prototyping directly alongside engineers." }
     ]
   },
   {
@@ -35,22 +35,22 @@ export const TIMELINE_DATA: TimelineItem[] = [
     lane: 2,
     title: "Portfolio V2",
     company: "Personal Project",
-    headline: "This site, built with agentic AI.",
+    headline: "This site, built with AI coding agents.",
     type: "personal",
     subtype: 'project',
     start: "2025-01-01",
     end: "Present",
-    summary: "Building this portfolio with agentic coding workflows.",
+    summary: "Building and maintaining this portfolio with AI coding agents.",
     bullets: [
-      "Coordinated Antigravity, Codex, and Claude across implementation, critique, and verification.",
-      "Checked changes with production builds, browser screenshots, and accessibility audits."
+      "Direct Antigravity, Codex, and Claude to build, critique, and test changes across the site.",
+      "Verify every update with production builds, desktop and phone checks, and automated browser tests."
     ],
     logoUrl: "/images/portfolio_hero.png",
     imageUrl: "/images/portfolio_projects.png",
     skills: [
-      { label: "Agentic AI", description: "Directing AI coding agents." },
-      { label: "React + Vite", description: "Frontend and build." },
-      { label: "Tailwind", description: "Styling." }
+      { label: "AI Coding Agents", description: "Directing coding agents from spec through testing." },
+      { label: "React + Vite", description: "Frontend app, 3D scenes, and production bundling." },
+      { label: "Three.js + WebGL", description: "Custom shaders, lighting, and interactive objects on the cutting mat." }
     ]
   },
 
@@ -59,115 +59,115 @@ export const TIMELINE_DATA: TimelineItem[] = [
     lane: 0,
     title: "MS Engineering Design Innovation",
     company: "Northwestern University | Segal Design Institute",
-    headline: "4 studio projects with 3 industry partners: JPMorgan Chase, McDonald's and P&G.",
+    headline: "4 studio projects with 3 industry partners: JPMorgan Chase, McDonald's, and P&G.",
     type: "education",
     subtype: 'role',
     start: "2025-08-01",
     end: "2027-03-31",
-    summary: "Learning to decide what is worth building, and how to make it real across partner-led systems, services, and interaction design work.",
+    summary: "Studio-based graduate degree in human-centered design, physical prototyping, and partner-sponsored product work.",
     bullets: [
-      "Graduate program centered on human-centered design, systems thinking, and real-world problem solving",
-      "Studio-led work in ambiguous problem spaces with an emphasis on framing the right problem before building",
-      "Strong focus on user research, synthesis, and translating insight into concrete decisions",
-      "Hands-on prototyping across physical and digital artifacts to validate ideas early",
+      "Two-year studio program combining user research, industrial design, interaction design, and engineering.",
+      "Work directly with industry sponsors like JPMorgan Chase, McDonald's, and P&G on real briefs.",
+      "Go from field interviews and home visits to working physical, hardware, and software prototypes.",
+      "Lead Camp EDI prototyping workshops and help run the campus 3D-printing lab as a Bambu Lab Ambassador."
     ],
     logoUrl: "/images/northwestern_wildcats_logo.svg",
     imageUrl: "/images/northwestern_ford.png",
     skills: [
-      { label: "User Research", description: "Qualitative and quantitative methods to uncover user needs." },
-      { label: "Interaction Design", description: "Crafting intuitive interfaces and user flows." },
-      { label: "Rapid Prototyping", description: "Iterative testing with physical and digital models." },
-      { label: "Design Strategy", description: "Aligning design decisions with business and user goals." },
-      { label: "Physical Computing", description: "Building interactive hardware systems." },
-      { label: "Figma", description: "Interface design and prototyping tool." }
+      { label: "User Research", description: "In-home visits, field observations, and interviews." },
+      { label: "Interaction Design", description: "Designing flows across screens, hardware, and services." },
+      { label: "Rapid Prototyping", description: "Testing ideas early with foam, 3D prints, electronics, and code." },
+      { label: "Design Strategy", description: "Turning research findings into clear product decisions." },
+      { label: "Physical Computing", description: "Building interactive hardware with microcontrollers and sensors." },
+      { label: "Figma", description: "Wireframes, interactive screens, and collaborative design specs." }
     ],
-    differentiator: "In an age where technology makes building fast and easy, this program sharpens my ability to decide what is worth building, and refines how I approach making it real.",
+    differentiator: "Code and hardware are faster to build than ever. This program is where I practice deciding what is worth building before I start wiring or coding.",
     featureCards: [
       {
         title: "NUvention: Medical",
         subtitle: "Biodesign · Healthcare Systems · MedTech",
-        summary: "Identified unmet clinical needs and developed pitch-ready medical concepts through stakeholder interviews and regulatory analysis.",
-        expandedSummary: "Lead a biodesign project from need identification to pitch-ready concept. Conducted primary research with patients and clinicians to define defensible need statements, then evaluated solutions against real-world regulatory, adoption, and feasibility constraints.",
+        summary: "Interviewed patients and clinicians to define a real clinical need, then evaluated concepts against FDA and hospital adoption constraints.",
+        expandedSummary: "Led a biodesign team from field research to a medical device concept. We interviewed patients, clinicians, and caregivers to write a clear need statement, then screened concepts against FDA pathways, hospital workflows, and engineering feasibility.",
         imageUrl: "/images/nuvention-medical.jpg",
         pills: [
-          { label: "Biodesign", description: "End-to-end medical innovation process." },
-          { label: "Clinical Needs", description: "Surfacing unmet needs via stakeholder interviews." },
-          { label: "Regulatory Analysis", description: "Evaluating concepts against FDA/adoption risks." },
-          { label: "MedTech Strategy", description: "Creating pitch-ready concepts for healthcare systems." }
+          { label: "Biodesign", description: "Needs-first medical product development." },
+          { label: "Clinical Needs", description: "Uncovering workflow gaps with patients and clinicians." },
+          { label: "Regulatory Analysis", description: "Checking concepts against FDA pathways and adoption risks." },
+          { label: "MedTech Strategy", description: "Weighing clinical value against hospital feasibility." }
         ],
         details: [
-          "Conducted primary stakeholder interviews (patients, clinicians, caregivers) to surface unmet clinical needs",
-          "Built and screened a structured needs list to prioritize problems with real clinical and workflow impact",
-          "Defined a defensible need statement with explicit users, outcomes, and constraints",
-          "Evaluated early concepts against adoption, regulatory, and feasibility risks",
-          "Produced a pitch-ready concept grounded in clinical reality and system constraints"
+          "Interviewed patients, clinicians, and caregivers to find where clinical workflows break down.",
+          "Screened and narrowed a list of clinical problems down to one clear need statement.",
+          "Checked early concepts against FDA pathways, clinical adoption, and build feasibility.",
+          "Built and pitched a medical concept grounded in real hospital constraints."
         ],
         skills: [
-          { label: "Stakeholder Interviews", description: "Conducting primary research with clinicians and patients." },
-          { label: "Needs Finding", description: "Structuring and prioritizing unmet clinical needs." },
-          { label: "Regulatory Assessment", description: "Evaluating FDA pathways and adoption risks." },
-          { label: "Concept Validation", description: "Testing concepts against system constraints." }
+          { label: "Stakeholder Interviews", description: "Primary interviews with clinicians, patients, and caregivers." },
+          { label: "Needs Finding", description: "Structuring and screening clinical needs." },
+          { label: "Regulatory Assessment", description: "Checking FDA pathways and clinical adoption risks." },
+          { label: "Concept Validation", description: "Stress-testing concepts against real hospital workflows." }
         ]
       },
       {
         title: "P&G Sponsored Design Project",
-        subtitle: "Human-Centered Product Innovation",
-        summary: "From field research and consumer insights to iteratively tested product concepts.",
-        expandedSummary: "Worked in a five-person Northwestern EDI team on a P&G-sponsored human-centered design project. Conducted 8 in-home and 16 central-site visits, synthesized consumer behaviors and unmet needs into opportunity areas, and developed and tested concepts and prototypes with consumer and stakeholder feedback.",
+        subtitle: "Consumer Research · Packaging Design",
+        summary: "Four sprints of home visits, bottle form studies, and central-site testing on a five-person Northwestern EDI team.",
+        expandedSummary: "On a five-person Northwestern EDI team sponsored by P&G, we ran 8 in-home visits and two central-site testing rounds. We observed everyday hair care routines, turned what we saw into functional and emotional needs, built 3D-printed form studies, and tested them with participants. Final design details are under NDA.",
         pills: [
-          { label: "Design Strategy", description: "Strategic innovation in mature markets." },
-          { label: "User Research", description: "In-home and on-site user behavior analysis." },
-          { label: "Prototyping", description: "Physical-digital prototyping under constraints." },
-          { label: "Consumer Insights", description: "Understanding deep-rooted user habits." }
+          { label: "Design Strategy", description: "Finding room to improve everyday consumer products." },
+          { label: "User Research", description: "In-home visits and central-site testing." },
+          { label: "Prototyping", description: "3D-printed bottle and dispenser form studies." },
+          { label: "Consumer Insights", description: "Observing real habits instead of relying on recall." }
         ],
         details: [
-          "Conducted 8 in-home and 16 central-site visits in a five-person graduate team.",
-          "Synthesized observed behaviors, routines, and unmet needs into opportunity areas and design requirements.",
-          "Developed concepts and physical-digital prototypes to explore product and experience possibilities.",
-          "Iteratively tested prototypes and incorporated consumer and stakeholder feedback."
+          "Ran 8 in-home visits and two central-site testing rounds on a five-person team.",
+          "Grouped observed routines, handling habits, and storage friction into design requirements.",
+          "Sketched and 3D-printed blank form studies so participants could compare grip and dispensing directly.",
+          "Iterated on the packaging direction from participant and sponsor feedback."
         ],
         imageUrl: "/images/pg-design-project.jpg",
+        projectId: "pg-haircare",
         skills: [
-          { label: "Design Strategy", description: "Strategic innovation within market constraints." },
-          { label: "User Research", description: "Ethnographic research and behavior analysis." },
-          { label: "Rapid Prototyping", description: "Iterative testing of physical and digital concepts." },
-          { label: "Design for Manufacturing", description: "Designing within real-world production constraints." }
+          { label: "Design Strategy", description: "Finding room to improve everyday consumer products." },
+          { label: "User Research", description: "In-home visits and central-site testing." },
+          { label: "Rapid Prototyping", description: "3D-printed physical form studies." },
+          { label: "Design for Manufacturing", description: "Working inside real packaging and production limits." }
         ]
       },
       {
         title: "FamilySync – JPMorgan Chase Service Design Concept",
-        subtitle: "Human-Centered Service Design · Agentic Payments",
-        summary: "An agentic payments service for caregivers, developed with JPMorgan Chase through human-centered research and service design.",
-        expandedSummary: "This Northwestern EDI project with JPMorgan Chase used human-centered research and service blueprinting to design an agentic payments service for caregivers. We mapped family care, shared spending, payment handoffs, and consent, then tested autonomy settings through caregiving scenarios.",
+        subtitle: "Service Design · Agentic Payments",
+        summary: "A caregiver coordination service designed with JPMorgan Chase, where an agent handles logistics and a person approves every handoff.",
+        expandedSummary: "In a Northwestern EDI studio with JPMorgan Chase, we designed a caregiver coordination and payments service for days when a child gets sick at school. We mapped handoffs between parents, grandparents, calendars, and grocery orders, then tested where an agent should act and where a person must approve.",
         imageUrl: "/images/familysync_jpmorgan_chase.webp",
         projectId: "familysync-jpmorgan",
         pills: [
-          { label: "Service Design", description: "Mapping people, interactions, and operational dependencies across a service." },
-          { label: "Agentic Systems", description: "Defining visible, consent-based boundaries for delegated coordination." },
-          { label: "Family Finance", description: "Connecting care logistics with shared payments and household trust." }
+          { label: "Service Design", description: "Mapping people, tools, and handoffs across an afternoon." },
+          { label: "Agentic Systems", description: "Clear permission and approval rules for delegated tasks." },
+          { label: "Family Finance", description: "Connecting care logistics with shared payments and trust." }
         ],
         details: [
-          "Mapped coordination friction across caregivers, children, transportation, groceries, and shared payments",
-          "Defined consent and visibility boundaries for agentic assistance",
-          "Translated the service system into a recruiter-facing case study"
+          "Mapped pickup, calendar, grocery, and payment handoffs when a child's day changes suddenly.",
+          "Designed the sub-agent flow for recipes, Instacart carts, and payment approval.",
+          "Tested auto-approval rules with caregivers and moved to explicit confirmation on every payment."
         ]
       },
       {
-        title: "McDonald's – Group Ordering Interaction Design",
-        subtitle: "Human-Centered Interaction Design · Group Ordering",
-        summary: "A group-ordering experience designed with McDonald's through research, journey mapping, and prototyping.",
-        expandedSummary: "Developed with McDonald's through Northwestern EDI, this human-centered design project synthesized 4 site observations, 8 interviews, and 22 survey responses into a group-ordering experience. We designed and prototyped invitations, individual choices, shared carts, payment, and pickup as one connected journey.",
+        title: "McDonald's – Squad Up Group Ordering",
+        subtitle: "Interaction Design · Group Ordering",
+        summary: "A group-ordering flow designed with McDonald's from 4 site observations, 8 interviews, and 22 survey responses.",
+        expandedSummary: "In a Northwestern EDI studio with McDonald's, we studied how groups of teens order together between events using 4 site observations, 8 interviews, and 22 survey responses. We prototyped a shared-order flow where everyone adds their own items, sees who is ready, and pays for themselves or a friend.",
         imageUrl: "/images/mcdonalds_order.webp",
         projectId: "mcdonalds-interaction-design",
         pills: [
-          { label: "Interaction Design", description: "Designing clear shared-cart and participant flows." },
-          { label: "Group Coordination", description: "Reducing the work placed on the person collecting an order." },
-          { label: "Prototyping", description: "Testing invite, participant, review, and checkout states." }
+          { label: "Interaction Design", description: "Designing shared-cart and participant flows." },
+          { label: "Group Coordination", description: "Taking the ordering and payment load off one person." },
+          { label: "Prototyping", description: "Building and testing invite, cart, pay, and pickup screens." }
         ],
         details: [
-          "Designed join, participant, and shared-cart states",
-          "Kept ownership of each item visible through review",
-          "Explored delegated payment and coordinated checkout"
+          "Designed the invite, join, personal-bag, and shared-order screens.",
+          "Kept each person's items and ready status visible before checkout.",
+          "Built flexible payment options so anyone can pay for themselves or cover a friend."
         ]
       }
     ]
@@ -184,68 +184,68 @@ export const TIMELINE_DATA: TimelineItem[] = [
     end: "2025-07-31",
     summary: "Analytics for the home screen of India's largest food delivery app.",
     bullets: [
-      "Senior Product Analyst on Zomato's Homepage & Search team, the surface where ~80% of all orders start.",
-      "Worked directly with product, engineering and design teams on UI layout, listing size, module ordering, ranking logic and surface interactions.",
-      "Analytics covered ~10 million daily active users, using clickstream data to understand how users scrolled, clicked, searched, abandoned, or converted.",
-      "Evaluated ML-based ranking output and helped identify gaps between algorithm predictions and real user behavior, feeding improvements into the ranking model.",
-      "Shifted decision-making toward real-time experiment reads, enabling PM + Design to make changes the same day instead of waiting for long reporting cycles."
+      "Worked on Zomato's Homepage & Search team, where roughly 80% of orders start across ~10M daily users.",
+      "Partnered with product, engineering, and design on layout, listing sizes, module order, and search ranking.",
+      "Used clickstream data to trace how people scrolled, searched, abandoned, or placed an order.",
+      "Audited ML ranking outputs against real user behavior and fed gaps back to the ranking team.",
+      "Set up same-day experiment reads so product and design could ship changes in hours instead of waiting for weekly decks."
     ],
     logoUrl: "https://upload.wikimedia.org/wikipedia/commons/7/75/Zomato_logo.png",
     imageUrl: "/images/zomato_eternal.jpg",
     themeColor: 'red',
     skills: [
-      { label: "Clickstream Analytics", description: "Tracking full user paths (scroll → click → convert) to guide UI decisions." },
-      { label: "A/B Testing", description: "Releasing multiple UI versions and measuring which performs better." },
-      { label: "Search Algo Optimisation", description: "Evaluating ranking output against real user behavior and feeding improvements into the ranking model." },
-      { label: "Shipped 2+ homepage redesigns", description: "Deployed multiple version changes of homepage and search algorithms and UI." }
+      { label: "Clickstream Analytics", description: "Tracing user paths from scroll to click to order." },
+      { label: "A/B Testing", description: "Testing UI and ranking changes side by side." },
+      { label: "Search Ranking", description: "Comparing ML ranking predictions against real ordering behavior." },
+      { label: "Homepage Redesigns", description: "Shipped 2+ major homepage and search updates." }
     ],
-    differentiator: "Learned to operate in an environment where design and product decisions must be made within hours, shaping a bias toward rapid iteration powered by real user behavior rather than assumptions.",
+    differentiator: "Zomato taught me how to make product and design calls in hours, backed by live user behavior instead of guesswork.",
     featureCards: [
       {
         title: "Homepage & Search Performance",
         subtitle: "Senior Product Analyst",
-        summary: "Analyzed how homepage and search changes impacted discovery, listing selection and ranking accuracy across ~10M daily users.",
-        expandedSummary: "Evaluated clickstream behavior to understand how users scrolled, interacted and selected restaurants. These analytics guided UI enhancement decisions such as module placement, listing size, card order and search interaction patterns. Worked with the ML ranking team to analyze where algorithmic suggestions failed user intent and provided feedback that shaped how ranking logic was tuned and validated.",
+        summary: "Measured how homepage layout and search ranking changes affected discovery and orders across ~10M daily users.",
+        expandedSummary: "Used clickstream data to see how people scrolled, searched, and picked restaurants across Zomato's home screen. Those reads guided layout, card size, and module order changes. I also worked with the ML ranking team to spot where predicted suggestions missed what diners actually wanted and helped tune the ranking logic.",
         pills: [
-          { label: "Clickstream Analytics", description: "Tracking full user paths (scroll → click → convert) to guide UI." },
-          { label: "A/B Testing", description: "Releasing multiple UI versions and choosing based on performance." },
-          { label: "CTR Analysis", description: "CTR = Click-Through-Rate, % of users who click after seeing a module." },
-          { label: "Ranking Logic", description: "Evaluating how algorithm-sorted results align with real user behavior." }
+          { label: "Clickstream Analytics", description: "Tracing paths from scroll to click to order." },
+          { label: "A/B Testing", description: "Comparing live UI and ranking versions." },
+          { label: "CTR Analysis", description: "Measuring how often people click a module after seeing it." },
+          { label: "Ranking Logic", description: "Checking whether sorted results match real user intent." }
         ],
         details: [
-          "Identified high-impact modules and reduced UI noise that created empty scroll",
-          "Guided homepage UI and ranking tweaks with data instead of intuition",
-          "Enabled PM decisions through real-time experiment evaluation"
+          "Found high-performing modules and cut visual clutter that caused people to scroll past without clicking.",
+          "Backed homepage layout and ranking changes with experiment data.",
+          "Built same-day experiment reads so PMs and designers could decide quickly."
         ],
         skills: [
-          { label: "Clickstream Analytics", description: "Full-path user behavior tracking for UI optimization." },
-          { label: "A/B Testing", description: "Statistical experiment design and analysis." },
-          { label: "ML-Model Feedback", description: "Translating user behavior into ranking model improvements." },
-          { label: "UI Behavior Interpretation", description: "Understanding user intent from interface interactions." }
+          { label: "Clickstream Analytics", description: "Full-path behavior tracking for UI decisions." },
+          { label: "A/B Testing", description: "Experiment setup and live reads." },
+          { label: "ML-Model Feedback", description: "Feeding behavior gaps back into search ranking." },
+          { label: "UI Behavior Analysis", description: "Reading intent from clicks, scrolls, and exits." }
         ],
         imageUrl: "/images/zomato_homepage.png"
       },
       {
-        title: "Friends Recommendation",
+        title: "Friends' Recommendations",
         subtitle: "Lead Analyst",
-        summary: "Led analytics for Friends Recommendation, a social-proof feature sponsored by Zomato's founder, measuring how friend activity influenced ordering behavior.",
-        expandedSummary: "Evaluated how seeing a friend's order impacted trust, selection and repeat-rate. Built social-graph analytics to understand which clusters of users behaved similarly and how influence spread. Took the feature from zero to rollout, analyzing prototypes, UI variants, placement logic and marketing versions, and helping PM + Design decide when and where signals should surface.",
+        summary: "Led analytics for a founder-sponsored social-proof feature built on a social graph spanning one billion contacts.",
+        expandedSummary: "Measured how seeing a friend's order affected trust, restaurant choice, and repeat orders across a social graph of roughly one billion contacts. I took analytics from early prototypes through launch, testing UI variants, placement, and rollout cohorts with product and design.",
         pills: [
-          { label: "Social Proof", description: "Ordering increases when users see 'someone like them' chose it." },
-          { label: "Social Graph Analytics", description: "Identifying clusters of connected users and shared behavior." },
-          { label: "Influence Patterns", description: "Tracking when one user's order triggers another's." },
-          { label: "Cohort Behaviour", description: "Comparing connected vs. unconnected user groups over time." }
+          { label: "Social Proof", description: "How seeing a friend's order changes what someone picks." },
+          { label: "Social Graph", description: "Mapping connected users and shared ordering habits." },
+          { label: "Influence Patterns", description: "Tracking when one person's order triggers a friend's." },
+          { label: "Cohort Behavior", description: "Comparing connected and unconnected user groups over time." }
         ],
         imageUrl: "/images/zomato_friends.png",
         details: [
-          "Defined how social signals should trigger and where they should appear",
-          "Interpreted influence patterns across connected user groups"
+          "Helped decide when and where friend badges should appear on listings.",
+          "Tracked how restaurant choices spread across connected groups."
         ],
         skills: [
-          { label: "Social-Graph Analytics", description: "Analyzing connected user networks and behavior spread." },
-          { label: "Behavioral Segmentation", description: "Grouping users by behavioral patterns for targeted features." },
-          { label: "Feature Prioritization", description: "Ranking feature variations by impact potential." },
-          { label: "PM Partnership", description: "Collaborating closely with product managers on decisions." }
+          { label: "Social-Graph Analytics", description: "Analyzing connected networks and influence." },
+          { label: "Behavioral Segmentation", description: "Grouping users by ordering habits." },
+          { label: "Feature Prioritization", description: "Testing and ranking UI variants by lift." },
+          { label: "Product Collaboration", description: "Working directly with PMs and designers from prototype to launch." }
         ],
         projectLinks: [
           { label: "ImpactOnNet Article", url: "https://www.impactonnet.com/more-from-impact/zomato-launches-recommendations-from-friends-feature-9479.html" },
@@ -253,24 +253,24 @@ export const TIMELINE_DATA: TimelineItem[] = [
         ]
       },
       {
-        title: "Food Rescue (Waste Reduction)",
-        subtitle: "Sole Product Analyst",
-        summary: "Cancelled orders offered at a discount to nearby customers, so the food is eaten and the order still earns.",
-        expandedSummary: "Food Rescue surfaced time-sensitive surplus inventory via targeted discounts. Analytics determined what discount to show, to which segment, and how long. Experimentation across cuisines, user segments and times of day showed how elastic each user / price / cuisine group was (how likely they were to buy when price changed). This work enabled restaurants and ops to convert inventory that otherwise would have been lost.",
+        title: "Food Rescue",
+        subtitle: "Lead Product Analyst",
+        summary: "Cancelled orders offered at a discount to nearby customers so hot meals get eaten instead of thrown away.",
+        expandedSummary: "When a customer cancelled a prepared order, Food Rescue offered that sealed meal to nearby diners at a discount. I ran pricing and elasticity experiments across cuisines, times of day, and user groups to set what discount to show, to whom, and for how long, along with anti-fraud rules so people couldn't game cancellations.",
         pills: [
-          { label: "Sell-Through", description: "% of surplus inventory successfully sold." },
-          { label: "Elasticity Testing", description: "Measuring how demand changes when price changes." },
-          { label: "Eligibility Logic", description: "Deciding which items appear in Food Rescue." },
-          { label: "Discount-Depth", description: "How steep pricing must go before conversion lifts." }
+          { label: "Sell-Through", description: "Share of cancelled meals claimed before expiring." },
+          { label: "Price Elasticity", description: "How discount size changes claim rate by cuisine and time." },
+          { label: "Eligibility Rules", description: "Deciding which orders appear and blocking self-cancel abuse." },
+          { label: "Discount Depth", description: "Finding the right price drop to move a meal fast." }
         ],
         details: [
-          "Reduced food wastage pan-India by ~50%",
-          "Generated pure incremental revenue from previously lost orders"
+          "Helped cut food waste from cancelled orders by roughly 50% across India.",
+          "Recovered revenue from freshly cooked meals that would otherwise be discarded."
         ],
         skills: [
-          { label: "Pricing Analytics", description: "Analyzing optimal discount levels for conversion." },
-          { label: "Elasticity Testing", description: "Measuring price sensitivity across segments." },
-          { label: "Demand Triggers", description: "Identifying what drives purchase decisions." }
+          { label: "Pricing Analytics", description: "Setting discount tiers from live experiment data." },
+          { label: "Elasticity Testing", description: "Measuring price sensitivity across cuisines and times." },
+          { label: "Anti-Fraud Rules", description: "Stopping cancellation abuse while keeping offers fast." }
         ],
         imageUrl: "/images/food_rescue.png",
         projectLinks: [
@@ -281,7 +281,7 @@ export const TIMELINE_DATA: TimelineItem[] = [
     ],
     caseStudy: {
       title: "Food Rescue",
-      summary: "Preventing food wastage by redirecting cancelled orders to nearby customers at discounted rates.",
+      summary: "Redirecting cancelled orders to nearby diners at a discount so freshly cooked meals don't go to waste.",
       thumbnailUrl: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Food/Leafy%20Green.png",
       imageUrl: "/images/food_rescue.png",
       themeColor: 'red',
@@ -290,31 +290,31 @@ export const TIMELINE_DATA: TimelineItem[] = [
           type: 'cover',
           title: 'Food Rescue',
           content: {
-            subtitle: "A real-time cancelled-order recovery feature in India's Largest Food Delivery App",
-            description: 'Reducing food wastage by enabling users to claim freshly prepared but unserved orders at a discounted price.',
-            role: 'Adi Agarwal - Senior Product Analyst'
+            subtitle: "Real-time cancelled-order recovery on India's largest food delivery app",
+            description: 'Letting nearby diners claim freshly cooked, sealed meals from cancelled orders at a discount instead of throwing them away.',
+            role: 'Adi Agarwal · Lead Product Analyst'
           }
         },
         {
           type: 'problem',
-          title: 'Structural Breakdown',
+          title: 'The problem',
           content: {
-            stat: 'Zomato sees ~400,000 cancellations/month that lead to freshly prepared, perfectly edible meals being discarded.',
+            stat: 'Zomato saw ~400,000 cancellations a month, leaving freshly cooked, perfectly edible meals thrown away.',
             stakeholders: [
-              { name: 'Restaurants', icon: 'plate', points: ['Lost revenue and food cost on meals already prepared.', 'Faced operational friction when cancellations spiked unpredictably.'] },
-              { name: 'Delivery Partners', icon: 'bike', points: ['Lost time and distance on mid-route cancellations.', 'Saw reduced effective earnings and increased trip churn.'] },
-              { name: 'Users', icon: 'user', points: ['Genuine users incurred partial-refund losses.', 'A small segment exploited refund timings, adding to waste.'] }
+              { name: 'Restaurants', icon: 'plate', points: ['Lost food cost and revenue on meals already cooked.', 'Took the hit whenever cancellations spiked.'] },
+              { name: 'Delivery Partners', icon: 'bike', points: ['Lost time and fuel on mid-route cancellations.', 'Earned less per shift from wasted trips.'] },
+              { name: 'Customers', icon: 'user', points: ['Genuine customers lost money on partial refunds.', 'A small group gamed cancellation timing, adding to waste.'] }
             ]
           }
         },
         {
           type: 'solution',
-          title: 'Final Solution',
+          title: 'How it works',
           content: {
             steps: [
-              { title: 'User Cancellation', desc: 'The cancellation triggers an instant re-pitch, excluding the original user’s vicinity.' },
-              { title: 'Driver Rerouting', desc: 'The repitch travels outward along the driver’s route, always seeking the closest eligible buyer while the driver is fully compensated for any detour.' },
-              { title: 'Food Rescued!', desc: 'The new buyer gets a freshly prepared meal delivered in minutes at a steep discount because it’s already cooked and already nearby.' }
+              { title: 'Order cancelled', desc: 'As soon as a prepared order cancels, it goes live to nearby diners, skipping the person who cancelled and their immediate neighbors.' },
+              { title: 'Rider rerouted', desc: 'The offer expands outward along the rider’s route to find the closest buyer, and the rider is paid in full for the detour.' },
+              { title: 'Meal rescued', desc: 'A nearby diner gets a hot, sealed meal in minutes at a steep discount because it is already cooked and already on the road.' }
             ]
           }
         },
@@ -324,19 +324,19 @@ export const TIMELINE_DATA: TimelineItem[] = [
           content: {
             quotes: [
               { text: "Zomato has a new plan to stop food wastage, and how this 'Flash Sale' is good news for users.", source: "Times of India" },
-              { text: "Zomato Launches 'Rescue' Service To Combat Food Wastage. How Does It Work?", source: "NDTV" },
-              { text: "Zomato introduces Food Rescue initiative to reduce food wastage", source: "Verdict Foodservice" }
+              { text: "Zomato launches 'Rescue' service to combat food wastage. How does it work?", source: "NDTV" },
+              { text: "Zomato introduces Food Rescue initiative to reduce food wastage.", source: "Verdict Foodservice" }
             ],
             articles: [
               {
-                title: "Zomato Launches Recommendations From Friends Feature",
-                source: "ImpactOnNet",
-                url: "https://www.impactonnet.com/more-from-impact/zomato-launches-recommendations-from-friends-feature-9479.html"
+                title: "Food Rescue — Zomato's initiative to cut food waste",
+                source: "Zomato Blog",
+                url: "https://www.zomato.com/blog/food-rescue/"
               },
               {
-                title: "Loved by Friends Feature: Zomato Private Food Choices Public Data",
-                source: "MediaNama",
-                url: "https://www.medianama.com/2025/10/223-loved-by-friends-feature-zomato-private-food-choices-public-data/"
+                title: "Zomato Food Rescue: Climate-Conscious Delivery in India",
+                source: "Green Queen",
+                url: "https://www.greenqueen.com.hk/zomato-food-rescue-waste-climate-conscious-delivery-india/"
               }
             ]
           }
@@ -350,37 +350,37 @@ export const TIMELINE_DATA: TimelineItem[] = [
     title: "Jarvis Assistant",
     company: "Top 10 Finalist · ASEAN-wide Edge AI & IoT Challenge",
     companyUrl: "https://circuitdigest.com/tags/iot-and-edge-ai-electronics-design-contest-2024",
-    headline: "Voice-controlled AI home assistant built from scratch.",
+    headline: "Voice-controlled smart-home assistant built from scratch.",
     type: "competition",
     subtype: 'role',
     start: "2024-11-01",
     end: "2024-11-30",
-    summary: "Top-10 DIY voice-recognition home assistant built with Maixduino and MQTT.",
+    summary: "Top-10 DIY local voice assistant built with a Maixduino, PIR motion sensor, and MQTT.",
     bullets: [
-      "Selected among the Top 10 projects in an Edge AI & IoT challenge open across ASEAN countries, hosted by Circuit Digest and DigiKey.",
-      "Integrated Voice Recognition, Motion Detection, and Home Assistant via MQTT.",
-      "Designed custom 3D-printed enclosure and open-sourced the library."
+      "Selected in the Top 10 of the Circuit Digest & DigiKey Edge AI and IoT Challenge open across ASEAN countries.",
+      "Combined local voice recognition, PIR motion wake, and Home Assistant control over MQTT.",
+      "Designed and 3D-printed a custom case and open-sourced the code and CAD files."
     ],
     videoUrl: "https://www.youtube.com/watch?v=3aCWb3PsAQs",
     skills: [
-      { label: "AI", description: "Artificial intelligence for voice recognition and command processing." },
-      { label: "3D Print", description: "Custom enclosure design and additive manufacturing." },
-      { label: "IOT", description: "Internet of Things device integration and communication." },
-      { label: "Maixduino", description: "AI-capable microcontroller board with neural network acceleration." },
-      { label: "MQTT", description: "Lightweight messaging protocol for IoT device communication." },
-      { label: "Home Assistant", description: "Open-source home automation platform for smart device control." },
-      { label: "C++", description: "Low-level programming language for embedded systems." },
-      { label: "Arduino", description: "Microcontroller platform for rapid hardware prototyping." }
+      { label: "Edge AI", description: "On-device voice command recognition with no cloud." },
+      { label: "3D Printing", description: "Custom enclosure designed and printed for the board and sensors." },
+      { label: "IoT", description: "Connecting local hardware triggers to smart-home devices." },
+      { label: "Maixduino", description: "Microcontroller board with onboard neural-network acceleration." },
+      { label: "MQTT", description: "Fast local messaging between Jarvis and Home Assistant." },
+      { label: "Home Assistant", description: "Local home automation hub controlling lights and appliances." },
+      { label: "C++", description: "Firmware written for the Maixduino and ESP32." },
+      { label: "Arduino", description: "Board programming and custom voice-library tweaks." }
     ],
     projectLinks: [
       { label: "GitHub", url: "https://github.com/adiind/diy-jarvis" },
       { label: "Circuit Digest", url: "https://circuitdigest.com/microcontroller-projects/voice-controlled-smart-home-assistant" }
     ],
-    extendedDescription: `Jarvis is an open-source smart home assistant: it wakes when you walk up, listens for a voice command, and sends it over MQTT to Home Assistant. I built it for an Edge AI & IoT Challenge open across ASEAN countries and hosted by Circuit Digest and DigiKey, where it was one of the Top 10 finalists.
+    extendedDescription: `Jarvis is an open-source smart-home assistant I built for my room: walk up and it wakes, listens for a voice command, and sends it over MQTT to Home Assistant. It placed in the Top 10 of the ASEAN-wide Edge AI & IoT Challenge hosted by Circuit Digest and DigiKey.
 
-The challenge was to create an Edge AI and IoT project using specific boards. Due to stock unavailability, I couldn’t get the display version of the Maixduino board. Instead, I used its onboard LEDs and an MQTT-connected LED strip for visual feedback. Using the Maixduino’s AI capabilities, I designed it as a voice assistant with a PIR motion detector as a trigger: walk up to Jarvis and it activates. Using an ESP32 for Wi-Fi connectivity, I integrated the system with my local Home Assistant setup, enabling it to control all my IoT devices through specific commands.
+The display version of the Maixduino board was out of stock, so I used its four onboard LEDs plus an MQTT-connected LED strip on the wall for feedback instead. A PIR motion sensor wakes Jarvis when someone walks up, an ESP32 handles Wi-Fi to Home Assistant, and all voice recognition runs locally on the board.
 
-The entire microcontroller was programmed using Arduino, and I enhanced its functionality by releasing my own version of the library with improved algorithms. I also designed and 3D-printed a custom case for the board and its peripherals, which I supplied as part of the project. Given the challenge’s time constraints, I prioritized creating a complete and functional product. While this limited software optimization, the final outcome included fully working open-source code and 3D models.`
+I wrote the firmware in Arduino C++, released an updated version of the voice library, and 3D-printed a custom enclosure for the electronics. Under the contest deadline I focused on shipping a complete, working open-source build rather than polishing every edge case.`
   },
 
   {
@@ -388,128 +388,127 @@ The entire microcontroller was programmed using Arduino, and I enhanced its func
     lane: 1,
     title: "Product Analyst",
     company: "Udaan",
-    headline: "Supply-chain and marketplace analytics, pan-India.",
+    headline: "Supply-chain and marketplace analytics across India.",
     type: "corporate",
     subtype: 'role',
     start: "2023-02-01",
     end: "2024-09-30",
-    summary: "Built analytics and decision systems across supply chain, marketplace, and product at national scale.",
+    summary: "Built real-time supply-chain reporting for 1,000+ stakeholders and led product analytics for Wondermart and Percept Insights.",
     bullets: [
-      "Worked full-time across Udaan's supply-chain vertical, supporting marketplace and inventory models at national scale.",
-      "Owned reporting systems and procurement and availability analytics used by product managers, central ops, warehousing, catalogue, pricing and CX teams.",
-      "Built supply-chain systems first for single-city pilots, then scaled operations pan-India across FMCG, pharma and food.",
-      "Designed real-time reporting dashboards that enabled teams to act immediately instead of waiting for analyst decks.",
-      "Founding analyst for Percept Insights, a Mixpanel-alternative analytics platform used internally and by external partner teams.",
-      "Only analyst and acting PM for Wondermart (mobile-first B2C commerce), running weekly product reviews with developers and prioritizing features using funnel and retention data."
+      "Owned procurement and stock-availability reporting for 1,000+ people across product, central ops, warehousing, catalog, pricing, and CX.",
+      "Built supply-chain tools for single-city pilots first, then scaled them nationwide across FMCG, pharma, and food.",
+      "Replaced manual weekly decks with live dashboards so warehouse and ops teams could fix stockouts right away.",
+      "Founding analyst for Percept Insights, an internal Mixpanel-style analytics platform also adopted by external partner teams.",
+      "Sole analyst and acting PM for Wondermart (mobile-first B2C commerce), running weekly reviews with engineers and prioritizing features from funnel and retention data."
     ],
     logoUrl: "https://upload.wikimedia.org/wikipedia/commons/1/1c/Udaanlogo.png",
     imageUrl: "/images/udaan_id.jpg",
     themeColor: 'orange',
     skills: [
-      { label: "Supply Chain", description: "End-to-end logistics from procurement to last-mile delivery." },
-      { label: "Marketplace", description: "Platform dynamics connecting buyers and sellers at scale." },
-      { label: "Product Analytics", description: "Data-driven insights powering feature decisions and UX optimization." },
-      { label: "Platform Building", description: "Creating internal tools and systems that enable teams to self-serve." }
+      { label: "Supply Chain", description: "Tracking procurement, warehousing, and stock availability." },
+      { label: "Marketplace", description: "Pricing, catalog health, and buyer-seller ops." },
+      { label: "Product Analytics", description: "Using funnels, cohorts, and clickstream data to shape features." },
+      { label: "Internal Tools", description: "Building self-serve dashboards teams use every day." }
     ],
-    differentiator: "Experience across both marketplace operations and temporary warehouse-ownership pilots, giving rare visibility into how shifting supply risk changes economics, metrics and workflow design.",
+    differentiator: "Working on both marketplace operations and warehouse-ownership pilots showed me how shifting supply risk changes every metric and workflow.",
     featureCards: [
       {
-        title: "Nation Wide Availability and JIT Vendor Performance",
+        title: "Nationwide Availability & JIT Vendor Performance",
         subtitle: "Analytics Owner",
-        summary: "Built real-time analytics controlling SKU availability and vendor reliability, enabling automated procurement instead of manual daily calls.",
-        expandedSummary: "Centralized SKU availability, catalogue health, pricing correctness and vendor performance into one live system. Diagnosed SKU unavailability by tracing operational blockers such as MOQ rules and catalogue issues and exposed how these were creating preventable lost orders. Partnered with procurement and ops to tune reorder logic at SKU, vendor and city level.",
+        summary: "Built live SKU availability and vendor reliability tracking so teams could automate reorders instead of chasing suppliers by phone.",
+        expandedSummary: "Pulled SKU availability, catalog health, pricing accuracy, and vendor performance into one live view. Traced avoidable stockouts back to broken catalog entries and vendor minimum-order rules (MOQs), then worked with procurement and ops to tune reorder logic by SKU, vendor, and city.",
         pills: [
-          { label: "SKU", description: "Stock Keeping Unit, a single product variant managed and reordered independently." },
-          { label: "Availability", description: "Whether the item is actually purchasable right now." },
-          { label: "MOQ", description: "Minimum Order Quantity, vendor minimum order rule that blocks ordering and creates artificial stockouts." },
-          { label: "JIT Supply", description: "Just In Time, inventory is ordered only when demand occurs, reducing cost but increasing risk." },
-          { label: "Warehousing", description: "Holding inventory in advance of demand in order to reduce delivery time and protect against supply uncertainty." }
+          { label: "SKU", description: "A single product variant tracked and reordered on its own." },
+          { label: "Availability", description: "Whether an item is actually in stock and buyable right now." },
+          { label: "MOQ", description: "Minimum order quantity rules that can block reorders and cause stockouts." },
+          { label: "JIT Supply", description: "Ordering inventory only when demand arrives, lowering holding costs with tighter timing." },
+          { label: "Warehousing", description: "Stocking items ahead of demand to speed up delivery and buffer supply gaps." }
         ],
         imageUrl: "/images/udaan_supply_chain.png",
         details: [
-          "Automated procurement actions that previously required manual reconciliation",
-          "Defined supply-chain decision metrics adopted by operations leadership"
+          "Automated reorder triggers that used to depend on daily manual calls.",
+          "Defined the availability KPIs adopted by operations leadership."
         ],
         skills: [
-          { label: "SQL", description: "Structured query language for database operations and complex analytics." },
-          { label: "Real-time Dashboarding", description: "Live visualizations refreshing data as operations happen." },
-          { label: "Metric Definition", description: "Designing KPIs that accurately measure business health." },
-          { label: "Workflow Automation", description: "Replacing manual tasks with triggered, rule-based processes." }
+          { label: "SQL", description: "Writing queries and data pipelines across large inventory tables." },
+          { label: "Real-Time Dashboards", description: "Hourly views matched to live warehouse activity." },
+          { label: "Metric Definition", description: "Standardizing how teams measure stock health and lost sales." },
+          { label: "Workflow Automation", description: "Turning manual daily checks into rule-based triggers." }
         ]
       },
       {
         title: "Wondermart (Mobile-First B2C Commerce)",
         subtitle: "Sole Analyst & Acting PM",
-        summary: "Mapped funnel friction and repeat-purchase drivers and ran weekly reviews with the development team and leadership.",
-        expandedSummary: "Supported Wondermart by owning all analytics for feature decisions and acting as the product manager driving weekly reviews with the development team. Analytics shaped checkout UX, repeat-order incentives, homepage listing logic, special-deal placement and SKU visibility rules, as well as SKU selection strategy based on demand and retention patterns.",
+        summary: "Tracked funnel drop-offs and repeat orders, and ran weekly roadmap reviews with engineers and leadership.",
+        expandedSummary: "As Wondermart's only analyst (and acting PM), I owned feature analytics and ran weekly reviews with the dev team. Funnel and retention data shaped checkout fixes, repeat-order incentives, homepage listings, deal placement, and which SKUs we stocked during national expansion.",
         pills: [
-          { label: "Customer Segmentation", description: "Grouping users by behavior to tailor product decisions." },
-          { label: "Retention", description: "How many users return and continue buying after first experience." },
-          { label: "Mixpanel-Style Analytics", description: "Event-level product usage signals rather than surface-level pageviews." },
-          { label: "Repeat-Purchase", description: "Recurring orders indicating product-market fit for essentials." }
+          { label: "Customer Segmentation", description: "Grouping shoppers by repeat habits to guide features." },
+          { label: "Retention", description: "How many customers come back after their first order." },
+          { label: "Clickstream Events", description: "Tracking exact in-app taps instead of just screen views." },
+          { label: "Repeat Orders", description: "Recurring baskets that show whether essentials stick." }
         ],
         imageUrl: "/images/udaan_wondermart.png",
         details: [
-          "Led weekly roadmap prioritization with dev team",
-          "Drove UX fixes based on funnel-stage loss"
+          "Ran weekly roadmap prioritization with the engineering team.",
+          "Fixed checkout and listing drop-offs found in funnel data."
         ],
         skills: [
-          { label: "Funnel Analytics", description: "Tracking user drop-off at each stage of a conversion flow." },
-          { label: "PM Decision-Making", description: "Prioritizing features based on impact, effort, and strategic fit." },
-          { label: "Quantified UX Prioritization", description: "Using data to rank UX improvements by measurable user impact." }
+          { label: "Funnel Analytics", description: "Pinpointing where shoppers drop off between browse and checkout." },
+          { label: "Product Prioritization", description: "Weighing user impact against engineering effort each week." },
+          { label: "UX Diagnostics", description: "Turning clickstream drop-offs into concrete UI fixes." }
         ]
       },
       {
         title: "Percept Insights (Analytics Platform)",
         subtitle: "Founding Analyst",
-        summary: "Defined the dashboards and onboarding that enabled teams and partners to make decisions without analyst dependency.",
-        expandedSummary: "Set reusable dashboard patterns and training playbooks for an analytics platform similar in spirit to Mixpanel. Acted as the primary product tester and informed product requirements based on real usage gaps. Decided feature priority and sequence by evaluating which capabilities would unblock teams fastest. Shifted decision-making from BI reliance to direct product and ops ownership.",
+        summary: "Built reusable dashboard templates and trained product and ops teams to answer their own data questions.",
+        expandedSummary: "Helped create Percept Insights, an internal Mixpanel-style analytics tool also used by partner teams. I built the starter dashboards, tested early releases hands-on, prioritized missing features from real usage gaps, and trained PMs, ops, and CX teams to pull their own numbers without waiting on an analyst.",
         pills: [
-          { label: "Self-Serve Dashboards", description: "Teams can answer questions without requesting analysts." },
-          { label: "Analytics Training", description: "Structured onboarding to teach PMs, ops, CX to use data independently." },
-          { label: "Team Enablement", description: "Data access made part of standard workflow." },
-          { label: "Product-Led Decisions", description: "Decisions made where product is built, not in BI." }
+          { label: "Self-Serve Dashboards", description: "Templates that let teams check numbers without filing a ticket." },
+          { label: "Team Training", description: "Hands-on onboarding for PMs, ops, and CX teams." },
+          { label: "Product Testing", description: "Catching usability gaps as the platform's first heavy user." },
+          { label: "Direct Ownership", description: "Putting live data straight into product reviews." }
         ],
         imageUrl: "/images/udaan_percept.png",
         details: [
-          "Created dashboard patterns reused across product teams",
-          "Trained non-technical users to self-serve data"
+          "Built reusable dashboard layouts adopted across product teams.",
+          "Trained non-technical teammates to slice funnels and cohorts on their own."
         ],
         skills: [
-          { label: "Platform Thinking", description: "Building reusable systems that serve multiple teams and use cases." },
-          { label: "Internal Enablement", description: "Helping colleagues work independently with data and tools." },
-          { label: "Analytics Training", description: "Teaching non-technical stakeholders to interpret and act on data." }
+          { label: "Platform Building", description: "Designing reusable analytics tools for multiple teams." },
+          { label: "Team Onboarding", description: "Helping non-analysts use event data independently." },
+          { label: "Product Feedback", description: "Turning daily friction into clear platform specs." }
         ]
       }
     ],
     caseStudy: {
       title: "Unified Procurement Reporting",
-      summary: "India-wide procurement reporting after Udaan unified its supply chain.",
-      thumbnailUrl: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Chart%20Decreasing.png",
+      summary: "India-wide procurement reporting rebuilt after Udaan merged its supply chain verticals.",
+      thumbnailUrl: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Bar%20Chart.png",
       themeColor: 'orange',
       slides: [
         {
           type: 'cover',
           title: 'Unified Procurement Reporting',
           content: {
-            subtitle: "Dashboard System for Udaan's B2B Supply Chain",
-            description: 'Dashboards for India-wide procurement reporting after a complete supply-chain restructuring.',
-            role: 'Adi Agarwal - Product Analyst'
+            subtitle: "Dashboard system for Udaan's B2B supply chain",
+            description: 'Hourly nationwide procurement reporting rebuilt after Udaan merged its supply chain.',
+            role: 'Adi Agarwal · Product Analyst'
           }
         },
         {
           type: 'problem-statement',
           title: 'Context & Challenge',
           content: {
-            context: 'When Udaan unified its supply chain verticals, existing reporting collapsed under inconsistent metrics, broken data links, and manual spreadsheets. Leaders lacked a single, reliable picture of stock availability or business impact.',
+            context: 'When Udaan merged its supply chain verticals, the old reporting broke down under conflicting KPIs, broken links, and manual spreadsheets.',
             painPoints: [
-              { title: 'Fragmented Visibility', desc: 'Procurement visibility across thousands of SKUs and 50 regions became fragmented.' },
-              { title: 'The "Why"', desc: 'Leaders lacked a single, reliable picture of stock availability.' }
+              { title: 'Fragmented visibility', desc: 'Thousands of SKUs across 50 regions were tracked in incompatible spreadsheets.' },
+              { title: 'No shared baseline', desc: 'Directors and warehouse teams were reading different numbers for stock health and lost sales.' }
             ],
             challenges: [
-              'Align three verticals (FMCG, Pharma, Pulses) under one KPI language',
-              'Remain usable by both directors and on-ground teams',
-              'Refresh fast enough for hourly warehousing decisions'
+              'How do we align FMCG, pharma, and pulses under one set of KPIs?',
+              'How do we build one view that works for both directors and warehouse teams?',
+              'How do we refresh fast enough for hourly warehouse decisions?'
             ]
           }
         },
@@ -517,23 +516,23 @@ The entire microcontroller was programmed using Arduino, and I enhanced its func
           type: 'process-role',
           title: 'Strategy',
           content: {
-            goals: ['Simplify KPIs', '3 Distinct Verticals', 'Top Down Drilling', 'Bottom Up Usage', 'Hourly Refresh'],
+            goals: ['One KPI language', 'FMCG, Pharma & Pulses', 'Top-down drilling', 'Bottom-up daily use', 'Hourly refresh'],
             role: [
-              { title: 'Decode Needs', desc: 'Interviewed directors & PMs to define "availability" and "impact". Converted into company-wide KPI formulas.' },
-              { title: 'Build Data Engine', desc: 'Created 7 asynchronous ETL pipelines for near real-time refresh using SQL and data engineering.' },
-              { title: 'Redesign UX', desc: 'Rebuilt dashboards in PowerBI with consistent navigation and branded color themes.' },
-              { title: 'Overhaul Toolchain', desc: 'Migrated from Google Data Studio to PowerBI, optimizing refresh triggers.' }
+              { title: 'Align definitions', desc: 'Interviewed directors and PMs to agree on what "availability" and "GMV impact" meant, then wrote one shared SQL definition.' },
+              { title: 'Build data pipelines', desc: 'Created 7 asynchronous SQL ETL pipelines for fast, low-cost hourly refreshes.' },
+              { title: 'Redesign dashboards', desc: 'Rebuilt all three dashboards in Power BI with shared navigation and clear visual cues.' },
+              { title: 'Move off Data Studio', desc: 'Migrated from Google Data Studio to Power BI and tuned refresh triggers to warehouse schedules.' }
             ]
           }
         },
         {
           type: 'system-architecture',
-          title: 'System In Action',
+          title: 'How it ran',
           content: {
             features: [
-              { title: 'Daily Operations', desc: 'All three dashboards became source-of-truth venues for morning standups. Regional pods relied on live views instead of static Excel reports.' },
-              { title: 'Technical Backbone', desc: '7 async ETL pipelines for fast, low-cost refreshes. Hourly updates mapped to warehouse inbound activity.' },
-              { title: 'Operational Shift', desc: 'After restructuring reduced manpower to 10%, the system allowed small pod-style teams to sustain national operations.' }
+              { title: 'Daily standups', desc: 'All three dashboards became the morning standup view for regional pods, replacing static Excel exports.' },
+              { title: 'Hourly backbone', desc: '7 async ETL pipelines refreshed every hour to stay in step with warehouse inbound stock.' },
+              { title: 'Smaller teams, same reach', desc: 'After restructuring cut ops headcount to 10%, small pods used these live views to keep national procurement running.' }
             ],
             visualCues: [
               { name: 'Pacman', context: 'Pulses' },
@@ -547,14 +546,14 @@ The entire microcontroller was programmed using Arduino, and I enhanced its func
           title: 'Outcomes',
           content: {
             kpis: [
-              { name: 'Availability %', def: '#In-Stock / #Total Products', purpose: 'Shows supply-chain health' },
-              { name: 'GMV Impact %', def: "Availability × weighted average of last month's GMV", purpose: 'Shows business consequence' }
+              { name: 'Availability %', def: 'In-Stock SKUs / Total SKUs', purpose: 'Measures live stock health' },
+              { name: 'GMV Impact %', def: "Availability × weighted average of last month's GMV", purpose: 'Shows the sales impact of stockouts' }
             ],
             highlights: [
-              'National overview + Hero SKUs highlighted',
-              'Live update time always visible',
-              'Filters placed top-center for immediate slicing',
-              'SKU-level tables downloadable for Excel'
+              'National overview with Hero SKUs called out up front',
+              'Live refresh timestamp always visible',
+              'Top-center filters for fast regional slicing',
+              'SKU-level tables ready to export to Excel'
             ]
           }
         },
@@ -581,20 +580,20 @@ The entire microcontroller was programmed using Arduino, and I enhanced its func
     subtype: 'role',
     start: "2022-10-01",
     end: "2022-12-31",
-    summary: "Pre-PMF analytics at a seed-stage dating app exploring meme-based matching.",
+    summary: "Pre-PMF analytics at a seed-stage dating app built around meme-based matching.",
     bullets: [
-      "Second analyst in the company working in a multifunctional role across product, basic growth, and user behavior.",
-      "Set up the V0 top down dashboards for creator management at scale.",
-      "Tested early tech implementations and strategies to validate whether the concept had traction."
+      "Second analyst hired, working across product, growth, and user behavior.",
+      "Built the first top-down dashboards for managing meme creators.",
+      "Tested early product changes and watched user sessions to see where the concept had real traction."
     ],
     logoUrl: "/images/schmooze_logo.png",
     imageUrl: "/images/schmooze_team.jpg",
-    differentiator: "Analytics here happened before product market fit, where data is incomplete, experiments are messy, and signal has to be created from zero.",
+    differentiator: "Pre-PMF analytics is messy: the data is incomplete, experiments move fast, and you often learn more from watching 20 real sessions than building a fancy model.",
     skills: [
-      { label: "Exploration–Exploitation", description: "Balancing testing new ideas with repeating what is already working." },
-      { label: "User Session Analysis", description: "Manually watching individual sessions to understand behavior." },
-      { label: "V0 Dashboards", description: "First directional dashboards created for decision-making." },
-      { label: "Mixpanel", description: "Event-based product analytics for tracking user interactions and funnels." }
+      { label: "Experimentation", description: "Balancing new product bets against what already retains users." },
+      { label: "Session Analysis", description: "Watching individual user sessions to spot real friction." },
+      { label: "V0 Dashboards", description: "First directional dashboards built from scratch." },
+      { label: "Mixpanel", description: "Event tracking for early funnels and retention." }
     ]
   },
   {
@@ -602,76 +601,75 @@ The entire microcontroller was programmed using Arduino, and I enhanced its func
     lane: 1,
     title: "Data Analyst · Ads & Supply Infrastructure",
     company: "Snapdeal",
-    headline: "Building ads analytics and supply infrastructure during Snapdeal's first-party transition.",
+    headline: "Seller ads analytics (+14% revenue) and first-party warehouse pipelines.",
     type: "corporate",
     subtype: 'role',
     start: "2020-06-01",
     end: "2022-09-30",
-    summary: "Building ads analytics and supply infrastructure during Snapdeal's first-party transition.",
+    summary: "Automated warehouse forecasting and ran seller ad experiments that grew seller ad revenue by 14%.",
     bullets: [
-      "Set up data pipelines to support Snapdeal's first-party product rollout",
-      "Built replenishment logic for newly established warehouse operations",
-      "Enabled inventory planning as Snapdeal scaled owned supply and fulfillment",
-      "Contributed to ads revenue optimization, resulting in a 14% uplift"
+      "Built data pipelines for Snapdeal's move into first-party products and in-house warehousing.",
+      "Automated warehouse demand forecasting and replenishment purchasing.",
+      "Owned seller ad analytics across CPC, CPT, and banner placements, including finance reconciliations.",
+      "Ran A/B tests and ad optimizations that helped grow seller ad revenue by 14%."
     ],
     skills: [
-      { label: "Ad-Tech Analytics", description: "Performance measurement and optimization for advertising products." },
-      { label: "Revenue Attribution", description: "Tracing revenue back to specific ad actions and campaigns." },
-      { label: "Supply Chain", description: "Logistics and inventory management for e-commerce operations." },
-      { label: "Data Pipelines", description: "Automated data flows powering analytics and decision systems." }
+      { label: "Ad-Tech Analytics", description: "Measuring and tuning seller ad formats and pricing." },
+      { label: "Revenue Attribution", description: "Tying ad clicks and impressions back to real orders." },
+      { label: "Supply Chain", description: "Forecasting demand and replenishment for new warehouses." },
+      { label: "Data Pipelines", description: "Automated SQL pipelines for billing and inventory." }
     ],
-    differentiator: "Rare combination of ad-tech revenue optimization and supply-chain infrastructure experience, bridging the gap between monetization strategy and operational execution.",
+    differentiator: "Splitting my time between seller ad monetization and brand-new warehouse infrastructure taught me how revenue targets and physical fulfillment push against each other.",
     award: {
       title: "Above and Beyond",
-      summary: "Awarded for exceptional contribution to the Ad-Tech revenue optimization project.",
+      summary: "Awarded for work on the seller ad-tech revenue optimization project.",
       icon: "trophy"
     },
     featureCards: [
       {
         title: "Seller Ads Intelligence System",
         subtitle: "Analytics Owner",
-        summary: "Worked on ads revenue analytics and supply-side data infrastructure during Snapdeal's shift toward first-party products and in-house warehousing.",
-        expandedSummary: "Worked on ads revenue analytics and supply-side data infrastructure during Snapdeal's shift toward first-party products and in-house warehousing. Set up data pipelines, built replenishment logic, and enabled inventory planning as Snapdeal scaled owned supply and fulfillment.",
+        summary: "Owned seller ad pipelines, pricing analysis, and finance reconciliations across CPC, CPT, and banner ads, helping lift ad revenue by 14%.",
+        expandedSummary: "Owned the data pipelines and reporting behind Snapdeal's seller advertising products across CPC, CPT, and banner placements. I tracked performance beyond basic click-through rates, audited seller billing pipelines with the finance team, and ran pricing and placement experiments that helped increase seller ad revenue by 14%.",
         pills: [
-          { label: "CPC", description: "Cost Per Click. Advertisers are charged only when a user clicks on their ad." },
-          { label: "CPT", description: "Cost Per Transaction. Advertisers pay a commission only when a sale occurs." },
-          { label: "Banner Ads", description: "High-visibility visual placements on the homepage and category pages." }
+          { label: "CPC", description: "Cost Per Click: sellers pay when a shopper clicks their ad." },
+          { label: "CPT", description: "Cost Per Transaction: sellers pay a fee only when an item sells." },
+          { label: "Banner Ads", description: "Featured visual placements on the homepage and category pages." }
         ],
         imageUrl: "/images/snapdeal_ads.png",
         details: [
-          "End-to-end ownership of data pipelines powering seller ads analytics",
-          "Defining and maintaining core performance metrics beyond surface-level CTR",
-          "Analyzing pricing and performance patterns across CPT, CPC, and banner ads",
-          "Supporting internal product and business decisions around ad effectiveness",
-          "Upkeep of algo pipelines that charge individual seller, audit with finance team"
+          "Owned the data pipelines behind seller ad reporting and billing.",
+          "Tracked conversion and revenue impact instead of stopping at click-through rate.",
+          "Compared pricing and return across CPT, CPC, and banner placements.",
+          "Maintained the pipelines that billed individual sellers and audited them with finance."
         ],
         skills: [
-          { label: "SQL", description: "Structured query language for complex data analysis." },
-          { label: "Revenue Attribution", description: "Tracking revenue to specific ad interactions." },
-          { label: "A/B Testing", description: "Controlled experiments to measure ad effectiveness." },
-          { label: "Pricing Analytics", description: "Analyzing optimal pricing strategies for ad products." }
+          { label: "SQL", description: "Querying ad logs, order attribution, and billing tables." },
+          { label: "Revenue Attribution", description: "Tying seller ad spend directly to orders." },
+          { label: "A/B Testing", description: "Testing placement and pricing tweaks." },
+          { label: "Pricing Analytics", description: "Comparing seller return across ad formats." }
         ]
       },
       {
         title: "First-Party Warehousing Setup",
         subtitle: "Analytics Owner",
-        summary: "Contributed to Snapdeal's first attempt at first-party warehousing, focusing on analytics and data systems supporting procurement automation.",
-        expandedSummary: "Contributed to Snapdeal's first attempt at first-party warehousing, focusing on analytics and data systems supporting procurement automation, inventory visibility, and operational decision-making.",
+        summary: "Built demand forecasting, replenishment logic, and stock visibility for Snapdeal's first owned warehouses.",
+        expandedSummary: "Supported Snapdeal's first move from pure third-party sellers into owned inventory and in-house warehousing. I built the data pipelines for demand forecasting, automated purchase replenishment, and SKU-level stock visibility across warehouses.",
         pills: [
-          { label: "Warehousing", description: "Optimization of physical storage, layout, and fulfillment center operations." },
-          { label: "Procurement", description: "Automated purchasing workflows and supplier management systems." },
-          { label: "Inventory", description: "Real-time stock tracking and SKU-level availability analysis." }
+          { label: "Warehousing", description: "Tracking stock levels and movement across owned fulfillment centers." },
+          { label: "Procurement", description: "Automated purchasing and supplier reorder logic." },
+          { label: "Inventory", description: "SKU-level availability and turnover tracking." }
         ],
         imageUrl: "/images/snapdeal_warehousing.png",
         details: [
-          "Working on analytics for Snapdeal-owned inventory instead of pure seller fulfillment",
-          "Supporting automated procurement and inventory tracking workflows",
-          "Analyzing warehouse- and SKU-level patterns affecting availability and fulfillment"
+          "Built analytics for Snapdeal's first owned-inventory rollout.",
+          "Automated demand forecasting and warehouse replenishment orders.",
+          "Tracked SKU availability and fulfillment bottlenecks across warehouses."
         ],
         skills: [
-          { label: "Forecasting", description: "Predicting future demand and inventory needs." },
-          { label: "Inventory Analytics", description: "Analyzing stock levels, turnover, and availability." },
-          { label: "Operational Dashboards", description: "Real-time monitoring of warehouse operations." }
+          { label: "Forecasting", description: "Estimating SKU demand for warehouse reorders." },
+          { label: "Inventory Analytics", description: "Tracking stock turnover, aging, and stockouts." },
+          { label: "Operational Dashboards", description: "Daily views for procurement and warehouse teams." }
         ]
       }
     ],
@@ -687,37 +685,37 @@ The entire microcontroller was programmed using Arduino, and I enhanced its func
     type: "personal",
     subtype: 'role',
     start: "2024-02-01",
-    end: "2026-03-31",
-    summary: "Personal lab for physical computing, agentic software, and expressive prototypes.",
+    end: "Present",
+    summary: "My personal workshop for IoT hardware, robotics, 3D-printed prototypes, and AI tools.",
     bullets: [
-      "Voice-controlled home assistant.",
-      "Generative drawing plotter.",
-      "Agentic AI workspace for structuring context, outputs, and delegation."
+      "Jarvis: local voice-controlled smart-home assistant.",
+      "Plotter: speech-to-draw CNC machine.",
+      "Zero: my personal voice-and-chat AI assistant with memory and home automation."
     ],
     logoUrl: TINKERVERSE_LOGO,
     projects: [
       {
         id: "zero-my-ai",
         title: "Zero",
-        description: "An AI assistant experiment with voice, chat, image generation, four-layer memory, Codex coding support, smart-home context, and bug/feature loops.",
+        description: "My personal voice and chat AI assistant with three memory stores, Home Assistant control, coding handoffs, and a bug/feature loop.",
         imageUrl: "/images/zero_hero_banner.png",
-        tags: ["Second Brain", "Voice + Chat", "Codex", "4-Layer Memory"]
+        tags: ["Second Brain", "Voice + Chat", "Codex", "Memory"]
       },
       {
         id: "jarvis",
         title: "Jarvis Home Assistant",
-        description: "A voice-controlled home automation system built with Maixduino and MQTT. Features local voice recognition, motion detection, and integration with Home Assistant.",
+        description: "A local voice-controlled smart-home box built with a Maixduino, PIR motion sensor, and MQTT for Home Assistant.",
         imageUrl: "https://img.youtube.com/vi/3aCWb3PsAQs/maxresdefault.jpg",
         videoUrl: "https://www.youtube.com/watch?v=3aCWb3PsAQs",
-        tags: ["IoT", "AI", "C++"],
+        tags: ["IoT", "Edge AI", "C++"],
         link: "https://github.com/adiind/diy-jarvis"
       },
       {
         id: "plotter",
         title: "Voice Plotter",
-        description: "A machine that turns spoken words into physical drawings.",
+        description: "A machine that turns spoken words into physical pen drawings.",
         imageUrl: "https://i.ibb.co/v6nVSTw9/IMG-8392-2.jpg",
-        tags: ["Generative Art", "Robotics", "Python"]
+        tags: ["CNC", "Robotics", "Python"]
       }
     ]
   },
@@ -731,61 +729,61 @@ The entire microcontroller was programmed using Arduino, and I enhanced its func
     subtype: 'role',
     start: "2016-08-01",
     end: "2021-05-30",
-    summary: "Interdisciplinary academic training combined with hands-on leadership across technical, biological, and student-led initiatives.",
+    summary: "Dual degree in civil engineering and biological sciences, alongside medical device design, TEDx stage design, and student clubs.",
     bullets: [
-      "Dual-degree education spanning civil engineering and biological sciences.",
-      "Early exposure to medical innovation and bio-design through structured workshops and healthcare-focused projects.",
-      "Led and contributed to healthcare and sanitation design projects addressing real-world constraints and usability.",
-      "Stage Design Head for TEDx BITS Hyderabad, responsible for concept development and execution.",
-      "Secretary, Synapsis (Biological Science Association).",
-      "Founder and Instructor, Inferno (Self Defense Society), trained and mentored students with a focus on fitness and personal safety.",
-      "Hockey A Team member, representing the institute in competitive sports."
+      "Five-year dual degree combining structural civil engineering and biological sciences.",
+      "First exposure to biodesign and medical hardware through lab workshops and clinical projects.",
+      "Worked on a low-cost antimicrobial testing device and a water-saving modular toilet concept.",
+      "Stage Design Head for TEDx BITS Hyderabad: designed and built the stage set.",
+      "Secretary of Synapsis, the Biological Sciences Association.",
+      "Founded and taught Inferno, the campus self-defense club.",
+      "Played on the institute Hockey A Team."
     ],
     logoUrl: "https://upload.wikimedia.org/wikipedia/en/d/d3/BITS_Pilani-Logo.svg",
     imageUrl: "/images/bits_hyderabad.jpg",
     skills: [
-      { label: "Healthcare Instrumentation", description: "Designing medical devices and testing systems for clinical use." },
-      { label: "Product Design", description: "End-to-end physical product development from concept to prototype." },
-      { label: "Electronics Design", description: "PCB layout, component selection, and hardware integration." },
-      { label: "Sustainability", description: "Resource-conscious design considering environmental impact." },
-      { label: "Human-Centered Infrastructure", description: "Designing systems that prioritize user comfort and accessibility." },
-      { label: "Systems Thinking", description: "Approaching problems as interconnected systems rather than isolated parts." }
+      { label: "Healthcare Hardware", description: "Designing compact diagnostic tools for lab technicians." },
+      { label: "Product Design", description: "Taking physical ideas from sketch to enclosure and components." },
+      { label: "PCB Layout", description: "Coordinating circuit layouts and component sizing with vendors." },
+      { label: "Water Efficiency", description: "Designing sanitation fixtures that cut water use." },
+      { label: "Ergonomics", description: "Shaping controls and handles around how people actually use them." },
+      { label: "Systems Thinking", description: "Connecting hardware, software, and day-to-day workflows." }
     ],
     featureCards: [
       {
         title: "Rightbiotic: Antimicrobial Testing Machine",
         subtitle: "Healthcare Instrumentation",
-        summary: "Collaborated on a low-cost antimicrobial resistance testing system to reduce test turnaround from days to hours.",
-        expandedSummary: "Worked under the guidance of Dr. Suman Kapur (late) to repurpose a UTI analysis machine for antimicrobial resistance testing. Owned the product design layer, working with multiple PCB vendors and proposing a compact redesign using smaller, more efficient components. Co-developed a simple, lab-friendly app with a software collaborator to improve usability for technicians. Project could not be fabricated due to COVID-19 disruptions and health constraints.",
+        summary: "Worked on a compact antimicrobial resistance tester meant to cut lab turnaround from days to hours.",
+        expandedSummary: "Worked under the late Dr. Suman Kapur to repurpose a UTI analysis machine for antimicrobial resistance testing. I owned the enclosure and hardware packaging, worked with PCB vendors to shrink the footprint with smaller components, and co-designed a simple companion app for lab technicians. The project could not be fabricated due to COVID-19 disruptions and health constraints.",
         pills: [
-          { label: "AMR Testing", description: "Antimicrobial Resistance testing to identify drug-resistant bacteria." },
-          { label: "PCB Design", description: "Printed circuit board layout and component integration." },
-          { label: "Medical Devices", description: "Healthcare instrumentation designed for clinical environments." },
-          { label: "Rapid Diagnostics", description: "Reducing test turnaround time from days to hours." }
+          { label: "AMR Testing", description: "Checking which antibiotics work against resistant bacteria." },
+          { label: "PCB Packaging", description: "Working with PCB vendors to shrink board footprint." },
+          { label: "Lab Devices", description: "Diagnostic hardware built for everyday technician use." },
+          { label: "Rapid Diagnostics", description: "Aiming to cut test turnaround from days to hours." }
         ],
         details: [
-          "Repurposed UTI analysis machine for antimicrobial resistance testing",
-          "Proposed compact redesign with smaller, more efficient components",
-          "Co-developed lab-friendly app for technician usability"
+          "Repurposed a UTI testing machine for antimicrobial resistance workflows.",
+          "Proposed a smaller enclosure and PCB layout with vendors.",
+          "Co-designed a plain companion app for lab technicians."
         ],
         skills: [
-          { label: "Healthcare Instrumentation", description: "Designing medical devices for clinical use." },
-          { label: "PCB Design", description: "Circuit board layout and vendor coordination." },
-          { label: "Product Design", description: "Physical product development and prototyping." },
-          { label: "Cross-Functional Collaboration", description: "Working with software and hardware teams." }
+          { label: "Healthcare Hardware", description: "Diagnostic device packaging for lab use." },
+          { label: "PCB Coordination", description: "Component sizing and vendor reviews." },
+          { label: "Product Design", description: "Hardware enclosure and workflow design." },
+          { label: "App Co-Design", description: "Working with a software partner on technician UX." }
         ]
       },
       {
         title: "Modular Water Closet System",
         subtitle: "Sanitation Design",
-        summary: "Designed a modular water closet system adaptable to multiple settings with a focus on efficiency and sustainability.",
-        expandedSummary: "Approached sanitation as a systems design problem balancing user comfort, resource use, and scalability. Integrated water-saving flush mechanisms, ergonomic interactions, and responsible material selection. Developed concept renders featuring an adjustable ergonomic handle with angle and force control, along with an attachable bidet compatible with standard Western toilets.",
+        summary: "Designed a water-saving modular toilet concept with an adjustable bidet handle for standard fixtures.",
+        expandedSummary: "Designed a modular toilet and bidet concept focused on cutting water waste while fitting standard Western fixtures. I created concept renders for a water-saving flush mechanism, an attachable bidet, and an ergonomic handle with adjustable angle and flow control.",
         imageUrl: "/images/bits/bidet-design-concept.webp",
         media: [
           {
             url: "/images/bits/bidet-design-concept.webp",
             alt: "Concept render of the attachable bidet for the Modular Water Closet System",
-            label: "Bidet system · concept render"
+            label: "Attachable bidet · concept render"
           },
           {
             url: "/images/bits/bidet-handle-concept.webp",
@@ -794,21 +792,21 @@ The entire microcontroller was programmed using Arduino, and I enhanced its func
           }
         ],
         pills: [
-          { label: "Sustainability", description: "Water-saving and resource-conscious design principles." },
-          { label: "Ergonomics", description: "Designing for user comfort and physical interaction." },
-          { label: "Modular Design", description: "Adaptable systems for multiple settings and use cases." },
-          { label: "Sanitation", description: "Infrastructure focused on hygiene and accessibility." }
+          { label: "Water Efficiency", description: "Cutting flush volume without losing usability." },
+          { label: "Ergonomics", description: "Adjusting handle angle and force for comfort." },
+          { label: "Modular Fit", description: "Parts that attach to standard Western toilets." },
+          { label: "Sanitation", description: "Everyday bathroom hardware and hygiene." }
         ],
         details: [
-          "Integrated water-saving flush mechanisms",
-          "Designed adjustable ergonomic handle with angle and force control",
-          "Created attachable bidet compatible with standard Western toilets"
+          "Designed a water-saving flush mechanism.",
+          "Modeled an adjustable handle with angle and flow control.",
+          "Created an attachable bidet designed to fit standard Western toilets."
         ],
         skills: [
-          { label: "Sustainability", description: "Resource-conscious design considering environmental impact." },
-          { label: "Ergonomic Design", description: "Optimizing for user comfort and physical interaction." },
-          { label: "Systems Design", description: "Balancing user comfort, resource use, and scalability." },
-          { label: "Concept Rendering", description: "Visualizing product concepts for stakeholder review." }
+          { label: "Water Efficiency", description: "Cutting flush volume in everyday fixtures." },
+          { label: "Ergonomic Design", description: "Shaping controls for reach and hand force." },
+          { label: "Modular Design", description: "Building add-on parts that fit existing toilets." },
+          { label: "Concept Rendering", description: "3D renders to test and present mechanical ideas." }
         ]
       }
     ]

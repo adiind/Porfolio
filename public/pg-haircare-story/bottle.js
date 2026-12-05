@@ -122,7 +122,7 @@
     hero.style.setProperty('--sx', (wide ? -e * vw * 0.62 : 0) + 'px');
     hero.style.setProperty('--sy', (wide ? 0 : -e * vh * 0.62) + 'px');
     hero.style.visibility = e === 1 ? 'hidden' : 'visible';
-    cue.style.opacity = 1 - span(u, 0.02, 0.12);
+    if (cue) cue.style.opacity = 1 - span(u, 0.02, 0.12);
     line2.style.opacity = pulse(u, T.line2);
     line2.style.transform = `translateY(${(1 - span(u, T.line2[0], T.line2[1])) * 16}px)`;
 
@@ -297,7 +297,7 @@
     tracker.classList.toggle('gate-ready', story >= 0.97 && !inCase);
     tracker.style.setProperty('--p', p.toFixed(4));
     trBar.setAttribute('aria-valuenow', Math.round(p * 100));
-    const label = inCase && !phase ? 'Full case' : (current.short || current.name);
+    const label = inCase && !phase ? 'Full case study' : (current.short || current.name);
     if (trStep.textContent !== label) trStep.textContent = label;
     // The rail sits over the page itself, so it takes the ink colour of whatever is behind it.
     const overNight = animated && !pastStory && u > T.night[0] + 0.2 && u < T.wipe[0] + 0.35;

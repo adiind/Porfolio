@@ -132,9 +132,9 @@ window.ZeroParts = (h) => {
     const voiceEl = $('#vcVoice'), mannerEl = $('#vcManner'), textEl = $('#vcText');
     const DATA = [
       ['Charon', 'Dry wit. Three steps ahead. Never wastes words.', "Then we cut scope. Two sections tonight, outline the rest. I'll draft a Thursday writing block for you to confirm."],
-      ['Aoede', 'Warm and steady. Kind, but does not soften the truth.', "That's a lot to carry. Let's pick one small piece for tonight, and I'll remind you to take a real break."],
-      ['Puck', 'The shortest answer that solves it. Leads with the answer.', 'Section 2 tonight. Rest Thursday.'],
-      ['Kore', 'Opens up fresh angles, then turns them into direction.', 'What if you write the ending first tonight? Knowing where it lands makes the middle easier.'],
+      ['Aoede', 'Warm and grounded. Honest without being blunt.', "I know that feels heavy. Let's pick one small piece to finish tonight, then call it a day."],
+      ['Puck', 'Straight to the point. Leads with the answer.', 'Section 2 tonight. Rest Thursday.'],
+      ['Kore', 'Curious and lateral. Helps you look at a problem sideways.', 'What if you write the ending first tonight? Knowing where it lands makes the middle easier.'],
     ];
     let active = -1, ang = 0, scrollIdx = -1;
     const wire = () => {

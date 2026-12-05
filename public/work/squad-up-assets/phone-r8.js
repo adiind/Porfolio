@@ -27,7 +27,7 @@
     screen.src = img.src;
     screen.width = img.naturalWidth || img.width;
     screen.height = img.naturalHeight || img.height;
-    screen.alt = `${label}: original Squad Up Figma interface.`;
+    screen.alt = `${label} screen from the Squad Up prototype.`;
     dialog.querySelector('.clay-phone').style.maxWidth = Math.min(823 / devicePixelRatio, (img.naturalWidth || img.width) / .70231 / devicePixelRatio) + 'px';
     title.textContent = label;
     dialog.showModal();
@@ -37,7 +37,7 @@
   document.querySelectorAll('.flow-state').forEach((state, i) => {
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'flow-enlarge'; button.textContent = 'Enlarge this screen ↗';
-    button.addEventListener('click', () => open(document.getElementById('flowScreen'), ['Invite','Join','Choose','Pay','Readiness','Pickup'][i], button));
+    button.addEventListener('click', () => open(document.getElementById('flowScreen'), ['Invite','Join','Choose','Pay','Ready check','Pickup'][i], button));
     state.append(button);
   });
   document.getElementById('screenDialogClose').addEventListener('click', () => dialog.close());

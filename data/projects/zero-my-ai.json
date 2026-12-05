@@ -2,67 +2,65 @@
     "id": "zero-my-ai",
     "hero": {
         "title": "Zero: Second Brain AI Assistant",
-        "oneLiner": "Zero talks, chats, remembers people and projects, helps me code, generates images, and turns bugs and feature ideas into a build loop."
+        "oneLiner": "My daily voice-and-chat assistant that remembers people and projects, controls my home, helps me code, and tracks its own bugs."
     },
     "context": {
-        "text": "Zero started as a question: what would a second brain feel like if it could also talk back? It grew out of my earlier Jarvis home-assistant experiments. I built it as an experiment. It combines voice, chat, image generation, personal memory, coding support, home automation, and project tracking into one assistant. It knows when to use its tools, when to ask, and when to stay out of the way. It remembers people and projects, knows which devices exist in my space, and keeps a SQL-backed trail of tasks, bugs, feature requests, and decisions so the system improves through real use."
+        "text": "Zero started with a simple question: what would a second brain feel like if it could talk back? It grew out of my earlier Jarvis home-assistant work into one system I actually use every day, combining voice, chat, image generation, personal memory, coding help, home control, and a SQL-backed log of bugs and feature ideas so it keeps improving as I use it."
     },
     "build": {
         "bullets": [
-            "Designed voice and chat as two equal ways to interact: talk when my hands are busy, type when I need precision.",
-            "Built four layers of memory: quick preferences, SQL records, semantic search, and active session context.",
-            "Stored people, projects, todos, devices, conversations, bugs, and feature ideas in structured records.",
-            "Built a custom router that decides whether a request is conversation, home control, project lookup, image generation, bug capture, feature planning, or research before it reaches a model.",
-            "Added prompt-injection checks and tool permissions around sensitive actions like home devices, calendars, files, and project memory.",
-            "Connected Home Assistant so Zero can work with actual rooms, lights, sensors, aliases, and device state.",
-            "Created an image generation lab with reusable prompt styles, generated assets, feedback notes, and lightweight versioning.",
-            "Built a live coding workspace where Zero can talk to Codex, surface bugs, suggest next features, summarize changes, and bring in a small council of perspectives when a decision needs more than one brain."
+            "Voice and chat running side by side: talk when my hands are busy, type when I need precision",
+            "Four memory layers: quick preferences, SQLite records, semantic search, and active session context",
+            "Structured SQL tables for people, projects, todos, home devices, bugs, and feature ideas",
+            "A custom router that classifies chat, home control, project lookup, image gen, bug logging, or research before hitting the main model",
+            "Permission checks and prompt-injection guards around home devices, calendars, files, and memory",
+            "Home Assistant bridge for real rooms, lights, sensors, and device aliases",
+            "Image generation lab with saved prompt styles, outputs, notes, and lightweight versioning",
+            "Live coding workspace wired to Codex to surface bugs, propose features, and pull in a small council of model perspectives on tough calls"
         ]
     },
     "decisions": [
         {
-            "decision": "Assistant experiment over product demo",
-            "why": "Zero is strongest when it shows how I think through ambiguous AI interaction: what should be automated, what should be confirmed, and what should stay visible to the user.",
-            "tradeoff": "The scope is uneven in places."
+            "decision": "Personal workbench over polished product demo",
+            "why": "I wanted something I'd actually live in every day, testing where an assistant should act on its own and where it needs to ask first.",
+            "tradeoff": "Rough edges and uneven scope where I haven't needed a flow yet."
         },
         {
             "decision": "Custom router before model calls",
-            "why": "Many requests have a clear shape: turn on a light, find a project note, log a bug, create an image, or answer normally. Routing first makes the assistant faster, cheaper, and easier to trust.",
-            "tradeoff": "Router logic needs maintenance, especially when a request is ambiguous or combines multiple intents."
+            "why": "Most requests have an obvious shape (flip a light, pull a note, log a bug, generate an image), so routing upfront makes it faster and easier to trust.",
+            "tradeoff": "Needs upkeep whenever requests mix multiple intents."
         },
         {
             "decision": "Four-layer memory",
-            "why": "Quick memory stores preferences, SQL keeps hard facts auditable, semantic memory finds related old context, and session memory tracks what is happening right now.",
-            "tradeoff": "More plumbing to maintain."
+            "why": "Preferences stay lightweight, SQLite keeps hard facts auditable, semantic search catches related past notes, and session context tracks the current thread.",
+            "tradeoff": "More plumbing to maintain and debug."
         },
         {
             "decision": "Guardrails around tools",
-            "why": "An assistant that can touch home devices, files, calendars, and project records needs permission boundaries and prompt-injection defenses.",
-            "tradeoff": "Guardrails add friction."
+            "why": "Anything that touches real room lights, files, or calendars needs explicit permission boundaries and prompt-injection checks.",
+            "tradeoff": "Extra confirmation friction on sensitive actions."
         }
     ],
     "review": {
         "worked": [
-            "Calling Zero an experiment made it easier to explain.",
-            "Voice and chat each fit a different moment: talk when my hands are busy, type when I need precision.",
-            "Home control grew out of my Jarvis experiments.",
-            "Bugs and feature ideas are logged in SQL and become the build list.",
-            "The coding workspace talks to Codex, tracks bugs, and suggests next features.",
-            "The router sends common actions down fixed paths, so they behave the same way each time."
+            "Building Zero for my own daily use kept the feedback loop honest; annoying flows got fixed fast.",
+            "Splitting voice and chat meant I didn't force spoken audio where text is clearly better.",
+            "Logging bugs and feature ideas directly into SQLite turned normal conversations into tomorrow's build list.",
+            "Pre-routing routine commands kept home control and note lookups snappy and predictable."
         ],
         "didnt": [
-            "The project can easily look like a pile of AI features if the story is not tightly edited.",
-            "Memory needs clearer user-facing controls so people can see what Zero knows, forget things, and correct records.",
-            "Prompt-injection testing has to keep evolving as more tools become available.",
-            "Some flows still need better onboarding so a first-time viewer understands what Zero can safely do."
+            "Packing home control, coding, memory, and image generation into one tool makes the surface area easy to sprawl.",
+            "Memory still needs better controls so anyone using it can inspect, edit, or wipe what it saved.",
+            "Prompt-injection checks need constant updates every time I wire up a new tool.",
+            "Onboarding is thin, so someone seeing it for the first time can't easily tell what Zero can safely touch."
         ]
     },
     "outcome": {
         "status": "in-progress",
-        "text": "Zero is my daily assistant experiment. It talks, chats, generates images, remembers people and projects, helps me code with Codex, controls parts of my home, and logs bugs, feature ideas and decisions."
+        "text": "Zero is my daily assistant workbench: it talks, chats, generates images, remembers people and projects, helps me code with Codex, runs parts of my home, and tracks its own bugs and next features."
     },
     "reflection": {
-        "text": "Zero taught me that the hard part of AI product work is shaping context, trust, timing, and feedback so the assistant feels helpful without feeling chaotic. It pushed me to think like a designer, developer, and product owner at the same time."
+        "text": "Building Zero taught me that timing, memory, and knowing when to ask before acting matter far more than piling on extra tools."
     },
     "themeColor": "violet",
     "icon": "bot",

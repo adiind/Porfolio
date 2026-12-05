@@ -2,57 +2,56 @@
     "id": "solopump",
     "hero": {
         "title": "SoloPump: One-Handed Liquid Dispenser",
-        "oneLiner": "An automated drink dispensing machine that pours measured drinks or shots, with manual control and a web interface to adjust output."
+        "oneLiner": "A one-handed dispenser that pours a measured shot or drink, with a button on the unit and a simple web UI to set the size."
     },
     "context": {
-        "text": "Free-poured drinks vary by person, speed and attention, especially in social settings. I wanted a system that could dispense repeatable quantities on demand, work hands-free when needed, and still allow manual control. The constraint was to keep it simple, affordable, and suitable for DIY deployment rather than a commercial bar system."
+        "text": "Free-poured drinks vary by person and guesswork, and pouring with one hand is messy. I wanted a countertop dispenser that lets you hold a glass in one hand and pour a measured shot or drink without spilling, either with a quick button press on the unit or from a simple web UI to adjust the pour size."
     },
     "build": {
         "bullets": [
-            "Automated liquid pumping and dispensing mechanism",
-            "Microcontroller-based control system",
-            "Manual dispense input for quick pours",
-            "Web-based UI to configure pour quantity and modes",
-            "Calibrated flow control logic for repeatable output",
-            "Power management and safety circuitry",
-            "3D-printed structural and mounting components"
+            "Liquid pump and dispensing spout sized for one-handed glass placement",
+            "Microcontroller running the pump timing and manual trigger",
+            "Physical button on the unit for quick pours at the counter",
+            "Simple web interface to change pour volume and modes",
+            "Time-based flow calibration tuned for repeatable pours",
+            "Power wiring and mounting inside a 3D-printed countertop housing"
         ]
     },
     "decisions": [
         {
             "decision": "Web UI control vs physical-only controls",
-            "why": "Allowed quick reconfiguration of pour volumes without rebuilding hardware.",
-            "tradeoff": "Required networking and basic frontend work."
+            "why": "Easy to tweak pour sizes from a phone without adding knobs or reprogramming the board.",
+            "tradeoff": "Needed networking and a lightweight frontend."
         },
         {
             "decision": "Calibration-based dosing vs flow sensors",
-            "why": "Reduced cost and mechanical complexity.",
-            "tradeoff": "Required periodic recalibration."
+            "why": "Kept the parts list cheap and the plumbing simple.",
+            "tradeoff": "Needs recalibrating if you switch to a thicker liquid."
         },
         {
             "decision": "Manual override mode vs fully automated system",
-            "why": "Preserved usability during network failure or casual use.",
-            "tradeoff": "Added logic complexity."
+            "why": "You can walk up with one glass and pour right away, even if Wi-Fi drops.",
+            "tradeoff": "Extra state handling between physical presses and web commands."
         }
     ],
     "review": {
         "worked": [
-            "Calibration-based pours stayed consistent across repeated use.",
-            "Web UI made adjusting drink sizes fast and intuitive.",
-            "Manual mode ensured the system remained usable at all times."
+            "Once calibrated for a drink, repeated pours landed on the same mark.",
+            "Changing pour sizes in the web UI was quick.",
+            "The physical button meant you never had to pull out a phone just to pour."
         ],
         "didnt": [
-            "Different liquid viscosities affected accuracy more than expected."
+            "Thicker liquids changed the flow rate more than I expected, so one calibration did not fit everything."
         ]
     },
     "outcome": {
         "status": "shipped",
-        "text": "SoloPump became a reliable automated drink dispensing system capable of consistent pours in both manual and automated modes.",
+        "text": "SoloPump became a working countertop dispenser that pours consistent, measured shots or drinks from either the button on the unit or the web UI.",
         "proof": "https://www.instagram.com/p/DOsbHNcgLmK/",
         "blocker": ""
     },
     "reflection": {
-        "text": "This project clarified how software control and calibration can replace human skill in repeatable physical tasks without over-engineering the system."
+        "text": "Software calibration got most of the accuracy of a flow sensor out of a simpler pump, as long as I kept a physical button right on the box for everyday use."
     },
     "themeColor": "teal",
     "icon": "bot",

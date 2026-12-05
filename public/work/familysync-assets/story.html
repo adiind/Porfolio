@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FamilySync — Adi Agarwal</title>
 <link rel="icon" href="data:,">
-<meta name="description" content="FamilySync: an agentic family coordinator that keeps a person in every handoff.">
+<meta name="description" content="FamilySync steps in when a child gets sick at school, coordinating backup pickup, updating both parents, and prepping dinner while a parent approves every step.">
 <script>document.documentElement.classList.add('js');if(parent!==window)document.documentElement.classList.add('fs-embedded')</script>
 <!--
   UI wording: FINAL - TEAM CARE, Figma Slides 1QewB1TAZ1vx7sdz3wiwqg.
@@ -76,7 +76,7 @@
   <div class="hero-copy">
     <p class="eyebrow">Service design · Northwestern EDI with JPMorgan Chase · Winter 2026</p>
     <h1>FamilySync</h1>
-    <p class="lede">An agent that coordinates a family when a child's day changes. It does the legwork. A person approves every handoff.</p>
+    <p class="lede">When a kid gets sick at school, FamilySync handles backup pickup and dinner prep, asking a parent before it acts.</p>
     <dl class="meta">
       <div><dt>My part</dt><dd>The sub-agent, recipe, grocery cart and payment approval</dd></div>
       <div><dt>Team Care</dt><dd>Adi Agarwal, Michelle Behshid, Anastazja Branski, Simon Rhode, Jason Tothy, Lyn Zheng</dd></div>
@@ -88,7 +88,6 @@
     <div class="agent-card" data-agent>
 <div class="school-ui"><div class="ui-head"><span class="ui-logo"><svg viewBox="0 0 106.953 136.365" aria-hidden="true"><use href="#fs-mark"/></svg></span><div><b>FAMILYSYNC</b><span>Care escalation</span></div></div><p>Receiving Communication<br>from School Agent</p><div class="receive"><span class="svc-tile svc-school" aria-hidden="true"><img src="assets/brand/school.svg" alt=""></span><span class="receive-line" aria-hidden="true"></span><div class="listening" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
     </div>
-    <figcaption class="agent-next"><span class="next-dot"></span>Next: notify Stacy</figcaption>
   <div class="phone-home" aria-hidden="true"></div></figure>
 </header>
 
@@ -131,8 +130,8 @@
       <p class="kicker">01 · Context</p>
       <h2 id="h-context">The school calls. Stacy is in a meeting.</h2>
       <div class="phase">
-        <p class="phase-a">Leo is sick and someone has to get him. The request is one notification. The coordination behind it is six questions at once.</p>
-        <p class="phase-b">The window closes at 11:03. FamilySync doesn't wait for Stacy to find the time. It queues what she was carrying and starts on the first one.</p>
+        <p class="phase-a">Leo is throwing up at school and needs to come home. One alert lands on Stacy’s phone, and six questions hit her at once.</p>
+        <p class="phase-b">When the three-minute window closes at 11:03, FamilySync doesn’t leave Leo waiting. It starts working through those questions, starting with who can pick him up.</p>
       </div>
       <!-- frame 14 -->
       <ul class="worries">
@@ -152,13 +151,13 @@
   <div class="research-lead reveal">
     <p class="kicker">02 · Research</p>
     <h2 id="h-research">We started with the afternoons that went wrong.</h2>
-    <p>Interviews with caregivers about recent child-health emergencies. Two findings set the rules for everything after.</p>
+    <p>We interviewed caregivers about recent school-day health scares and built the rest of the project around two rules.</p>
   </div>
 
   <!-- frame 85 -->
   <ol class="findings">
-    <li class="reveal"><span class="tag">Care vs control</span><p>People want an agent that feels caring and proactive, but still keeps them in control.</p></li>
-    <li class="reveal"><span class="tag">Trust vs privacy</span><p>The line between helpful and creepy is clarity, permission, and user approval.</p></li>
+    <li class="reveal"><span class="tag">Care vs control</span><p>Parents want an agent that steps in early without taking over.</p></li>
+    <li class="reveal"><span class="tag">Trust vs privacy</span><p>The line between helpful and intrusive is clear intent and explicit approval.</p></li>
   </ol>
 </section>
 
@@ -167,13 +166,13 @@
   <div class="wrap">
     <div class="lead-row"><div class="synth-lead reveal">
       <p class="kicker">03 · Synthesis</p>
-      <h2 id="h-synth">Three principles. Each one is a handoff.</h2>
+      <h2 id="h-synth">How one alert moves across three handoffs.</h2>
     </div></div>    <div class="relay">
       <figure class="relay-item r1 reveal">
         <figcaption>
           <p class="handoff"><b>1</b>Stacy <i></i> FamilySync</p>
           <h3>Coordination</h3>
-          <p>Stacy's window closed, so the agent searches calendars and contacts secondary caregivers. Interrupt stays on screen.</p>
+          <p>Stacy missed the three-minute window, so FamilySync checks family calendars and reaches out to backup caregivers, with an Interrupt button always on screen.</p>
         </figcaption>
         <!-- frame 34, node 94:3362 -->
 <div class="relay-phone phone-frame"><div class="phone-island" aria-hidden="true"></div><p class="phone-time">11:03</p><p class="relay-status"><span class="svc-tile svc-calendar" aria-hidden="true"><img src="assets/brand/calendar.svg" alt=""></span><span>Search calendars</span></p><article class="ui-card "><div class="ui-head"><span class="ui-logo"><svg viewBox="0 0 106.953 136.365" aria-hidden="true"><use href="#fs-mark"/></svg></span><div><b>FAMILYSYNC</b><span>Care Request</span></div><time>now</time></div><h4>Contacting Secondary Caregivers</h4><p>Leo is throwing up at school. Can you pick him up now?</p><div class="ui-actions"><span class="ui-supplement">Response window</span><span class="ui-button secondary ui-sample">Interrupt</span></div></article><div class="phone-home" aria-hidden="true"></div></div>
@@ -182,7 +181,7 @@
         <figcaption>
           <p class="handoff"><b>2</b>FamilySync <i></i> Cynthia</p>
           <h3>Communication</h3>
-          <p>Leo's grandmother gets the request through the family's trusted circle and accepts with one slide.</p>
+          <p>Leo’s grandmother Cynthia gets the alert through the family’s trusted circle and slides to take the pickup.</p>
         </figcaption>
         <!-- frame 43, node 94:3551 -->
 <article class="ui-card "><div class="ui-head"><span class="ui-logo"><svg viewBox="0 0 106.953 136.365" aria-hidden="true"><use href="#fs-mark"/></svg></span><div><b>FAMILYSYNC</b><span>Care Request</span></div><time>now</time></div><h4>Pickup request for Leo</h4><label class="slide-accept"><span>Slide left to accept the request</span><input type="range" min="0" max="100" value="100" aria-label="Slide left to accept the request" data-slide-accept></label><p class="accept-result" hidden>Pickup request for Leo accepted</p></article>
@@ -191,7 +190,7 @@
         <figcaption>
           <p class="handoff"><b>3</b>Cynthia <i></i> Stacy and Robert</p>
           <h3>Connection</h3>
-          <p>Both parents are updated automatically. Caregivers may be absent, but they still want to feel present.</p>
+          <p>Both parents get updated automatically, so neither is left wondering what happened while they’re at work.</p>
         </figcaption>
         <!-- frame 50, node 406:1707 -->
 <article class="ui-card "><div class="ui-head"><span class="ui-logo"><svg viewBox="0 0 106.953 136.365" aria-hidden="true"><use href="#fs-mark"/></svg></span><div><b>FAMILYSYNC</b><span>Care Request</span></div><time>now</time></div><h4>Thanks for picking up Leo</h4><p>Robert and Stacy have been updated.</p></article>
@@ -202,8 +201,8 @@
   <div class="tension reveal">
     <div class="wrap">
       <p class="tag">The tension</p>
-      <p class="tension-line">Automation can create checking work.</p>
-      <p class="tension-sub">If a parent has to verify everything the agent did, it has handed them a second job. So each handoff ends in one clear ask that a person answers.</p><figure class="story-art art-work"><img loading="lazy" src="assets/scenes/work.webp" alt="Illustrated parent at work receiving a nudge during a meeting."></figure><figure class="fs-plate fs-night"><img loading="lazy" width="1200" height="800" src="assets/scenes/tension-night.webp" alt="Illustrated: late at night, Stacy sits at the kitchen table with her hand on her forehead, checking her phone beside a laptop and a pile of papers."></figure>
+      <p class="tension-line">Automation shouldn’t turn into babysitting.</p>
+      <p class="tension-sub">If a parent has to audit everything the agent did, it has handed them a second job. Every handoff ends with one clear question they can answer in a tap.</p><figure class="story-art art-work"><img loading="lazy" src="assets/scenes/work.webp" alt="Illustrated parent at work receiving a nudge during a meeting."></figure><figure class="fs-plate fs-night"><img loading="lazy" width="1200" height="800" src="assets/scenes/tension-night.webp" alt="Illustrated: late at night, Stacy sits at the kitchen table with her hand on her forehead, checking her phone beside a laptop and a pile of papers."></figure>
     </div>
   </div>
 </section>
@@ -212,8 +211,8 @@
 <section class="explore wrap" id="exploration" data-step data-label="Exploration" aria-labelledby="h-explore">
   <div class="lead-row"><div class="explore-lead reveal">
     <p class="kicker">04 · Exploration</p>
-    <h2 id="h-explore">Three directions, two concepts, one service.</h2>
-  </div></div>  <div class="xp"><div class="xp-col"><p class="tag">3 directions</p><figure><img width="900" height="600" src="assets/explore/1-wait-times.webp" alt="Illustration: Wait-time updates"><figcaption>Wait-time updates</figcaption></figure><figure><img width="900" height="600" src="assets/explore/2-monitoring.webp" alt="Illustration: Monitoring"><figcaption>Monitoring</figcaption></figure><figure><img width="900" height="600" src="assets/explore/3-calendar.webp" alt="Illustration: Calendar support"><figcaption>Calendar support</figcaption></figure></div><div class="xp-col"><p class="tag">2 concepts</p><figure><img width="900" height="600" src="assets/explore/4-patient-advocacy.webp" alt="Illustration: Patient advocacy and updates"><figcaption>Patient advocacy and updates</figcaption></figure><figure><img width="900" height="600" src="assets/explore/5-caregiver-coordination.webp" alt="Illustration: Caregiver coordination manager"><figcaption>Caregiver coordination manager</figcaption></figure></div><div class="xp-col xp-last"><p class="tag">1 service</p><p class="xp-service"><span class="avatar"><svg><use href="#fs-mark"/></svg></span><b>FamilySync</b>One coordinator that carries a single event from the school's alert to dinner.</p></div></div>
+    <h2 id="h-explore">How we narrowed it down to FamilySync.</h2>
+  </div></div>  <div class="xp"><div class="xp-col"><p class="tag">3 directions</p><figure><img width="900" height="600" src="assets/explore/1-wait-times.webp" alt="Illustration: Wait-time updates"><figcaption>Wait-time updates</figcaption></figure><figure><img width="900" height="600" src="assets/explore/2-monitoring.webp" alt="Illustration: Monitoring"><figcaption>Monitoring</figcaption></figure><figure><img width="900" height="600" src="assets/explore/3-calendar.webp" alt="Illustration: Calendar support"><figcaption>Calendar support</figcaption></figure></div><div class="xp-col"><p class="tag">2 concepts</p><figure><img width="900" height="600" src="assets/explore/4-patient-advocacy.webp" alt="Illustration: Patient advocacy and updates"><figcaption>Patient advocacy and updates</figcaption></figure><figure><img width="900" height="600" src="assets/explore/5-caregiver-coordination.webp" alt="Illustration: Caregiver coordination manager"><figcaption>Caregiver coordination manager</figcaption></figure></div><div class="xp-col xp-last"><p class="tag">1 service</p><p class="xp-service"><span class="avatar"><svg><use href="#fs-mark"/></svg></span><b>FamilySync</b>We combined the strongest parts into one coordinator that follows a single sick-day alert from school pickup to dinner.</p></div></div>
 </section>
 
 <div class="night">
@@ -223,17 +222,17 @@
     <div class="climax-copy">
       <p class="kicker">05 · My part</p>
       <h2 id="h-sub">Leo is home. The agent keeps going.</h2>
-      <p class="climax-lede">This segment is mine. Two of Stacy's questions are still open: dinner, and what's in the fridge.</p>
+      <p class="climax-lede">I designed this part to answer the two questions still open for Stacy: dinner, and what’s in the fridge.</p>
       <div class="beats" aria-live="polite">
-        <p class="beat" data-beat="0">It spawns a sub-agent for them.</p>
-        <p class="beat" data-beat="2">The sub-agent finds a soup recipe.</p>
-        <p class="beat" data-beat="3">It turns the recipe into an Instacart cart.</p>
+        <p class="beat" data-beat="0">FamilySync spins up a sub-agent for dinner.</p>
+        <p class="beat" data-beat="2">The sub-agent pulls a soup recipe for Leo.</p>
+        <p class="beat" data-beat="3">It turns the ingredients into an Instacart cart.</p>
         <div class="beat" data-beat="4">
-          <p>Then it stops and asks Stacy, with three ways out.</p>
+          <p>Then it pauses and gives Stacy three choices.</p>
           <ul class="exits">
-            <li><b class="pill solid">Confirm order</b>Take it as it stands</li>
-            <li><b class="pill">Manage cart</b>Keep the help, change the contents</li>
-            <li><b class="pill red">Decline task</b>Stop, no explanation owed</li>
+            <li><b class="pill solid">Confirm order</b>Approve the cart as-is</li>
+            <li><b class="pill">Manage cart</b>Swap or remove ingredients</li>
+            <li><b class="pill red">Decline task</b>Cancel the whole task</li>
           </ul>
         </div>
       </div>
@@ -256,15 +255,15 @@
 <section class="gate wrap" id="approval" data-step data-label="Testing" aria-labelledby="h-gate">
   <div class="gate-head reveal">
     <p class="kicker">06 · Testing</p>
-    <h2 id="h-gate">One card carries the whole payment.</h2>
-    <p>After testing feedback, payment became one integrated step: what it's for, how it's paid, and Stacy's answer, together.</p>
+    <h2 id="h-gate">Testing killed our auto-approve rule.</h2>
+    <p>We started with an under-$50 auto-approve rule. Testing showed that old rules get treated like consent even when a family’s day changes, so we redesigned payment into a single approval card where Stacy always confirms or declines.</p>
   </div>
 
   <!-- frames 64-66 -->
   <dl class="why reveal">
-    <div><dt>House rule</dt><dd>Auto-approve under $50</dd></div>
-    <div><dt>Assumption</dt><dd>These rules still reflect parent intent</dd></div>
-    <div class="risk"><dt>Risk</dt><dd>Old rules get treated like permission</dd></div>
+    <div><dt>First version</dt><dd>Auto-approve carts under $50</dd></div>
+    <div><dt>What we assumed</dt><dd>Standing house rules would save parents time</dd></div>
+    <div class="risk"><dt>What testing showed</dt><dd>Old rules get treated like consent when context changes</dd></div>
   </dl>
 
   <div class="hold" data-hold>
@@ -274,9 +273,9 @@
     </figure>
     <div class="hold-panel" role="group" aria-labelledby="hold-title">
       <ol class="parts">
-        <li><span>What it's for</span>Instacart payment</li>
-        <li><span>How it's paid</span>Default card, Visa ending 1234</li>
-        <li><span>Her answer</span>Confirm or decline</li>
+        <li><span>Scope</span>One cart, never a standing budget</li>
+        <li><span>Method</span>Shown before you tap</li>
+        <li><span>Default</span>Holds with zero charge if ignored</li>
       </ol>
       <p class="status on-night"><span class="avatar pulse"><svg><use href="#fs-mark"/></svg></span><span id="hold-title" data-hold-title>Waiting on you</span></p>
       <p class="hold-line" data-hold-line>FamilySync does not pay without a person.</p>
@@ -292,8 +291,8 @@
 <section class="outcome" id="outcome" data-step data-label="Outcome" data-outcome aria-labelledby="h-outcome" tabindex="-1">
   <div class="wrap outcome-body">
     <div class="lead-row"><div class="outcome-lead"><p class="kicker">07 · Outcome</p>
-    <h2 id="h-outcome">One event, carried end to end.</h2>
-    <p class="outcome-lede" data-outcome-lede>From the school's alert to dinner, in one thread. The agent did the legwork; a person answered at every handoff.</p></div></div>
+    <h2 id="h-outcome">From the school alert to dinner on the table.</h2>
+    <p class="outcome-lede" data-outcome-lede>Everything stays in one thread from 11:00 to 15:00, and every big step waits for a parent to say yes.</p></div></div>
     <figure class="fs-plate fs-dinner"><img loading="lazy" width="1200" height="800" src="assets/scenes/outcome-dinner.webp" alt="Illustrated: Stacy, Leo and his grandmother eat soup together at the kitchen table."></figure>
 
     <!-- frames 14, 26-61 and 92: Stacy, the agent and the services, 11:00 to 15:00.
@@ -301,14 +300,14 @@
 <section class="journey" aria-labelledby="journey-title" data-journey>
 <div class="journey-sticky">
 <div class="journey-heading"><div><p class="tag">A Wednesday, in seven stages</p><h3 id="journey-title">Stacy’s afternoon, lane by lane</h3></div>
-<div class="journey-clock" aria-hidden="true"><time data-journey-clock>11:00</time><span data-journey-now>01 · Leo needs pick up</span>
+<div class="journey-clock" aria-hidden="true"><time data-journey-clock>11:00</time><span data-journey-now>01 · Leo needs pickup</span>
 <div class="clock-ruler"><span>11:00</span><i><b data-journey-ruler></b></i><span>15:00</span></div></div></div>
 <div class="journey-board" data-journey-board>
 <div class="lane-labels" aria-hidden="true"><span>Stage</span><span>Stacy</span><span>How she feels</span><span>FamilySync</span><span>Services</span></div>
 <i class="journey-spot" aria-hidden="true"></i>
 <ol class="journey-stages">
 <li class="journey-stage" data-checkpoint="0" data-clock="11:00" data-feel="0.18" style="--c:var(--school);--c-ink:var(--school-ink)">
-<header><button type="button" data-journey-go="0" aria-label="Stage 1: Leo needs pick up, 11:00"><span class="journey-dot">01</span><time>11:00</time></button><h4>Leo needs pick up</h4></header>
+<header><button type="button" data-journey-go="0" aria-label="Stage 1: Leo needs pickup, 11:00"><span class="journey-dot">01</span><time>11:00</time></button><h4>Leo needs pickup</h4></header>
 <p class="lane stacy"><span class="lane-name">Stacy</span>In an important meeting</p>
 <div class="lane feel"><span class="lane-name">How she feels</span><i class="feel-meter" aria-hidden="true"><b style="width:18%"></b></i><b class="feel-word">Pressure</b><q>Who should I call first?</q></div>
 <p class="lane agent"><span class="lane-name">FamilySync</span>Receives the school’s alert</p>
@@ -331,14 +330,14 @@
 <li class="journey-stage" data-checkpoint="3" data-clock="" data-feel="0.52" style="--c:var(--circle);--c-ink:var(--circle-ink)">
 <header><button type="button" data-journey-go="3" aria-label="Stage 4: Cynthia contacted"><span class="journey-dot">04</span></button><h4>Cynthia contacted</h4></header>
 <p class="lane stacy"><span class="lane-name">Stacy</span>Is notified that Cynthia is picking up Leo</p>
-<div class="lane feel"><span class="lane-name">How she feels</span><i class="feel-meter" aria-hidden="true"><b style="width:52%"></b></i><b class="feel-word">Connection</b><q>Caregivers may be absent, but they still want to feel present.</q></div>
+<div class="lane feel"><span class="lane-name">How she feels</span><i class="feel-meter" aria-hidden="true"><b style="width:52%"></b></i><b class="feel-word">Connection</b><q>Okay, Cynthia’s got him. I can breathe for a second.</q></div>
 <p class="lane agent"><span class="lane-name">FamilySync</span>Contacts Cynthia; she accepts</p>
 <div class="lane services"><span class="lane-name">Services</span><div class="touchpoint" aria-hidden="true"><span class="svc-tile svc-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4.5"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg></span></div><span class="touch-label">Trusted circle</span></div>
 </li>
 <li class="journey-stage" data-checkpoint="4" data-clock="" data-feel="0.72" style="--c:var(--school);--c-ink:var(--school-ink)">
 <header><button type="button" data-journey-go="4" aria-label="Stage 5: Leo picked up"><span class="journey-dot">05</span></button><h4>Leo picked up</h4></header>
 <p class="lane stacy"><span class="lane-name">Stacy</span>Receives the pickup update</p>
-<div class="lane feel"><span class="lane-name">How she feels</span><i class="feel-meter" aria-hidden="true"><b style="width:72%"></b></i><b class="feel-word">Connection</b><q>Visibility helps them stay connected to care.</q></div>
+<div class="lane feel"><span class="lane-name">How she feels</span><i class="feel-meter" aria-hidden="true"><b style="width:72%"></b></i><b class="feel-word">Connection</b><q>He’s with Grandma and Robert knows too.</q></div>
 <p class="lane agent"><span class="lane-name">FamilySync</span>Updates Robert and Stacy</p>
 <div class="lane services"><span class="lane-name">Services</span><div class="touchpoint" aria-hidden="true"><span class="svc-tile svc-school"><img src="assets/brand/school.svg" alt=""></span></div><span class="touch-label">School agent</span></div>
 </li>
@@ -347,12 +346,12 @@
 <p class="lane stacy"><span class="lane-name">Stacy</span>Learns Cynthia is home with Leo</p>
 <div class="lane feel"><span class="lane-name">How she feels</span><i class="feel-meter" aria-hidden="true"><b style="width:36%"></b></i><b class="feel-word">Next concern</b><q>How am I going to plan dinner and take care of Leo?</q></div>
 <p class="lane agent"><span class="lane-name">FamilySync</span>Sends both parents a live update</p>
-<div class="lane services"><span class="lane-name">Services</span><div class="touchpoint" aria-hidden="true"><span class="svc-tile svc-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><path d="M9.2 10.6 12 8.2l2.8 2.4v3.1H9.2z"/></svg></span></div><span class="touch-label">Location surface</span></div>
+<div class="lane services"><span class="lane-name">Services</span><div class="touchpoint" aria-hidden="true"><span class="svc-tile svc-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><path d="M9.2 10.6 12 8.2l2.8 2.4v3.1H9.2z"/></svg></span></div><span class="touch-label">Location update</span></div>
 </li>
 <li class="journey-stage" data-checkpoint="6" data-clock="15:00" data-feel="0.76" data-peak="high" style="--c:var(--cart);--c-ink:var(--cart-ink)">
-<header><button type="button" data-journey-go="6" aria-label="Stage 7: Sub agent activated, 15:00"><span class="journey-dot">07</span><time>15:00</time></button><h4>Sub agent activated</h4></header>
+<header><button type="button" data-journey-go="6" aria-label="Stage 7: Sub-agent starts dinner, 15:00"><span class="journey-dot">07</span><time>15:00</time></button><h4>Sub-agent starts dinner</h4></header>
 <p class="lane stacy"><span class="lane-name">Stacy</span>Reviews the cart; confirms or declines payment</p>
-<div class="lane feel"><span class="lane-name">How she feels</span><i class="feel-meter" aria-hidden="true"><b style="width:76%"></b></i><b class="feel-word">Control</b><q>Confirm order · Manage cart · Decline task</q></div>
+<div class="lane feel"><span class="lane-name">How she feels</span><i class="feel-meter" aria-hidden="true"><b style="width:76%"></b></i><b class="feel-word">Control</b><q>Soup is ready to order. I just have to tap yes or change it.</q></div>
 <p class="lane agent"><span class="lane-name">FamilySync</span>Finds soup, creates a cart and asks Stacy</p>
 <div class="lane services"><span class="lane-name">Services</span><div class="touchpoint" aria-hidden="true"><span class="svc-tile svc-pinterest"><img src="assets/brand/pinterest.svg" alt=""></span><span class="svc-tile svc-instacart"><img src="assets/brand/instacart.png" alt=""></span></div><span class="touch-label">Pinterest · Instacart</span></div>
 </li>
@@ -375,8 +374,8 @@
     </div>
 
     <div class="limits">
-      <p><b>Humans approve every handoff.</b> Accept, interrupt, manage, decline and confirm are always a person's call.</p>
-      <p><b>It never makes clinical decisions.</b> FamilySync moves logistics: who, when, where, and what's for dinner.</p>
+      <p><b>Nothing happens silently.</b> Accepting, interrupting, editing the cart, or paying always waits on a parent.</p>
+      <p><b>Logistics only, never medical advice.</b> FamilySync handles who’s free, where Leo is, and what’s for dinner, never clinical calls.</p>
     </div>
 
     <footer class="credits">

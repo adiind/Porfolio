@@ -1,62 +1,62 @@
 {
     "id": "familysync-jpmorgan",
     "hero": {
-        "title": "FamilySync – Agentic family coordination with JPMorgan Chase",
-        "oneLiner": "An agent that coordinates a family when a child's day changes. It does the legwork; a person approves every handoff."
+        "title": "FamilySync: Family Care Coordination with JPMorgan Chase",
+        "oneLiner": "An agent that handles logistics when a child's day changes, while a family member approves every handoff."
     },
     "context": {
-        "text": "This Northwestern EDI service design project, developed with JPMorgan Chase as the partner, started from a broader question than 'where can AI fit in banking?' The opportunity was to explore where agentic systems could take on real coordination work that cuts across family life, money, logistics, and trust. The concept I landed on was FamilySync: a caregiver service that helps families handle messy moments like a sick child, pickup changes, groceries, rides, and shared payments without turning care into a manual operations project. The challenge was to design the service boundary, not just the interface, so that helpful autonomy stayed visible, consent-based, and appropriately constrained."
+        "text": "In a Northwestern EDI studio with JPMorgan Chase, we looked past 'where can AI fit in banking?' to ask where an agent can actually take work off a parent's plate. FamilySync steps in during messy afternoons, like a kid getting sick at school, to coordinate rides, groceries, calendars, and shared payments. The hard part was designing clear boundaries so the agent stays helpful, transparent, and under family control."
     },
     "build": {
         "bullets": [
-            "Framed the opportunity around family coordination work rather than a generic banking assistant",
-            "Designed FamilySync as a service actor that coordinates tasks, permissions, stakeholders, and payments across a shared household system",
-            "Mapped the service across the 5 Es structure: learn, set up, use, address problems, and opt out",
-            "Prototype-tested autonomy levels such as Preferences, Autonomous, and Ask-each-time across urgent and non-urgent caregiving scenarios",
-            "Built visible permission and privacy framing inspired by Apple-style permission tiles and first-person explanations",
-            "Modeled backstage logic, handoffs, approvals, and failure states so the concept extended beyond front-end screens",
-            "Used agentic tools in the making process by generating HTML UI components, piping them into Figma through MCP, and creating animated deck assets to explain service flows"
+            "Framed the concept around household care logistics and shared payments for busy families",
+            "Mapped how FamilySync coordinates tasks, permissions, family members, and payments across one shared household",
+            "Structured the full service across five stages: learn, set up, use, fix problems, and opt out",
+            "Tested three autonomy settings (Preferences, Autonomous, and Ask each time) across urgent and routine care moments",
+            "Built plain-language permission and privacy tiles modeled after familiar phone OS prompts",
+            "Mapped the behind-the-scenes handoffs, approvals, and failure states alongside the mobile screens",
+            "Built interactive HTML components and piped them into Figma via MCP, plus animated story flows for the presentation"
         ]
     },
     "decisions": [
         {
             "decision": "Service actor vs chatbot with personality",
-            "why": "Shifted the design toward coordination, permissions, and system behavior instead of conversational novelty.",
-            "tradeoff": "Made the concept less immediately familiar than a standard assistant interface."
+            "why": "Put the focus on tasks, permissions, and reliable handoffs over chatty small talk.",
+            "tradeoff": "Less immediately familiar than a standard chat box."
         },
         {
             "decision": "Shared authority vs single-user optimization",
-            "why": "Family actions affect multiple people, so the service needed explicit decision rights and consent logic.",
-            "tradeoff": "Introduced more complexity than designing for one account holder alone."
+            "why": "Care decisions affect parents, grandparents, and kids, so the system needed clear rules for who approves what.",
+            "tradeoff": "More moving parts than designing for a single account holder."
         },
         {
             "decision": "Configurable autonomy levels vs one default mode",
-            "why": "Allowed people to define where the service can act automatically and where it must pause for approval.",
-            "tradeoff": "Required careful framing so the setup itself did not become overwhelming."
+            "why": "Lets families decide what the agent can handle on its own and what always waits for a tap.",
+            "tradeoff": "Setup has to stay short and clear so parents don't bounce off it."
         },
         {
             "decision": "Visible privacy explanations vs invisible data collection",
-            "why": "Made trust a designed interaction rather than a policy hidden in the background.",
-            "tradeoff": "Reduced the amount of silent automation the system could rely on."
+            "why": "People should see why an agent asks for calendar or payment access right where they grant it.",
+            "tradeoff": "The agent can't quietly assume access behind the scenes."
         }
     ],
     "review": {
         "worked": [
-            "Treating agentic AI as service infrastructure made the concept feel materially different from shallow AI feature ideas.",
-            "Scenario-card testing grounded trust conversations in specific action boundaries instead of abstract opinions about AI.",
-            "The combination of service blueprinting, storytelling, and interaction prototypes made the system legible to reviewers."
+            "Treating the agent as part of the household service, with real payment and calendar boundaries, went much deeper than sticking a chat box on a banking app.",
+            "Testing concrete scenario cards got caregivers talking about real trust limits over abstract feelings about AI.",
+            "Pairing the service blueprint with working screens helped JPMorgan Chase reviewers follow the end-to-end flow."
         ],
         "didnt": [
-            "The opportunity space was larger than one quarter, so final scoping still left open questions around segment focus and long-term rollout."
+            "One quarter wasn't enough to narrow down every customer segment or long-term rollout question."
         ]
     },
     "outcome": {
         "status": "concept",
-        "text": "FamilySync became a strong service design concept for how agentic AI could coordinate caregiving logistics without erasing human judgment. The project moved the conversation from 'AI in finance' toward a more useful frame: AI embedded in service infrastructure, where approvals, privacy, and shared authority are designed with as much care as the interface itself.",
+        "text": "FamilySync gave JPMorgan Chase a concrete service concept for agentic payments and care coordination, with approvals, privacy, and shared family control built into every step.",
         "blocker": ""
     },
     "reflection": {
-        "text": "This project clarified that agentic AI becomes meaningful when it helps carry real coordination load. The value is not talking to an assistant, but preserving trust while reducing the invisible labor around family care."
+        "text": "An agent earns its keep when it takes real logistics off your plate while keeping you firmly in charge of every approval and payment."
     },
     "themeColor": "emerald",
     "icon": "box",

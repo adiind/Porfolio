@@ -73,13 +73,13 @@ export function buildMaking({ keys, video, B, units, board, M, canvasTex }) {
     const spin = new THREE.Group(); spin.add(a); g.add(spin);
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.135, 0.018, 64), [M.plyEdge, M.ply, M.ply]); disc.position.y = 0.009; g.add(disc);
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.05, 20), brushed); post.position.y = 0.04; spin.add(post);
-    // the turntable carries a printed label: TEAM RENDER
+    // the turntable carries a printed label: CAD ASSEMBLY
     const lab = canvasTex(1024, 192, (c, w, h) => { c.fillStyle = '#f7f4ec'; c.beginPath(); c.roundRect(0, 0, w, h, 26); c.fill();
-      c.fillStyle = '#d23a2a'; c.beginPath(); c.roundRect(36, 44, 104, 104, 18); c.fill(); c.fillStyle = '#16204a'; c.font = '800 112px system-ui, sans-serif'; c.textBaseline = 'middle'; c.fillText('TEAM RENDER', 172, h / 2 + 6); });
+      c.fillStyle = '#d23a2a'; c.beginPath(); c.roundRect(36, 44, 104, 104, 18); c.fill(); c.fillStyle = '#16204a'; c.font = '800 112px system-ui, sans-serif'; c.textBaseline = 'middle'; c.fillText('CAD ASSEMBLY', 172, h / 2 + 6, w - 208); });
     const label = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.028), new THREE.MeshStandardMaterial({ map: lab, transparent: true, roughness: .85 }));
     label.rotation.x = -Math.PI / 2; label.position.set(0, 0.0185, 0.09); g.add(label);
     shadow(g); label.castShadow = false; g.add(hitBox(0.28, 0.26, 0.28, 0.12));
-    items.push({ id: 'render', n: 2, title: 'Team render', group: g, spin, look: { y: 0.11, dir: [0.3, 0.8, 1], w: 0.42, h: 0.34 } });
+    items.push({ id: 'render', n: 2, title: 'Gear mechanism', group: g, spin, look: { y: 0.11, dir: [0.3, 0.8, 1], w: 0.42, h: 0.34 } });
   }
 
   /* 3 · the keys, lying in a steel bowl */

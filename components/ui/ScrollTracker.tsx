@@ -321,7 +321,7 @@ export const projectDetailSections: Section[] = [
     { id: 'section-story', label: 'The Story', icon: <Lightbulb size={14} /> },
     { id: 'section-build', label: 'What I Built', icon: <Wrench size={14} /> },
     { id: 'section-decisions', label: 'Key Decisions', icon: <Scale size={14} /> },
-    { id: 'section-learnings', label: 'Learnings', icon: <Check size={14} /> },
+    { id: 'section-learnings', label: 'What worked', icon: <Check size={14} /> },
     { id: 'section-outcome', label: 'Outcome', icon: <Trophy size={14} /> },
     { id: 'section-reflection', label: 'Reflection', icon: <Quote size={14} /> },
 ];

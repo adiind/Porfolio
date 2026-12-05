@@ -5,46 +5,46 @@
         "oneLiner": "This site. I build it with AI coding agents: Antigravity, Codex and Claude."
     },
     "context": {
-        "text": "I set the product direction, visual language, content, and acceptance criteria, then work across Antigravity, Codex, and Claude to plan changes, implement them, critique the result, and verify the live experience."
+        "text": "I set the design direction, write the project notes, and decide what ships. Then I work across Antigravity, Codex, and Claude to build updates, review the code, and check the finished pages."
     },
     "build": {
         "bullets": [
-            "React 19 and TypeScript on Vite for a fast, component-driven single-page application",
-            "Structured JSON content for project case studies, career history, and writing",
-            "A multi-agent workflow spanning Google Antigravity, OpenAI Codex, and Anthropic Claude",
-            "Production builds, browser screenshots, keyboard checks, accessibility audits, and performance verification after meaningful changes"
+            "React 19 and TypeScript on Vite for the home mat, books, and project pages",
+            "Structured JSON and TypeScript files for case studies, career timeline, and books",
+            "A multi-agent loop across Google Antigravity, OpenAI Codex, and Anthropic Claude",
+            "Production builds, desktop and phone screenshots, keyboard checks, and live-site checks before and after pushes"
         ]
     },
     "decisions": [
         {
             "decision": "Multi-agent collaboration vs one AI assistant",
-            "why": "Different agents are useful for different modes of work: implementation, critique, research, browser verification, and long-running refactors.",
-            "tradeoff": "The human has to preserve context, reconcile conflicting suggestions, and remain accountable for the final result."
+            "why": "Different agents fit different jobs: building features, reviewing code, checking pages in a browser, or doing longer refactors.",
+            "tradeoff": "I still have to keep track of context, settle conflicting suggestions, and own the final call."
         },
         {
             "decision": "Custom interaction system vs a conventional portfolio template",
-            "why": "The 3D home page and the project stories make the portfolio itself evidence of product and interaction thinking.",
-            "tradeoff": "A distinctive interface demands more testing, performance work, and accessibility care than a standard scrolling site."
+            "why": "The 3D cutting mat, flipbooks, and interactive project pages show how I build things better than a standard grid of cards.",
+            "tradeoff": "A custom 3D and scroll interface takes far more performance tuning, accessibility checks, and testing than a plain scrolling page."
         }
     ],
     "review": {
         "worked": [
-            "Rapid iteration on design and content.",
-            "Using multiple agents made critique and verification part of the build loop instead of an afterthought.",
-            "Automated builds, screenshots, and browser checks made ambitious interaction changes safer to ship."
+            "Fast back-and-forth on layout, copy, and interactions.",
+            "Having one agent review another's work caught bugs and stiff wording early.",
+            "Running builds and real-browser checks after edits kept larger 3D and scroll changes from breaking the site."
         ],
         "didnt": [
-            "Agent output still drifts without clear product intent, source-of-truth content, and explicit verification."
+            "Agents still drift or invent filler copy unless I give them tight constraints and check the output myself."
         ]
     },
     "outcome": {
         "status": "shipped",
-        "text": "A responsive portfolio, built and kept up by one person directing several AI agents.",
+        "text": "A responsive portfolio built and maintained by one person working with several AI coding agents.",
         "proof": null,
         "blocker": ""
     },
     "reflection": {
-        "text": "Building this portfolio taught me to translate intent into constraints, recognize when the output is wrong, and carry one point of view through many rounds of implementation and critique."
+        "text": "Working this way came down to knowing what I want to say, spotting when an agent's output feels off, and staying picky through every pass."
     },
     "themeColor": "indigo",
     "icon": "code",

@@ -28,7 +28,7 @@ const portfolioRevision = typeof __PORTFOLIO_REVISION__ === 'string'
 
 const revisionCopy = commitCount === null
     ? 'View source history'
-    : `${commitCount} commits in this revision`;
+    : `${commitCount} commits on GitHub`;
 
 const TOOL_MARKS = [
     { src: '/images/antigravity_mark.png', title: 'Google Antigravity' },

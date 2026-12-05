@@ -5,30 +5,30 @@
     "oneLiner": "Rethinking the bottle, and the routine around it."
   },
   "context": {
-    "text": "A P&G-sponsored Northwestern EDI project exploring hair care product packaging through consumer research, synthesis, and prototype exploration."
+    "text": "A P&G-sponsored Northwestern EDI project looking at hair care packaging through home visits, research synthesis, and physical bottle studies."
   },
   "build": {
     "bullets": [
-      "Eight in-home visits.",
-      "Handling, dispensing, and routine activities.",
-      "A final packaging concept and prototype presentation."
+      "Eight in-home visits observing real hair care routines.",
+      "Two central-site testing rounds comparing grip, dispensing, and bottle handling.",
+      "3D-printed form studies and a final packaging concept presentation (details under NDA)."
     ]
   },
   "decisions": [],
   "review": {
     "worked": [
-      "Testing dispensing, handling, and visual cues as distinct questions."
+      "Testing dispensing, handling, and visual cues separately helped isolate what actually changed the routine."
     ],
     "didnt": [
-      "This was a concept and prototype presentation; commercial performance was not established."
+      "Ended at a concept and prototype presentation; commercial performance wasn't tested."
     ]
   },
   "outcome": {
     "status": "concept",
-    "text": "A packaging direction and physical prototype studies."
+    "text": "Delivered a packaging direction backed by 3D-printed form studies and participant testing (final design details under NDA)."
   },
   "reflection": {
-    "text": "A bottle's form, dispensing, and place in a routine need to work together."
+    "text": "A bottle's shape, how it dispenses, and where it sits in a routine all have to work together."
   },
   "themeColor": "indigo",
   "icon": "box",

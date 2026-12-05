@@ -241,14 +241,14 @@ export async function setup(C) {
       g.fillStyle = navy; g.font = '700 54px system-ui, sans-serif'; g.fillText(title, 158, y);
       if (sub) { g.fillStyle = grey; g.font = '500 42px system-ui, sans-serif'; g.fillText(sub, 158, y + 54); }
     };
-    step(1, 255, 'Pick a key from the rack', 'Its colour is its part of the music:');
-    // the colour key, two columns
+    step(1, 255, 'Pick a key from the rack', 'Match each key to its color:');
+    // the color key, two columns
     cols.forEach((sp, i) => { const L = layerForRecord(sp.r.id), x = 158 + (i % 2) * 450, y = 385 + Math.floor(i / 2) * 62;
       g.fillStyle = sp.r.key.color; g.beginPath(); g.arc(x + 18, y - 15, 19, 0, Math.PI * 2); g.fill();
       g.fillStyle = navy; g.font = '600 44px system-ui, sans-serif'; g.fillText(L.name, x + 52, y); });
     g.fillStyle = grey; g.font = '500 38px system-ui, sans-serif'; g.fillText('Each shape is a different take.', 158, 575);
-    step(2, 680, 'Put it in its colour', 'Wrong colour: the lights go red.');
-    step(3, 820, 'Turn the record = volume', 'Counter-clockwise is louder.');
+    step(2, 680, 'Drop it in the matching record', 'Wrong color: the lights go red.');
+    step(3, 820, 'Turn a record to change volume', 'Counter-clockwise is louder.');
     step(4, 960, 'Click a key to take it out', '');
     g.fillStyle = '#ddd5c4'; g.fillRect(70, 1010, W - 140, 3);
     g.fillStyle = grey; g.font = '700 36px system-ui, sans-serif'; g.fillText('NOW PLAYING', 70, 1072);
@@ -310,8 +310,8 @@ export async function setup(C) {
       c.fillStyle = '#16204a'; c.font = '800 96px system-ui, sans-serif'; c.fillText("Make music together.", 90, 230);
       c.font = '600 52px system-ui, sans-serif'; c.fillStyle = '#20264a';   // heavier, darker: easier to read
       const para = (txt, y0, lh = 64, maxW = w - 180) => { const words = txt.split(' '); let line = '', y = y0; for (const wd of words) { const tst = line ? line + ' ' + wd : wd; if (c.measureText(tst).width > maxW) { c.fillText(line, 90, y); line = wd; y += lh; } else line = tst; } c.fillText(line, 90, y); return y + lh; };
-      let y = para("The Sound You've Been Wearing is an immersive co-creation activity: a few people build one piece of music together, with their hands.", 320);
-      y = para('A song is split into five parts: foundation, texture, drums, keys and solo. Each part is a record on the board, and each key is a different piece of music for that part.', y + 16);
+      let y = para("The Sound You've Been Wearing is a hands-on musical board: a few people build one song together.", 320);
+      y = para('A track is split into five parts: foundation, texture, drums, keys and solo. Each part is a record on the board, and each key holds a different take for that part.', y + 16);
       y = para('More people means more keys in play. Invite someone over, swap a key, turn a record, and a new song comes out of the group. It works as a social game as much as an instrument.', y + 16);
       // five colour dots along the bottom, one per part
       cols.forEach((sp, i) => { c.fillStyle = sp.r.key.color; c.beginPath(); c.arc(104 + i * 50, h - 90, 17, 0, Math.PI * 2); c.fill(); });
@@ -335,7 +335,6 @@ export async function setup(C) {
       const X = (x) => (x / BW + .5) * w, Z = (z) => (z / BD + .5) * h;
       c.fillStyle = '#16204a'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.font = '800 56px system-ui, sans-serif'; c.fillText('DESIGNING PRODUCT INTERACTIONS', X(-0.17), Z(0.046));
-      c.font = '600 40px system-ui, sans-serif'; c.fillStyle = '#5a6078'; c.fillText('The class this was built for', X(-0.17), Z(0.066));
       c.font = '800 40px system-ui, sans-serif'; c.fillStyle = '#5a6078'; c.fillText('TAUGHT BY', X(0.17), Z(0.04));
       cols.forEach((sp, i) => { c.fillStyle = sp.r.key.color; c.beginPath(); c.arc(X(-0.17) + (i - 2) * 44, Z(0.016), 12, 0, Math.PI * 2); c.fill(); });
     });
@@ -471,7 +470,7 @@ export async function setup(C) {
     const tex = canvasTex(W, H, (c, w) => {
       c.clearRect(0, 0, w, H); c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.font = '800 80px system-ui, sans-serif'; if ('letterSpacing' in c) c.letterSpacing = '6px';
-      c.fillText('CLICK ANYWHERE FOR SOUND', w / 2, H / 2 + 4);
+      c.fillText('TAP FOR SOUND', w / 2, H / 2 + 4);
     });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.66 * H / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
     mesh.rotation.x = -Math.PI / 2; mesh.position.set(0, 0.0032, 0.82); mesh.renderOrder = 5;
@@ -525,7 +524,7 @@ export async function setup(C) {
     lone.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });   // never darkened by the board's shadow as it flies
     // round text that shows up round the record when you hover it, so people know what it is
     const tagT = canvasTex(1600, 1600, (c, w) => {
-      const m = w / 2, rad = m * 0.84, txt = 'A PHYSICAL INTERACTION PROJECT  ·  CLICK TO PLAY  ·  ';
+      const m = w / 2, rad = m * 0.84, txt = "THE SOUND YOU'VE BEEN WEARING  ·  PLAY  ·  ";
       c.clearRect(0, 0, w, w); c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle';
       let size = 120; c.font = `800 ${size}px system-ui, sans-serif`;
       const len = (t) => [...t].reduce((acc, ch) => acc + c.measureText(ch).width, 0);

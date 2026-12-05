@@ -4,36 +4,36 @@
     "/work/glyph": {
       "heading": "Glyph: A Body for AI",
       "paragraphs": [
-        "I built a wearable test bed to see what happens when AI leaves the chat window and becomes something you can wear, move, and build on.",
-        "Glyph started in Northwestern's Spring 2026 Product Practicum. My first idea was a wearable test bed for tinkerers. I spoke with people who build things about attachment, feedback, and adding new parts. At the same time, I kept thinking about how AI was getting better while we were still talking to it through a chat box. Glyph brought those two ideas together.",
-        "I built one model to work out the shape, materials, lights, sleeve, and side module.",
-        "The clear model uses thermoformed PETG, PETG-GF parts, a black acrylic layer, and three white light filaments.",
-        "I built the working demo separately with a Waveshare ESP32-S3 Touch LCD 1.83-inch board and a XIAO nRF52840 Sense Plus.",
-        "I got IMU gestures, BLE-HID, air mouse control, telemetry, Wi-Fi and BLE bridges, and Home Assistant lighting control working.",
-        "The demo let me point, select, change brightness and color, and confirm with a snap or tap.",
-        "Talking to people who build wearables gave me clear needs: easy attachment, room for new parts, and feedback that makes sense quickly.",
-        "I could not build the full system in one quarter.",
-        "Use Nothing, the company, as the class reference",
-        "I liked the clear shells, black and white hardware, useful lights, and the way the products show how they are put together.",
-        "This was my class project. Nothing was only used as a reference and was not involved.",
-        "Build the form and the working demo separately",
-        "One model let me make the wearable look right. The other let me test whether the gestures and controls worked.",
-        "The polished shell and the working electronics were not one device.",
-        "The conversations with tinkerers made the module and connection ideas much clearer.",
-        "Picking Nothing helped me make consistent choices about the shell, lights, and visible parts.",
-        "The two models let me show both the physical idea and the working controls.",
-        "The polished model and the working electronics were not combined.",
-        "Haptics, EMG, a dense light matrix, a custom PCB, and the full set of modules were not built.",
-        "The size and sleeve still need longer wear testing.",
-        "For the final, I brought in the polished wearable model and the separate electronics demo. I kept them separate because that was the honest state of the project.",
+        "A wearable test bed built to see what happens when AI leaves the chat window and lives on your wrist.",
+        "Glyph started in Northwestern's Spring 2026 Product Practicum as a modular wearable test bed for hardware tinkerers. I talked with people who build wearables about how parts clip on, how feedback feels, and how easy it is to swap modules. At the same time, AI was getting much more capable while still stuck inside a chat box. Glyph brought those two threads together.",
+        "Built a physical appearance model to nail the wrist form, clear shell, sleeve, light pipes, and snap-on side module",
+        "Fabricated the shell with thermoformed PETG, PETG-GF structural parts, a black acrylic layer, and three white light filaments",
+        "Built the working electronics rig on a bench with a Waveshare ESP32-S3 Touch LCD (1.83\") and a XIAO nRF52840 Sense Plus",
+        "Implemented IMU gestures, BLE-HID air mouse control, telemetry, Wi-Fi/BLE bridges, and Home Assistant lighting control",
+        "Got point-to-select, brightness/color adjustment, and snap-or-tap confirmation working end to end",
+        "Hardware builders gave sharp, practical feedback on mounting, module swaps, and readable light cues.",
+        "One quarter wasn't enough to build out a full set of modules.",
+        "Nothing aesthetic as a studio reference",
+        "I wanted the clear shells, exposed screws, black-and-white hardware, and purposeful light cues from Nothing's visual language.",
+        "Having an existing brand reference keeps the look grounded, though it leaves less room to invent a visual identity from scratch (studio reference only, not affiliated with Nothing).",
+        "Split appearance model and electronics rig",
+        "One rig let me finish the clear shell and sleeve at full wrist scale; the other let me test gestures and wireless room controls without fighting enclosure space.",
+        "The finished shell and the live electronics stayed two separate physical builds.",
+        "Interviews with tinkerers sharpened the clip-on module and feedback ideas early.",
+        "Using one clear visual reference kept the shell, light pipes, and hardware consistent.",
+        "Splitting form from electronics meant I could show both a finished wrist piece and live gesture controls.",
+        "The shell and the live electronics rig haven't been combined into one wearable yet.",
+        "Haptics, EMG sensing, a denser light matrix, and a custom PCB are still left for a next pass.",
+        "The wrist size and sleeve need longer day-to-day wear testing.",
+        "For the final critique, I brought both the finished wrist shell and the live electronics demo, keeping them separate because that was the honest state of the build.",
         "Two physical models and a live gesture-to-room demo, Spring 2026",
-        "AI has enough brains. I wanted to see what happens when you give it a body.",
+        "AI has plenty of brains already. I wanted to see what changes when you give it a body.",
         "I spoke with tinkerers about attaching parts, reading feedback, and changing wearable devices.",
         "I designed the gauntlet shape, clear shell, sleeve, lights, and side module.",
-        "I used separate models for the finished form and the working controls.",
+        "I split the finished wrist shell and the working electronics rig.",
         "I worked with ESP32-S3 and nRF52840 hardware, IMU input, Wi-Fi, BLE, telemetry, and room controls.",
         "I built the gesture flow for selecting, changing, and confirming an action.",
-        "Nothing, the company, was used as the class reference for the clear shell, useful lights, and black and white hardware."
+        "Used Nothing's clear shells, monochrome hardware, and light cues as a studio design reference."
       ],
       "skills": [
         "Human-Centered Design",
@@ -49,13 +49,14 @@
       "paragraphs": [
         "P&G · Hair Care Product Packaging",
         "Rethinking the bottle, and the routine around it.",
-        "A P&G-sponsored Northwestern EDI project exploring hair care product packaging through consumer research, synthesis, and prototype exploration.",
-        "Handling, dispensing, and routine activities.",
-        "A final packaging concept and prototype presentation.",
-        "Testing dispensing, handling, and visual cues as distinct questions.",
-        "This was a concept and prototype presentation; commercial performance was not established.",
-        "A packaging direction and physical prototype studies.",
-        "A bottle's form, dispensing, and place in a routine need to work together.",
+        "A P&G-sponsored Northwestern EDI project looking at hair care packaging through home visits, research synthesis, and physical bottle studies.",
+        "Eight in-home visits observing real hair care routines.",
+        "Two central-site testing rounds comparing grip, dispensing, and bottle handling.",
+        "3D-printed form studies and a final packaging concept presentation (details under NDA).",
+        "Testing dispensing, handling, and visual cues separately helped isolate what actually changed the routine.",
+        "Ended at a concept and prototype presentation; commercial performance wasn't tested.",
+        "Delivered a packaging direction backed by 3D-printed form studies and participant testing (final design details under NDA).",
+        "A bottle's shape, how it dispenses, and where it sits in a routine all have to work together.",
         "In-home observation and central-site activities.",
         "Bottle form, handling, visual cues, and dosing.",
         "Experiments with bottle forms and dispensers.",
@@ -72,37 +73,36 @@
       "heading": "Zero: Second Brain AI Assistant",
       "paragraphs": [
         "Zero: Second Brain AI Assistant",
-        "Zero talks, chats, remembers people and projects, helps me code, generates images, and turns bugs and feature ideas into a build loop.",
-        "Zero started as a question: what would a second brain feel like if it could also talk back? It grew out of my earlier Jarvis home-assistant experiments. I built it as an experiment. It combines voice, chat, image generation, personal memory, coding support, home automation, and project tracking into one assistant. It knows when to use its tools, when to ask, and when to stay out of the way. It remembers people and projects, knows which devices exist in my space, and keeps a SQL-backed trail of tasks, bugs, feature requests, and decisions so the system improves through real use.",
-        "Designed voice and chat as two equal ways to interact: talk when my hands are busy, type when I need precision.",
-        "Built four layers of memory: quick preferences, SQL records, semantic search, and active session context.",
-        "Stored people, projects, todos, devices, conversations, bugs, and feature ideas in structured records.",
-        "Built a custom router that decides whether a request is conversation, home control, project lookup, image generation, bug capture, feature planning, or research before it reaches a model.",
-        "Added prompt-injection checks and tool permissions around sensitive actions like home devices, calendars, files, and project memory.",
-        "Connected Home Assistant so Zero can work with actual rooms, lights, sensors, aliases, and device state.",
-        "Created an image generation lab with reusable prompt styles, generated assets, feedback notes, and lightweight versioning.",
-        "Built a live coding workspace where Zero can talk to Codex, surface bugs, suggest next features, summarize changes, and bring in a small council of perspectives when a decision needs more than one brain.",
-        "Assistant experiment over product demo",
-        "Zero is strongest when it shows how I think through ambiguous AI interaction: what should be automated, what should be confirmed, and what should stay visible to the user.",
-        "The scope is uneven in places.",
+        "My daily voice-and-chat assistant that remembers people and projects, controls my home, helps me code, and tracks its own bugs.",
+        "Zero started with a simple question: what would a second brain feel like if it could talk back? It grew out of my earlier Jarvis home-assistant work into one system I actually use every day, combining voice, chat, image generation, personal memory, coding help, home control, and a SQL-backed log of bugs and feature ideas so it keeps improving as I use it.",
+        "Voice and chat running side by side: talk when my hands are busy, type when I need precision",
+        "Four memory layers: quick preferences, SQLite records, semantic search, and active session context",
+        "Structured SQL tables for people, projects, todos, home devices, bugs, and feature ideas",
+        "A custom router that classifies chat, home control, project lookup, image gen, bug logging, or research before hitting the main model",
+        "Permission checks and prompt-injection guards around home devices, calendars, files, and memory",
+        "Home Assistant bridge for real rooms, lights, sensors, and device aliases",
+        "Image generation lab with saved prompt styles, outputs, notes, and lightweight versioning",
+        "Live coding workspace wired to Codex to surface bugs, propose features, and pull in a small council of model perspectives on tough calls",
+        "Personal workbench over polished product demo",
+        "I wanted something I'd actually live in every day, testing where an assistant should act on its own and where it needs to ask first.",
+        "Rough edges and uneven scope where I haven't needed a flow yet.",
         "Custom router before model calls",
-        "Many requests have a clear shape: turn on a light, find a project note, log a bug, create an image, or answer normally. Routing first makes the assistant faster, cheaper, and easier to trust.",
-        "Router logic needs maintenance, especially when a request is ambiguous or combines multiple intents.",
-        "Quick memory stores preferences, SQL keeps hard facts auditable, semantic memory finds related old context, and session memory tracks what is happening right now.",
-        "More plumbing to maintain.",
-        "An assistant that can touch home devices, files, calendars, and project records needs permission boundaries and prompt-injection defenses.",
-        "Calling Zero an experiment made it easier to explain.",
-        "Voice and chat each fit a different moment: talk when my hands are busy, type when I need precision.",
-        "Home control grew out of my Jarvis experiments.",
-        "Bugs and feature ideas are logged in SQL and become the build list.",
-        "The coding workspace talks to Codex, tracks bugs, and suggests next features.",
-        "The router sends common actions down fixed paths, so they behave the same way each time.",
-        "The project can easily look like a pile of AI features if the story is not tightly edited.",
-        "Memory needs clearer user-facing controls so people can see what Zero knows, forget things, and correct records.",
-        "Prompt-injection testing has to keep evolving as more tools become available.",
-        "Some flows still need better onboarding so a first-time viewer understands what Zero can safely do.",
-        "Zero is my daily assistant experiment. It talks, chats, generates images, remembers people and projects, helps me code with Codex, controls parts of my home, and logs bugs, feature ideas and decisions.",
-        "Zero taught me that the hard part of AI product work is shaping context, trust, timing, and feedback so the assistant feels helpful without feeling chaotic. It pushed me to think like a designer, developer, and product owner at the same time.",
+        "Most requests have an obvious shape (flip a light, pull a note, log a bug, generate an image), so routing upfront makes it faster and easier to trust.",
+        "Needs upkeep whenever requests mix multiple intents.",
+        "Preferences stay lightweight, SQLite keeps hard facts auditable, semantic search catches related past notes, and session context tracks the current thread.",
+        "More plumbing to maintain and debug.",
+        "Anything that touches real room lights, files, or calendars needs explicit permission boundaries and prompt-injection checks.",
+        "Extra confirmation friction on sensitive actions.",
+        "Building Zero for my own daily use kept the feedback loop honest; annoying flows got fixed fast.",
+        "Splitting voice and chat meant I didn't force spoken audio where text is clearly better.",
+        "Logging bugs and feature ideas directly into SQLite turned normal conversations into tomorrow's build list.",
+        "Pre-routing routine commands kept home control and note lookups snappy and predictable.",
+        "Packing home control, coding, memory, and image generation into one tool makes the surface area easy to sprawl.",
+        "Memory still needs better controls so anyone using it can inspect, edit, or wipe what it saved.",
+        "Prompt-injection checks need constant updates every time I wire up a new tool.",
+        "Onboarding is thin, so someone seeing it for the first time can't easily tell what Zero can safely touch.",
+        "Zero is my daily assistant workbench: it talks, chats, generates images, remembers people and projects, helps me code with Codex, runs parts of my home, and tracks its own bugs and next features.",
+        "Building Zero taught me that timing, memory, and knowing when to ask before acting matter far more than piling on extra tools.",
         "Designing assistant behavior around trust, timing, and user control.",
         "Supporting both conversational voice and precise text workflows.",
         "Preferences, SQL records, semantic memory, and live session context.",
@@ -130,36 +130,36 @@
       ]
     },
     "/work/familysync-jpmorgan": {
-      "heading": "FamilySync – Agentic family coordination with JPMorgan Chase",
+      "heading": "FamilySync: Family Care Coordination with JPMorgan Chase",
       "paragraphs": [
-        "FamilySync – Agentic family coordination with JPMorgan Chase",
-        "An agent that coordinates a family when a child's day changes. It does the legwork; a person approves every handoff.",
-        "This Northwestern EDI service design project, developed with JPMorgan Chase as the partner, started from a broader question than 'where can AI fit in banking?' The opportunity was to explore where agentic systems could take on real coordination work that cuts across family life, money, logistics, and trust. The concept I landed on was FamilySync: a caregiver service that helps families handle messy moments like a sick child, pickup changes, groceries, rides, and shared payments without turning care into a manual operations project. The challenge was to design the service boundary, not just the interface, so that helpful autonomy stayed visible, consent-based, and appropriately constrained.",
-        "Framed the opportunity around family coordination work rather than a generic banking assistant",
-        "Designed FamilySync as a service actor that coordinates tasks, permissions, stakeholders, and payments across a shared household system",
-        "Mapped the service across the 5 Es structure: learn, set up, use, address problems, and opt out",
-        "Prototype-tested autonomy levels such as Preferences, Autonomous, and Ask-each-time across urgent and non-urgent caregiving scenarios",
-        "Built visible permission and privacy framing inspired by Apple-style permission tiles and first-person explanations",
-        "Modeled backstage logic, handoffs, approvals, and failure states so the concept extended beyond front-end screens",
-        "Used agentic tools in the making process by generating HTML UI components, piping them into Figma through MCP, and creating animated deck assets to explain service flows",
+        "FamilySync: Family Care Coordination with JPMorgan Chase",
+        "An agent that handles logistics when a child's day changes, while a family member approves every handoff.",
+        "In a Northwestern EDI studio with JPMorgan Chase, we looked past 'where can AI fit in banking?' to ask where an agent can actually take work off a parent's plate. FamilySync steps in during messy afternoons, like a kid getting sick at school, to coordinate rides, groceries, calendars, and shared payments. The hard part was designing clear boundaries so the agent stays helpful, transparent, and under family control.",
+        "Framed the concept around household care logistics and shared payments for busy families",
+        "Mapped how FamilySync coordinates tasks, permissions, family members, and payments across one shared household",
+        "Structured the full service across five stages: learn, set up, use, fix problems, and opt out",
+        "Tested three autonomy settings (Preferences, Autonomous, and Ask each time) across urgent and routine care moments",
+        "Built plain-language permission and privacy tiles modeled after familiar phone OS prompts",
+        "Mapped the behind-the-scenes handoffs, approvals, and failure states alongside the mobile screens",
+        "Built interactive HTML components and piped them into Figma via MCP, plus animated story flows for the presentation",
         "Service actor vs chatbot with personality",
-        "Shifted the design toward coordination, permissions, and system behavior instead of conversational novelty.",
-        "Made the concept less immediately familiar than a standard assistant interface.",
+        "Put the focus on tasks, permissions, and reliable handoffs over chatty small talk.",
+        "Less immediately familiar than a standard chat box.",
         "Shared authority vs single-user optimization",
-        "Family actions affect multiple people, so the service needed explicit decision rights and consent logic.",
-        "Introduced more complexity than designing for one account holder alone.",
+        "Care decisions affect parents, grandparents, and kids, so the system needed clear rules for who approves what.",
+        "More moving parts than designing for a single account holder.",
         "Configurable autonomy levels vs one default mode",
-        "Allowed people to define where the service can act automatically and where it must pause for approval.",
-        "Required careful framing so the setup itself did not become overwhelming.",
+        "Lets families decide what the agent can handle on its own and what always waits for a tap.",
+        "Setup has to stay short and clear so parents don't bounce off it.",
         "Visible privacy explanations vs invisible data collection",
-        "Made trust a designed interaction rather than a policy hidden in the background.",
-        "Reduced the amount of silent automation the system could rely on.",
-        "Treating agentic AI as service infrastructure made the concept feel materially different from shallow AI feature ideas.",
-        "Scenario-card testing grounded trust conversations in specific action boundaries instead of abstract opinions about AI.",
-        "The combination of service blueprinting, storytelling, and interaction prototypes made the system legible to reviewers.",
-        "The opportunity space was larger than one quarter, so final scoping still left open questions around segment focus and long-term rollout.",
-        "FamilySync became a strong service design concept for how agentic AI could coordinate caregiving logistics without erasing human judgment. The project moved the conversation from 'AI in finance' toward a more useful frame: AI embedded in service infrastructure, where approvals, privacy, and shared authority are designed with as much care as the interface itself.",
-        "This project clarified that agentic AI becomes meaningful when it helps carry real coordination load. The value is not talking to an assistant, but preserving trust while reducing the invisible labor around family care.",
+        "People should see why an agent asks for calendar or payment access right where they grant it.",
+        "The agent can't quietly assume access behind the scenes.",
+        "Treating the agent as part of the household service, with real payment and calendar boundaries, went much deeper than sticking a chat box on a banking app.",
+        "Testing concrete scenario cards got caregivers talking about real trust limits over abstract feelings about AI.",
+        "Pairing the service blueprint with working screens helped JPMorgan Chase reviewers follow the end-to-end flow.",
+        "One quarter wasn't enough to narrow down every customer segment or long-term rollout question.",
+        "FamilySync gave JPMorgan Chase a concrete service concept for agentic payments and care coordination, with approvals, privacy, and shared family control built into every step.",
+        "An agent earns its keep when it takes real logistics off your plate while keeping you firmly in charge of every approval and payment.",
         "Designing the full system, not only the screen-level interaction.",
         "Shaping how autonomous behavior should act within human guardrails.",
         "Making approvals, visibility, and consent understandable.",
@@ -173,32 +173,32 @@
       ]
     },
     "/work/mcdonalds-interaction-design": {
-      "heading": "Squad Up — group ordering for McDonald’s",
+      "heading": "Squad Up: Group Ordering for McDonald’s",
       "paragraphs": [
-        "Squad Up — group ordering for McDonald’s",
-        "Group ordering across shared digital touchpoints",
-        "Developed with McDonald's through Northwestern EDI, this human-centered design project focused on group ordering: the messy moment where several people want food together, but one person usually ends up collecting texts, remembering edits, checking totals, and fixing the order. We synthesized observations, interviews, and survey responses into journey maps and interaction prototypes. The resulting experience lets people join from a link, add their own items, see who added what, review the group order, and coordinate payment and pickup.",
-        "Mapped the group-ordering journey from invite, join, browse, add item, review, split, and final confirmation",
-        "Designed a shared cart model where each item keeps visible ownership instead of becoming an anonymous list",
-        "Created invite and join states so friends could enter the order from a lightweight link or QR flow",
-        "Explored review readiness cues so the organizer can tell who is done before checkout",
-        "Prototyped group cart, participant, and split-payment states using McDonald's visual language from the slide deck",
-        "Kept the interface focused on coordination rather than adding chat, feeds, or social noise",
+        "Squad Up: Group Ordering for McDonald’s",
+        "One shared cart for the whole group, so everyone picks and pays without one person chasing orders.",
+        "Developed with McDonald's in a Northwestern EDI studio, Squad Up tackles the messy moment when a group wants food together and one person gets stuck collecting texts, remembering edits, and fronting the bill. From 4 site observations, 8 interviews, and 22 survey responses, we built a shared-cart flow where everyone joins from a link, adds their own items, marks when they are ready, and pays their own share or covers a friend.",
+        "Mapped the full group flow from invite and join through browsing, shared cart, payment, and pickup",
+        "Gave every item in the shared cart a clear owner so no one loses track of whose order is whose",
+        "Designed lightweight link and QR invites so friends can join without setting up accounts",
+        "Added ready-status cues so the organizer knows everyone is done before checking out",
+        "Prototyped the cart, participant, and split-pay screens in McDonald's visual system",
+        "Kept the screens focused on picking food and splitting the bill, with no in-app chat or feed clutter",
         "Shared cart ownership vs one combined item list",
-        "Made it clear who added each item, which reduces organizer memory work and makes review faster.",
-        "The cart needs more visual structure than a single-user checkout list.",
+        "Showing who added each item stops the organizer from having to play memory games at checkout.",
+        "Takes more screen structure than a solo checkout bag.",
         "Invite link flow vs account-heavy collaboration",
-        "Let people join quickly without turning a food order into a full social setup process.",
-        "A lightweight invite model needs clear permissions so people understand what they can edit.",
+        "Friends can tap a link and add fries in seconds with no login walls.",
+        "Needs clear rules on who can edit what in the cart.",
         "Review readiness vs instant organizer checkout",
-        "Helped the organizer avoid checking out before everyone has confirmed their part of the order.",
-        "Adds a coordination step before payment, but prevents more expensive mistakes.",
-        "The shared-cart framing made the concept more specific than a generic ordering redesign.",
-        "Assigning items to people clarified responsibility without needing chat or comments.",
-        "The invite and review states made the organizer role feel lighter and more controllable.",
-        "The prototype still needs stronger edge-case work around someone leaving, changing an item late, or failing to pay.",
-        "The result was a group-ordering concept that turns a messy coordination task into a shared cart with visible ownership, lightweight invites, review readiness, and split-oriented checkout. The case study became a focused exercise in designing collaboration inside a quick-service ordering flow.",
-        "The useful lesson was that group ordering is not mainly a menu problem. It is a coordination problem: who is in, who picked what, who is ready, and who is paying.",
+        "Stops someone from hitting order before the last person adds their drink.",
+        "Adds one extra check-in step before payment, which prevents expensive mistakes.",
+        "Tagging each item with a person's name solved most of the confusion without needing chat.",
+        "Ready-status checks took the pressure off the person running the order.",
+        "Link invites matched how groups actually coordinate in a car or between classes.",
+        "Edge cases like someone dropping out late, swapping an item at the last second, or failing a split payment still need more work.",
+        "Squad Up turns chaotic group food runs into one shared cart where everyone sees who picked what, confirms they are ready, and splits the check at checkout.",
+        "Group ordering breaks down around coordination, not the menu: who is in, who picked what, who is ready, and who is paying.",
         "Designing how the system behaves, guides, and recovers.",
         "Designing item ownership, review, and checkout for multiple people.",
         "Using flows to evaluate coordination and organizer burden.",
@@ -215,31 +215,30 @@
       "heading": "Surya: Kinetic Wall Timepiece",
       "paragraphs": [
         "Surya: Kinetic Wall Timepiece",
-        "A kinetic wall-mounted timepiece that represents my family across global time zones, opening and closing as they wake and sleep.",
-        "When I moved to the US, I began missing calls with my family because I never knew if they were awake or asleep. Constantly checking time zones on my phone felt disconnected and impersonal. The limitation was clear: screens show time, but not presence. Surya was built to make their daily rhythms visible at a glance.",
-        "Layered laser-cut wooden mandala body (wall-mount) inspired by solar geometry",
-        "Set of mechanical flowers (petals) driven by small DC motors",
-        "Custom calibration workflow for tuning each flower's motor range",
-        "Control electronics + wiring harness (power distribution + motor control)",
-        "Firmware that maps each flower to a family member and syncs motion to that time zone's light cycle",
-        "Physical button inputs for instant 'what time is it for them' checks",
-        "Assembly files: CAD/laser-cut vectors + enclosure/jig files for alignment and mounting",
+        "A kinetic wall clock built for my family across time zones. Each flower opens as they wake up and closes as they sleep.",
+        "When I moved to the US, I began missing calls with my family because I never knew if they were awake or asleep. Constantly checking time zones on my phone felt disconnected and impersonal. I built Surya so I could glance at the wall and just feel where their day is.",
+        "Layered laser-cut wooden mandala mounted on the wall",
+        "Three 3D-printed mechanical flowers driven by small DC motors",
+        "32x8 LED matrix and 68 rim lights (324 LEDs total) driven by an ESP32",
+        "Calibration routine to tune each flower's open-and-close travel",
+        "Firmware synced with Home Assistant to track each family member's time zone and light cycle",
+        "Physical buttons on the piece for quick time-zone checks",
         "Micro DC Motors vs Servo Motors",
-        "Micro DC motors allowed smoother, continuous petal motion and finer emotional control without hard positional snapping.",
-        "Lost absolute position feedback, requiring careful mechanical stops and calibration logic.",
+        "Small DC motors gave me slow, continuous petal movement without the jerky stepping of cheap servos.",
+        "No built-in angle feedback, so I had to rely on physical stops and a calibration routine.",
         "Physical Motion vs Screen-Based Display",
-        "Movement communicates presence emotionally and peripherally without demanding attention.",
-        "Increased mechanical complexity and longer iteration cycles compared to UI changes.",
+        "Watching a flower open in the corner of the room fits a wall piece way better than another glowing screen.",
+        "Harder to iterate on moving parts and gears than pushing a UI tweak.",
         "Laser-Cut Wood Layers vs 3D-Printed Structure",
-        "Layered wood provided warmth, scale, and visual depth aligned with the mandala form.",
-        "Less tolerance for post-build changes compared to reprinting parts.",
-        "Slow, continuous motion made the piece feel calm and alive rather than mechanical.",
-        "Assigning one flower per family member made the interaction immediately understandable.",
-        "The wall-mounted, layered mandala form gave it the presence of a lasting artifact.",
-        "Achieving smooth, synchronized motion across all flowers took far more iteration than expected due to motor and mechanical variance.",
-        "Surya became a functioning kinetic wall timepiece that stays in constant sync with my family's day-night cycles across time zones. The project established my approach to translating abstract feelings into physical interaction, using motion and form instead of screens to communicate meaning.",
-        "Surya showed me that slow, ambient motion can communicate availability and care more clearly than explicit information, especially when distance makes timing fragile.",
-        "Designing responsive behaviors and user engagement patterns.",
+        "Stacked wood gave the mandala real depth and warmth on a wall.",
+        "Once a layer is cut, changing a cutout means recutting the wood instead of tweaking a print.",
+        "Slow, steady movement made the piece feel calm on the wall.",
+        "Giving each family member their own flower made it readable at a glance.",
+        "The layered wooden mandala felt like a piece of furniture you'd actually hang up.",
+        "Getting all three flowers to move smoothly at the same pace took way more tuning than I expected because of small motor differences.",
+        "Surya hangs on my wall and tracks my family's day-night cycles across time zones in real time.",
+        "A slow movement on the wall tells me more about my family's day than checking a clock app on my phone.",
+        "Designing physical behaviors you read at a glance.",
         "Integrating sensors, actuators and code into physical objects.",
         "Precision fabrication of layered geometric components.",
         "Circuit design and component integration for custom hardware.",
@@ -261,29 +260,29 @@
       "heading": "SoloPump: One-Handed Liquid Dispenser",
       "paragraphs": [
         "SoloPump: One-Handed Liquid Dispenser",
-        "An automated drink dispensing machine that pours measured drinks or shots, with manual control and a web interface to adjust output.",
-        "Free-poured drinks vary by person, speed and attention, especially in social settings. I wanted a system that could dispense repeatable quantities on demand, work hands-free when needed, and still allow manual control. The constraint was to keep it simple, affordable, and suitable for DIY deployment rather than a commercial bar system.",
-        "Automated liquid pumping and dispensing mechanism",
-        "Microcontroller-based control system",
-        "Manual dispense input for quick pours",
-        "Web-based UI to configure pour quantity and modes",
-        "Calibrated flow control logic for repeatable output",
-        "Power management and safety circuitry",
-        "3D-printed structural and mounting components",
+        "A one-handed dispenser that pours a measured shot or drink, with a button on the unit and a simple web UI to set the size.",
+        "Free-poured drinks vary by person and guesswork, and pouring with one hand is messy. I wanted a countertop dispenser that lets you hold a glass in one hand and pour a measured shot or drink without spilling, either with a quick button press on the unit or from a simple web UI to adjust the pour size.",
+        "Liquid pump and dispensing spout sized for one-handed glass placement",
+        "Microcontroller running the pump timing and manual trigger",
+        "Physical button on the unit for quick pours at the counter",
+        "Simple web interface to change pour volume and modes",
+        "Time-based flow calibration tuned for repeatable pours",
+        "Power wiring and mounting inside a 3D-printed countertop housing",
         "Web UI control vs physical-only controls",
-        "Allowed quick reconfiguration of pour volumes without rebuilding hardware.",
-        "Required networking and basic frontend work.",
+        "Easy to tweak pour sizes from a phone without adding knobs or reprogramming the board.",
+        "Needed networking and a lightweight frontend.",
         "Calibration-based dosing vs flow sensors",
-        "Reduced cost and mechanical complexity.",
-        "Required periodic recalibration.",
+        "Kept the parts list cheap and the plumbing simple.",
+        "Needs recalibrating if you switch to a thicker liquid.",
         "Manual override mode vs fully automated system",
-        "Preserved usability during network failure or casual use.",
-        "Calibration-based pours stayed consistent across repeated use.",
-        "Web UI made adjusting drink sizes fast and intuitive.",
-        "Manual mode ensured the system remained usable at all times.",
-        "Different liquid viscosities affected accuracy more than expected.",
-        "SoloPump became a reliable automated drink dispensing system capable of consistent pours in both manual and automated modes.",
-        "This project clarified how software control and calibration can replace human skill in repeatable physical tasks without over-engineering the system.",
+        "You can walk up with one glass and pour right away, even if Wi-Fi drops.",
+        "Extra state handling between physical presses and web commands.",
+        "Once calibrated for a drink, repeated pours landed on the same mark.",
+        "Changing pour sizes in the web UI was quick.",
+        "The physical button meant you never had to pull out a phone just to pour.",
+        "Thicker liquids changed the flow rate more than I expected, so one calibration did not fit everything.",
+        "SoloPump became a working countertop dispenser that pours consistent, measured shots or drinks from either the button on the unit or the web UI.",
+        "Software calibration got most of the accuracy of a flow sensor out of a simpler pump, as long as I kept a physical button right on the box for everyday use.",
         "End-to-end device control from web interface to hardware action.",
         "Embedded logic for real-time dispensing control.",
         "Custom enclosure and mounting design.",
@@ -301,32 +300,30 @@
       "paragraphs": [
         "Helios: Mechanical Kinetic Lamp",
         "A 3D-printed lamp. Turn the ring by hand and eight spur gears change the light.",
-        "Smart lighting has optimized control but removed interaction. Most lamps are reduced to sliders, presets, or voice commands. I wanted to design a lamp where changing light felt intentional and physical, something you engage with using your hands, not an app. The constraint was to make the mechanism visible, understandable, and satisfying rather than hidden.",
-        "Fully 3D-printed mechanical lamp body",
-        "Ring gear with eight interlinked spur gears",
-        "Manual rotary input for controlling light behavior",
-        "Integrated LED light source",
-        "Gear-driven linkage translating rotation into light modulation",
-        "Modular print design requiring minimal supports",
-        "CAD files and print-optimized part geometry",
+        "Most smart lamps are controlled from an app or a speaker. I wanted a lamp you adjust with your hands, with the whole gear train out in the open so turning the ring visibly changes the light.",
+        "3D-printed lamp body sized to the edge of my print bed, with parts designed to print without supports",
+        "Outer ring gear driving eight interlinked spur gears around the shade",
+        "Manual rotary turn on the ring to open and close the shade petals and change the light",
+        "Internal smart lamp bulb inside the printed shade",
+        "CAD files and print-ready STL parts shared on Thingiverse and GitHub",
         "Manual mechanical control vs electronic dimming",
-        "Preserved tactile feedback and physical effort as part of the experience.",
-        "Less precise control compared to digital dimming. Not wireless.",
+        "Turning the gear train by hand makes adjusting the light physical.",
+        "The lamp itself has no wireless control. You adjust it by hand, though a smart bulb can sit inside.",
         "Ring gear architecture vs linear linkage",
-        "Allowed synchronized, expressive motion across multiple elements.",
-        "Increased print time and alignment complexity.",
+        "One outer ring moves all eight gears together in sync.",
+        "Longer print times and tighter alignment tolerances across the ring.",
         "3D printing vs off-the-shelf components",
-        "Enabled full control over form, scale, and mechanical behavior.",
-        "Iteration speed depended on print cycles.",
-        "Gear-driven motion made interaction slow, deliberate, and satisfying.",
-        "Print-first design reduced assembly complexity.",
-        "Small tolerance errors amplified across the gear train and required multiple iterations.",
-        "Helios resulted in a fully functional kinetic lamp where light is shaped through motion rather than settings.",
-        "Helios reinforced that physical resistance, motion, and visibility can make everyday interactions feel intentional.",
-        "Design for additive manufacturing.",
-        "Complex gear train and linkage geometry.",
-        "Translating input torque into synchronized motion.",
-        "Integrating function, form, and tactile user experience."
+        "I could tune every tooth profile, fit, and dimension myself.",
+        "Every tolerance fix meant waiting on another print.",
+        "Turning the outer ring drives all eight gears smoothly once the tolerances are dialed in.",
+        "Designing parts to print without supports kept assembly straightforward.",
+        "Small tolerance errors compounded across the gear train and took several reprints to fix.",
+        "Helios is a working 3D-printed kinetic lamp where you shape the light by turning the gear ring by hand.",
+        "Putting the gears in plain sight made a small everyday motion, turning down a lamp, something you actually want to touch.",
+        "Support-free parts tuned to printer tolerances.",
+        "Ring gear and eight-gear train geometry.",
+        "Turning manual rotation into synchronized shade movement.",
+        "Physical form and tactile interaction in one build."
       ],
       "skills": [
         "3D Printing",
@@ -340,33 +337,33 @@
       "paragraphs": [
         "Jarvis: Voice-Controlled Smart Home Assistant",
         "A voice assistant I built for my home. Walk up and it wakes.",
-        "Commercial voice assistants felt opaque, slow, and over-scoped. Simple actions required internet dependency, rigid phrasing, and cloud processing. I wanted a system I could fully understand, control, and extend, one that reacted instantly to voice input and integrated directly with my own hardware and automations. The constraint was to keep it lightweight, local-first, and hackable.",
+        "Off-the-shelf voice assistants felt slow and locked down. Even turning on a bedroom light meant a round trip to the cloud. I wanted a small box I owned end to end, running voice recognition on the board and talking straight to my room's lights and automations.",
         "PIR motion sensor: walk up and it wakes, then listens for a command",
-        "Embedded hardware running local inference",
-        "LED-based visual feedback system",
-        "Integration with Home Assistant automations",
-        "Physical enclosure and internal wiring",
-        "Firmware for voice models, thresholds, and state handling",
+        "Maixduino board running local voice command recognition with no cloud calls",
+        "ESP32 sending recognized commands over MQTT to Home Assistant",
+        "Four onboard LEDs plus a wall LED strip for instant visual feedback (since the display Maixduino was out of stock)",
+        "Arduino C++ firmware and an updated fork of the voice recognition library",
+        "Custom 3D-printed enclosure holding the boards, mic, and PIR sensor",
         "Local voice recognition vs cloud APIs",
-        "Reduced latency, preserved privacy, and allowed full system control.",
-        "Required careful tuning of models and thresholds.",
+        "Commands stay fast and private on the Maixduino with no cloud round trip.",
+        "Had to tune command thresholds carefully so it wouldn't miss or misfire.",
         "Motion sensor + voice commands vs continuous listening",
         "It only listens when someone is there, so fewer false triggers and less processing.",
         "Added a two-step interaction.",
         "MQTT messaging vs direct device control",
-        "Enabled scalable, decoupled integration with multiple devices.",
-        "Introduced system-level complexity.",
+        "Home Assistant already manages my lights and sensors, so publishing MQTT events let Jarvis trigger anything in the house.",
+        "One more network hop and broker setup to keep running.",
         "LED feedback vs audio responses",
-        "Provided instant, non-intrusive confirmation without noise.",
-        "Less expressive than speech output.",
-        "Local processing made responses feel immediate and reliable.",
-        "Visual feedback reduced uncertainty during interaction.",
-        "MQTT allowed easy expansion across devices.",
-        "Voice recognition accuracy dropped in noisy environments.",
-        "Jarvis became a functional, extensible voice interface for controlling lights, sensors, and automations in my environment. It was selected among the Top 10 projects in an Edge AI & IoT challenge open across ASEAN countries and hosted by Circuit Digest and DigiKey.",
+        "Flashing the onboard LEDs and wall strip shows state right away without the box talking back.",
+        "You have to look at the lights instead of hearing a spoken confirmation.",
+        "Running recognition on the Maixduino kept responses quick and reliable.",
+        "Using the onboard LEDs and wall strip made it clear when Jarvis woke up and heard a command.",
+        "Sending commands over MQTT meant any new Home Assistant automation worked automatically.",
+        "Background room noise still threw off voice recognition more than I wanted.",
+        "Jarvis became a working voice controller for lights, sensors, and automations in my room, and placed in the Top 10 of the ASEAN-wide Edge AI & IoT Challenge hosted by Circuit Digest and DigiKey.",
         "Keeping recognition on the board made Jarvis fast and private, with no cloud.",
         "Local voice inference on embedded hardware.",
-        "Decoupled device communication.",
+        "Local messaging between the ESP32 and Home Assistant.",
         "Firmware for real-time audio processing.",
         "Integration with smart home ecosystem."
       ],
@@ -381,30 +378,30 @@
       "heading": "Plotter: Speech-to-Draw Machine",
       "paragraphs": [
         "Plotter: Speech-to-Draw Machine",
-        "A DIY plotter that turns spoken words into plotted drawings by converting speech to text, then text to vector strokes and G-code.",
-        "Most “voice” interfaces stop at transcription. I wanted voice to become a physical output, something you could hold and keep. The trigger was realizing that creative expression is often blocked by software skill and tooling. The constraint was to build a pipeline that stayed understandable: speak, preview, plot, without expensive hardware or closed ecosystems.",
-        "DIY XY plotter hardware with pen lift mechanism",
-        "Motion control firmware using G-code",
-        "Speech-to-text pipeline to capture spoken input",
-        "Text-to-vector stroke conversion (line fonts)",
-        "G-code generation script for plotting within bounds",
-        "Plot preview + settings UI (bounds, scale, font selection)",
-        "Calibration routines for origin, scaling, and pen behavior",
+        "A DIY plotter that turns spoken words into ink drawings: speech to text, text to strokes, strokes to G-code.",
+        "Most voice tools stop at text on a screen. I wanted spoken words to end up as ink on paper, something you can actually hold. I built a small speech-to-draw pipeline on a DIY XY plotter: talk into a mic, preview the layout on screen, and watch the pen draw it out.",
+        "DIY XY gantry with a servo pen-lift mechanism",
+        "GRBL-based motion firmware on an Arduino Nano",
+        "Speech-to-text capture for spoken prompts",
+        "Python script converting text into single-line vector strokes",
+        "G-code generator bounded to the paper size",
+        "Preview UI to check bounds, scale, and line font before plotting",
+        "Origin and pen-height calibration routines",
         "Speech-to-text + plotting pipeline vs manual typing",
-        "Made creation faster and more accessible.",
-        "Needed error handling for transcription mistakes.",
+        "Talking out an idea and watching it draw right away makes the machine fun to play with.",
+        "Speech transcription slips up, so you still have to glance at the preview before plotting.",
         "Bounds-based scaling near origin vs full-bed auto layout",
-        "Ensured predictable output and avoided edge crashes.",
-        "Required users to think in a constrained canvas.",
+        "Keeps the drawing inside the paper and stops the carriage from slamming into the rails.",
+        "Limits each plot to a smaller, fixed canvas.",
         "Servo pen-lift vs third-axis stepper",
-        "Simpler mechanics and cheaper implementation for pen up/down.",
-        "More tuning for consistent lift height and timing.",
-        "The end-to-end flow (voice → plot) created a strong “physical computing” moment.",
-        "Stroke-font rendering produced clean, plotter-friendly paths.",
-        "User-defined bounds prevented most mechanical overrun issues.",
-        "Pen-up timing and final-stroke completion were inconsistent and required repeated tuning.",
-        "The plotter reliably converted spoken input into plotted text and drawings, producing repeatable physical artifacts from voice.",
-        "This project clarified how a simple pipeline design can turn a familiar input (voice) into a surprising medium (paper), as long as constraints are explicit and controllable.",
+        "Much simpler mechanics and cheaper hardware just to pick a pen up and down.",
+        "Takes extra tuning to get clean pen lifts without dragging ink.",
+        "Going straight from speaking a line to watching the pen draw it on paper never got old.",
+        "Single-line stroke fonts plotted cleanly without double outlines.",
+        "Checking bounds in the preview stopped most rail crashes.",
+        "Pen-lift timing and finishing the last stroke cleanly took constant tweaking.",
+        "The plotter takes spoken words, turns them into single-line paths, and draws them on paper with a pen.",
+        "Keeping the bounds and preview clear upfront is what makes turning voice straight into pen-and-paper output actually work.",
         "Motion control logic for physical plotting.",
         "Text-to-vector processing pipeline.",
         "Custom XY gantry design and assembly.",
@@ -421,23 +418,23 @@
       "heading": "Portfolio Website",
       "paragraphs": [
         "This site. I build it with AI coding agents: Antigravity, Codex and Claude.",
-        "I set the product direction, visual language, content, and acceptance criteria, then work across Antigravity, Codex, and Claude to plan changes, implement them, critique the result, and verify the live experience.",
-        "React 19 and TypeScript on Vite for a fast, component-driven single-page application",
-        "Structured JSON content for project case studies, career history, and writing",
-        "A multi-agent workflow spanning Google Antigravity, OpenAI Codex, and Anthropic Claude",
-        "Production builds, browser screenshots, keyboard checks, accessibility audits, and performance verification after meaningful changes",
+        "I set the design direction, write the project notes, and decide what ships. Then I work across Antigravity, Codex, and Claude to build updates, review the code, and check the finished pages.",
+        "React 19 and TypeScript on Vite for the home mat, books, and project pages",
+        "Structured JSON and TypeScript files for case studies, career timeline, and books",
+        "A multi-agent loop across Google Antigravity, OpenAI Codex, and Anthropic Claude",
+        "Production builds, desktop and phone screenshots, keyboard checks, and live-site checks before and after pushes",
         "Multi-agent collaboration vs one AI assistant",
-        "Different agents are useful for different modes of work: implementation, critique, research, browser verification, and long-running refactors.",
-        "The human has to preserve context, reconcile conflicting suggestions, and remain accountable for the final result.",
+        "Different agents fit different jobs: building features, reviewing code, checking pages in a browser, or doing longer refactors.",
+        "I still have to keep track of context, settle conflicting suggestions, and own the final call.",
         "Custom interaction system vs a conventional portfolio template",
-        "The 3D home page and the project stories make the portfolio itself evidence of product and interaction thinking.",
-        "A distinctive interface demands more testing, performance work, and accessibility care than a standard scrolling site.",
-        "Rapid iteration on design and content.",
-        "Using multiple agents made critique and verification part of the build loop instead of an afterthought.",
-        "Automated builds, screenshots, and browser checks made ambitious interaction changes safer to ship.",
-        "Agent output still drifts without clear product intent, source-of-truth content, and explicit verification.",
-        "A responsive portfolio, built and kept up by one person directing several AI agents.",
-        "Building this portfolio taught me to translate intent into constraints, recognize when the output is wrong, and carry one point of view through many rounds of implementation and critique.",
+        "The 3D cutting mat, flipbooks, and interactive project pages show how I build things better than a standard grid of cards.",
+        "A custom 3D and scroll interface takes far more performance tuning, accessibility checks, and testing than a plain scrolling page.",
+        "Fast back-and-forth on layout, copy, and interactions.",
+        "Having one agent review another's work caught bugs and stiff wording early.",
+        "Running builds and real-browser checks after edits kept larger 3D and scroll changes from breaking the site.",
+        "Agents still drift or invent filler copy unless I give them tight constraints and check the output myself.",
+        "A responsive portfolio built and maintained by one person working with several AI coding agents.",
+        "Working this way came down to knowing what I want to say, spotting when an agent's output feels off, and staying picky through every pass.",
         "Coordinating Antigravity, Codex, and Claude across planning, implementation, critique, and verification.",
         "A typed component system for complex interactive portfolio states."
       ],
@@ -451,11 +448,11 @@
       "heading": "AI Product Manager (Intern), Self",
       "paragraphs": [
         "Jun 2026 to Aug 2026",
-        "Multi-step AI pipelines, with a human checkpoint.",
-        "Worked across product thinking and hands-on development with engineers on multi-step agentic products, exploring how capable AI workflows can stay understandable and user-directed.",
-        "Partnered with developers to shape and build multiple agentic product experiences.",
-        "Contributed code to multi-step AI pipelines connecting tasks across product workflows.",
-        "Explored how autonomy, evaluation, and human checkpoints affect user trust and control."
+        "Multi-step AI workflows with human checkpoints.",
+        "Co-prototyped privacy and payments agents with engineers, designing evals, human checkpoints, and clickstream dashboards.",
+        "Co-prototyped agent products in privacy and payments alongside engineers, including Agent Vault and Privacy Agent.",
+        "Designed agent workflows, context handling, evaluations, and human-in-the-loop checkpoints, plus dashboards to track progress.",
+        "Built a journey-mapping and clickstream reporting setup that handed off clean events to developers and generated dashboards via MCP."
       ],
       "skills": [
         "AI Product Management",
@@ -468,27 +465,27 @@
       "heading": "Portfolio V2, Personal Project",
       "paragraphs": [
         "Jan 2025 to Present",
-        "This site, built with agentic AI.",
-        "Building this portfolio with agentic coding workflows.",
-        "Coordinated Antigravity, Codex, and Claude across implementation, critique, and verification.",
-        "Checked changes with production builds, browser screenshots, and accessibility audits."
+        "This site, built with AI coding agents.",
+        "Building and maintaining this portfolio with AI coding agents.",
+        "Direct Antigravity, Codex, and Claude to build, critique, and test changes across the site.",
+        "Verify every update with production builds, desktop and phone checks, and automated browser tests."
       ],
       "skills": [
-        "Agentic AI",
+        "AI Coding Agents",
         "React + Vite",
-        "Tailwind"
+        "Three.js + WebGL"
       ]
     },
     "/experience/ms-edi": {
       "heading": "MS Engineering Design Innovation, Northwestern University | Segal Design Institute",
       "paragraphs": [
         "Aug 2025 to Mar 2027",
-        "4 studio projects with 3 industry partners: JPMorgan Chase, McDonald's and P&G.",
-        "Learning to decide what is worth building, and how to make it real across partner-led systems, services, and interaction design work.",
-        "Graduate program centered on human-centered design, systems thinking, and real-world problem solving",
-        "Studio-led work in ambiguous problem spaces with an emphasis on framing the right problem before building",
-        "Strong focus on user research, synthesis, and translating insight into concrete decisions",
-        "Hands-on prototyping across physical and digital artifacts to validate ideas early"
+        "4 studio projects with 3 industry partners: JPMorgan Chase, McDonald's, and P&G.",
+        "Studio-based graduate degree in human-centered design, physical prototyping, and partner-sponsored product work.",
+        "Two-year studio program combining user research, industrial design, interaction design, and engineering.",
+        "Work directly with industry sponsors like JPMorgan Chase, McDonald's, and P&G on real briefs.",
+        "Go from field interviews and home visits to working physical, hardware, and software prototypes.",
+        "Lead Camp EDI prototyping workshops and help run the campus 3D-printing lab as a Bambu Lab Ambassador."
       ],
       "skills": [
         "User Research",
@@ -505,33 +502,33 @@
         "Oct 2024 to Jul 2025",
         "Home screen analytics: ~10M daily users, ~80% of orders start there.",
         "Analytics for the home screen of India's largest food delivery app.",
-        "Senior Product Analyst on Zomato's Homepage & Search team, the surface where ~80% of all orders start.",
-        "Worked directly with product, engineering and design teams on UI layout, listing size, module ordering, ranking logic and surface interactions.",
-        "Analytics covered ~10 million daily active users, using clickstream data to understand how users scrolled, clicked, searched, abandoned, or converted.",
-        "Evaluated ML-based ranking output and helped identify gaps between algorithm predictions and real user behavior, feeding improvements into the ranking model.",
-        "Shifted decision-making toward real-time experiment reads, enabling PM + Design to make changes the same day instead of waiting for long reporting cycles."
+        "Worked on Zomato's Homepage & Search team, where roughly 80% of orders start across ~10M daily users.",
+        "Partnered with product, engineering, and design on layout, listing sizes, module order, and search ranking.",
+        "Used clickstream data to trace how people scrolled, searched, abandoned, or placed an order.",
+        "Audited ML ranking outputs against real user behavior and fed gaps back to the ranking team.",
+        "Set up same-day experiment reads so product and design could ship changes in hours instead of waiting for weekly decks."
       ],
       "skills": [
         "Clickstream Analytics",
         "A/B Testing",
-        "Search Algo Optimisation",
-        "Shipped 2+ homepage redesigns"
+        "Search Ranking",
+        "Homepage Redesigns"
       ]
     },
     "/experience/jarvis-competition": {
       "heading": "Jarvis Assistant, Top 10 Finalist · ASEAN-wide Edge AI & IoT Challenge",
       "paragraphs": [
         "Nov 2024 to Nov 2024",
-        "Voice-controlled AI home assistant built from scratch.",
-        "Top-10 DIY voice-recognition home assistant built with Maixduino and MQTT.",
-        "Selected among the Top 10 projects in an Edge AI & IoT challenge open across ASEAN countries, hosted by Circuit Digest and DigiKey.",
-        "Integrated Voice Recognition, Motion Detection, and Home Assistant via MQTT.",
-        "Designed custom 3D-printed enclosure and open-sourced the library."
+        "Voice-controlled smart-home assistant built from scratch.",
+        "Top-10 DIY local voice assistant built with a Maixduino, PIR motion sensor, and MQTT.",
+        "Selected in the Top 10 of the Circuit Digest & DigiKey Edge AI and IoT Challenge open across ASEAN countries.",
+        "Combined local voice recognition, PIR motion wake, and Home Assistant control over MQTT.",
+        "Designed and 3D-printed a custom case and open-sourced the code and CAD files."
       ],
       "skills": [
-        "AI",
-        "3D Print",
-        "IOT",
+        "Edge AI",
+        "3D Printing",
+        "IoT",
         "Maixduino",
         "MQTT",
         "Home Assistant",
@@ -543,20 +540,19 @@
       "heading": "Product Analyst, Udaan",
       "paragraphs": [
         "Feb 2023 to Sep 2024",
-        "Supply-chain and marketplace analytics, pan-India.",
-        "Built analytics and decision systems across supply chain, marketplace, and product at national scale.",
-        "Worked full-time across Udaan's supply-chain vertical, supporting marketplace and inventory models at national scale.",
-        "Owned reporting systems and procurement and availability analytics used by product managers, central ops, warehousing, catalogue, pricing and CX teams.",
-        "Built supply-chain systems first for single-city pilots, then scaled operations pan-India across FMCG, pharma and food.",
-        "Designed real-time reporting dashboards that enabled teams to act immediately instead of waiting for analyst decks.",
-        "Founding analyst for Percept Insights, a Mixpanel-alternative analytics platform used internally and by external partner teams.",
-        "Only analyst and acting PM for Wondermart (mobile-first B2C commerce), running weekly product reviews with developers and prioritizing features using funnel and retention data."
+        "Supply-chain and marketplace analytics across India.",
+        "Built real-time supply-chain reporting for 1,000+ stakeholders and led product analytics for Wondermart and Percept Insights.",
+        "Owned procurement and stock-availability reporting for 1,000+ people across product, central ops, warehousing, catalog, pricing, and CX.",
+        "Built supply-chain tools for single-city pilots first, then scaled them nationwide across FMCG, pharma, and food.",
+        "Replaced manual weekly decks with live dashboards so warehouse and ops teams could fix stockouts right away.",
+        "Founding analyst for Percept Insights, an internal Mixpanel-style analytics platform also adopted by external partner teams.",
+        "Sole analyst and acting PM for Wondermart (mobile-first B2C commerce), running weekly reviews with engineers and prioritizing features from funnel and retention data."
       ],
       "skills": [
         "Supply Chain",
         "Marketplace",
         "Product Analytics",
-        "Platform Building"
+        "Internal Tools"
       ]
     },
     "/experience/schmooze": {
@@ -564,14 +560,14 @@
       "paragraphs": [
         "Oct 2022 to Dec 2022",
         "Zero-to-one analytics for a meme-based dating app.",
-        "Pre-PMF analytics at a seed-stage dating app exploring meme-based matching.",
-        "Second analyst in the company working in a multifunctional role across product, basic growth, and user behavior.",
-        "Set up the V0 top down dashboards for creator management at scale.",
-        "Tested early tech implementations and strategies to validate whether the concept had traction."
+        "Pre-PMF analytics at a seed-stage dating app built around meme-based matching.",
+        "Second analyst hired, working across product, growth, and user behavior.",
+        "Built the first top-down dashboards for managing meme creators.",
+        "Tested early product changes and watched user sessions to see where the concept had real traction."
       ],
       "skills": [
-        "Exploration–Exploitation",
-        "User Session Analysis",
+        "Experimentation",
+        "Session Analysis",
         "V0 Dashboards",
         "Mixpanel"
       ]
@@ -580,11 +576,12 @@
       "heading": "Data Analyst · Ads & Supply Infrastructure, Snapdeal",
       "paragraphs": [
         "Jun 2020 to Sep 2022",
-        "Building ads analytics and supply infrastructure during Snapdeal's first-party transition.",
-        "Set up data pipelines to support Snapdeal's first-party product rollout",
-        "Built replenishment logic for newly established warehouse operations",
-        "Enabled inventory planning as Snapdeal scaled owned supply and fulfillment",
-        "Contributed to ads revenue optimization, resulting in a 14% uplift"
+        "Seller ads analytics (+14% revenue) and first-party warehouse pipelines.",
+        "Automated warehouse forecasting and ran seller ad experiments that grew seller ad revenue by 14%.",
+        "Built data pipelines for Snapdeal's move into first-party products and in-house warehousing.",
+        "Automated warehouse demand forecasting and replenishment purchasing.",
+        "Owned seller ad analytics across CPC, CPT, and banner placements, including finance reconciliations.",
+        "Ran A/B tests and ad optimizations that helped grow seller ad revenue by 14%."
       ],
       "skills": [
         "Ad-Tech Analytics",
@@ -596,12 +593,12 @@
     "/experience/tinkerverse": {
       "heading": "Creator, Tinker Verse",
       "paragraphs": [
-        "Feb 2024 to Mar 2026",
+        "Feb 2024 to Present",
         "My lab for hardware and AI builds.",
-        "Personal lab for physical computing, agentic software, and expressive prototypes.",
-        "Voice-controlled home assistant.",
-        "Generative drawing plotter.",
-        "Agentic AI workspace for structuring context, outputs, and delegation."
+        "My personal workshop for IoT hardware, robotics, 3D-printed prototypes, and AI tools.",
+        "Jarvis: local voice-controlled smart-home assistant.",
+        "Plotter: speech-to-draw CNC machine.",
+        "Zero: my personal voice-and-chat AI assistant with memory and home automation."
       ],
       "skills": []
     },
@@ -610,21 +607,21 @@
       "paragraphs": [
         "Aug 2016 to May 2021",
         "Dual degree: civil engineering and biological sciences.",
-        "Interdisciplinary academic training combined with hands-on leadership across technical, biological, and student-led initiatives.",
-        "Dual-degree education spanning civil engineering and biological sciences.",
-        "Early exposure to medical innovation and bio-design through structured workshops and healthcare-focused projects.",
-        "Led and contributed to healthcare and sanitation design projects addressing real-world constraints and usability.",
-        "Stage Design Head for TEDx BITS Hyderabad, responsible for concept development and execution.",
-        "Secretary, Synapsis (Biological Science Association).",
-        "Founder and Instructor, Inferno (Self Defense Society), trained and mentored students with a focus on fitness and personal safety.",
-        "Hockey A Team member, representing the institute in competitive sports."
+        "Dual degree in civil engineering and biological sciences, alongside medical device design, TEDx stage design, and student clubs.",
+        "Five-year dual degree combining structural civil engineering and biological sciences.",
+        "First exposure to biodesign and medical hardware through lab workshops and clinical projects.",
+        "Worked on a low-cost antimicrobial testing device and a water-saving modular toilet concept.",
+        "Stage Design Head for TEDx BITS Hyderabad: designed and built the stage set.",
+        "Secretary of Synapsis, the Biological Sciences Association.",
+        "Founded and taught Inferno, the campus self-defense club.",
+        "Played on the institute Hockey A Team."
       ],
       "skills": [
-        "Healthcare Instrumentation",
+        "Healthcare Hardware",
         "Product Design",
-        "Electronics Design",
-        "Sustainability",
-        "Human-Centered Infrastructure",
+        "PCB Layout",
+        "Water Efficiency",
+        "Ergonomics",
         "Systems Thinking"
       ]
     },
@@ -733,37 +730,36 @@
       "heading": "Zero: Second Brain AI Assistant",
       "paragraphs": [
         "Zero: Second Brain AI Assistant",
-        "Zero talks, chats, remembers people and projects, helps me code, generates images, and turns bugs and feature ideas into a build loop.",
-        "Zero started as a question: what would a second brain feel like if it could also talk back? It grew out of my earlier Jarvis home-assistant experiments. I built it as an experiment. It combines voice, chat, image generation, personal memory, coding support, home automation, and project tracking into one assistant. It knows when to use its tools, when to ask, and when to stay out of the way. It remembers people and projects, knows which devices exist in my space, and keeps a SQL-backed trail of tasks, bugs, feature requests, and decisions so the system improves through real use.",
-        "Designed voice and chat as two equal ways to interact: talk when my hands are busy, type when I need precision.",
-        "Built four layers of memory: quick preferences, SQL records, semantic search, and active session context.",
-        "Stored people, projects, todos, devices, conversations, bugs, and feature ideas in structured records.",
-        "Built a custom router that decides whether a request is conversation, home control, project lookup, image generation, bug capture, feature planning, or research before it reaches a model.",
-        "Added prompt-injection checks and tool permissions around sensitive actions like home devices, calendars, files, and project memory.",
-        "Connected Home Assistant so Zero can work with actual rooms, lights, sensors, aliases, and device state.",
-        "Created an image generation lab with reusable prompt styles, generated assets, feedback notes, and lightweight versioning.",
-        "Built a live coding workspace where Zero can talk to Codex, surface bugs, suggest next features, summarize changes, and bring in a small council of perspectives when a decision needs more than one brain.",
-        "Assistant experiment over product demo",
-        "Zero is strongest when it shows how I think through ambiguous AI interaction: what should be automated, what should be confirmed, and what should stay visible to the user.",
-        "The scope is uneven in places.",
+        "My daily voice-and-chat assistant that remembers people and projects, controls my home, helps me code, and tracks its own bugs.",
+        "Zero started with a simple question: what would a second brain feel like if it could talk back? It grew out of my earlier Jarvis home-assistant work into one system I actually use every day, combining voice, chat, image generation, personal memory, coding help, home control, and a SQL-backed log of bugs and feature ideas so it keeps improving as I use it.",
+        "Voice and chat running side by side: talk when my hands are busy, type when I need precision",
+        "Four memory layers: quick preferences, SQLite records, semantic search, and active session context",
+        "Structured SQL tables for people, projects, todos, home devices, bugs, and feature ideas",
+        "A custom router that classifies chat, home control, project lookup, image gen, bug logging, or research before hitting the main model",
+        "Permission checks and prompt-injection guards around home devices, calendars, files, and memory",
+        "Home Assistant bridge for real rooms, lights, sensors, and device aliases",
+        "Image generation lab with saved prompt styles, outputs, notes, and lightweight versioning",
+        "Live coding workspace wired to Codex to surface bugs, propose features, and pull in a small council of model perspectives on tough calls",
+        "Personal workbench over polished product demo",
+        "I wanted something I'd actually live in every day, testing where an assistant should act on its own and where it needs to ask first.",
+        "Rough edges and uneven scope where I haven't needed a flow yet.",
         "Custom router before model calls",
-        "Many requests have a clear shape: turn on a light, find a project note, log a bug, create an image, or answer normally. Routing first makes the assistant faster, cheaper, and easier to trust.",
-        "Router logic needs maintenance, especially when a request is ambiguous or combines multiple intents.",
-        "Quick memory stores preferences, SQL keeps hard facts auditable, semantic memory finds related old context, and session memory tracks what is happening right now.",
-        "More plumbing to maintain.",
-        "An assistant that can touch home devices, files, calendars, and project records needs permission boundaries and prompt-injection defenses.",
-        "Calling Zero an experiment made it easier to explain.",
-        "Voice and chat each fit a different moment: talk when my hands are busy, type when I need precision.",
-        "Home control grew out of my Jarvis experiments.",
-        "Bugs and feature ideas are logged in SQL and become the build list.",
-        "The coding workspace talks to Codex, tracks bugs, and suggests next features.",
-        "The router sends common actions down fixed paths, so they behave the same way each time.",
-        "The project can easily look like a pile of AI features if the story is not tightly edited.",
-        "Memory needs clearer user-facing controls so people can see what Zero knows, forget things, and correct records.",
-        "Prompt-injection testing has to keep evolving as more tools become available.",
-        "Some flows still need better onboarding so a first-time viewer understands what Zero can safely do.",
-        "Zero is my daily assistant experiment. It talks, chats, generates images, remembers people and projects, helps me code with Codex, controls parts of my home, and logs bugs, feature ideas and decisions.",
-        "Zero taught me that the hard part of AI product work is shaping context, trust, timing, and feedback so the assistant feels helpful without feeling chaotic. It pushed me to think like a designer, developer, and product owner at the same time.",
+        "Most requests have an obvious shape (flip a light, pull a note, log a bug, generate an image), so routing upfront makes it faster and easier to trust.",
+        "Needs upkeep whenever requests mix multiple intents.",
+        "Preferences stay lightweight, SQLite keeps hard facts auditable, semantic search catches related past notes, and session context tracks the current thread.",
+        "More plumbing to maintain and debug.",
+        "Anything that touches real room lights, files, or calendars needs explicit permission boundaries and prompt-injection checks.",
+        "Extra confirmation friction on sensitive actions.",
+        "Building Zero for my own daily use kept the feedback loop honest; annoying flows got fixed fast.",
+        "Splitting voice and chat meant I didn't force spoken audio where text is clearly better.",
+        "Logging bugs and feature ideas directly into SQLite turned normal conversations into tomorrow's build list.",
+        "Pre-routing routine commands kept home control and note lookups snappy and predictable.",
+        "Packing home control, coding, memory, and image generation into one tool makes the surface area easy to sprawl.",
+        "Memory still needs better controls so anyone using it can inspect, edit, or wipe what it saved.",
+        "Prompt-injection checks need constant updates every time I wire up a new tool.",
+        "Onboarding is thin, so someone seeing it for the first time can't easily tell what Zero can safely touch.",
+        "Zero is my daily assistant workbench: it talks, chats, generates images, remembers people and projects, helps me code with Codex, runs parts of my home, and tracks its own bugs and next features.",
+        "Building Zero taught me that timing, memory, and knowing when to ask before acting matter far more than piling on extra tools.",
         "Designing assistant behavior around trust, timing, and user control.",
         "Supporting both conversational voice and precise text workflows.",
         "Preferences, SQL records, semantic memory, and live session context.",
@@ -794,14 +790,14 @@
       "heading": "Adi Agarwal: Product Manager, AI and Analytics",
       "paragraphs": [
         "Product manager with an analytics background: e-commerce, advertising, supply chains and food delivery. Now at Northwestern, M.S. Engineering Design Innovation.",
-        "Adi Agarwal (Aditya Agarwal) is a product manager who builds what he designs: AI agents, connected hardware, 3D interfaces and data products. He worked as a product and data analyst at Zomato, Udaan and Snapdeal, and is studying for an M.S. in Engineering Design Innovation at Northwestern University."
+        "Adi Agarwal (Aditya Agarwal) is a product manager who builds what he designs: AI agents, connected hardware, 3D interfaces, and data products. He interned as an AI product manager at Self, worked as a product and data analyst at Zomato, Udaan, and Snapdeal, and is completing an M.S. in Engineering Design Innovation at Northwestern University."
       ],
       "skills": [],
       "links": [
         {
           "href": "/work/glyph",
           "label": "Glyph: A Body for AI",
-          "line": "I built a wearable test bed to see what happens when AI leaves the chat window and becomes something you can wear, move, and build on."
+          "line": "A wearable test bed built to see what happens when AI leaves the chat window and lives on your wrist."
         },
         {
           "href": "/work/pg-haircare",
@@ -811,27 +807,27 @@
         {
           "href": "/work/zero-my-ai",
           "label": "Zero: Second Brain AI Assistant",
-          "line": "Zero talks, chats, remembers people and projects, helps me code, generates images, and turns bugs and feature ideas into a build loop."
+          "line": "My daily voice-and-chat assistant that remembers people and projects, controls my home, helps me code, and tracks its own bugs."
         },
         {
           "href": "/work/familysync-jpmorgan",
-          "label": "FamilySync – Agentic family coordination with JPMorgan Chase",
-          "line": "An agent that coordinates a family when a child's day changes. It does the legwork; a person approves every handoff."
+          "label": "FamilySync: Family Care Coordination with JPMorgan Chase",
+          "line": "An agent that handles logistics when a child's day changes, while a family member approves every handoff."
         },
         {
           "href": "/work/mcdonalds-interaction-design",
-          "label": "Squad Up — group ordering for McDonald’s",
-          "line": "Group ordering across shared digital touchpoints"
+          "label": "Squad Up: Group Ordering for McDonald’s",
+          "line": "One shared cart for the whole group, so everyone picks and pays without one person chasing orders."
         },
         {
           "href": "/work/surya",
           "label": "Surya: Kinetic Wall Timepiece",
-          "line": "A kinetic wall-mounted timepiece that represents my family across global time zones, opening and closing as they wake and sleep."
+          "line": "A kinetic wall clock built for my family across time zones. Each flower opens as they wake up and closes as they sleep."
         },
         {
           "href": "/work/solopump",
           "label": "SoloPump: One-Handed Liquid Dispenser",
-          "line": "An automated drink dispensing machine that pours measured drinks or shots, with manual control and a web interface to adjust output."
+          "line": "A one-handed dispenser that pours a measured shot or drink, with a button on the unit and a simple web UI to set the size."
         },
         {
           "href": "/work/helios",
@@ -846,7 +842,7 @@
         {
           "href": "/work/plotter",
           "label": "Plotter: Speech-to-Draw Machine",
-          "line": "A DIY plotter that turns spoken words into plotted drawings by converting speech to text, then text to vector strokes and G-code."
+          "line": "A DIY plotter that turns spoken words into ink drawings: speech to text, text to strokes, strokes to G-code."
         },
         {
           "href": "/work/portfolio-website",
@@ -856,17 +852,17 @@
         {
           "href": "/experience/self-xyz",
           "label": "AI Product Manager (Intern), Self",
-          "line": "Worked across product thinking and hands-on development with engineers on multi-step agentic products, exploring how capable AI workflows can stay understandable and user-directed."
+          "line": "Co-prototyped privacy and payments agents with engineers, designing evals, human checkpoints, and clickstream dashboards."
         },
         {
           "href": "/experience/portfolio-website",
           "label": "Portfolio V2, Personal Project",
-          "line": "Building this portfolio with agentic coding workflows."
+          "line": "Building and maintaining this portfolio with AI coding agents."
         },
         {
           "href": "/experience/ms-edi",
           "label": "MS Engineering Design Innovation, Northwestern University | Segal Design Institute",
-          "line": "Learning to decide what is worth building, and how to make it real across partner-led systems, services, and interaction design work."
+          "line": "Studio-based graduate degree in human-centered design, physical prototyping, and partner-sponsored product work."
         },
         {
           "href": "/experience/zomato",
@@ -876,32 +872,32 @@
         {
           "href": "/experience/jarvis-competition",
           "label": "Jarvis Assistant, Top 10 Finalist · ASEAN-wide Edge AI & IoT Challenge",
-          "line": "Top-10 DIY voice-recognition home assistant built with Maixduino and MQTT."
+          "line": "Top-10 DIY local voice assistant built with a Maixduino, PIR motion sensor, and MQTT."
         },
         {
           "href": "/experience/udaan",
           "label": "Product Analyst, Udaan",
-          "line": "Built analytics and decision systems across supply chain, marketplace, and product at national scale."
+          "line": "Built real-time supply-chain reporting for 1,000+ stakeholders and led product analytics for Wondermart and Percept Insights."
         },
         {
           "href": "/experience/schmooze",
           "label": "Product and Growth Analyst, Schmooze",
-          "line": "Pre-PMF analytics at a seed-stage dating app exploring meme-based matching."
+          "line": "Pre-PMF analytics at a seed-stage dating app built around meme-based matching."
         },
         {
           "href": "/experience/snapdeal",
           "label": "Data Analyst · Ads & Supply Infrastructure, Snapdeal",
-          "line": "Building ads analytics and supply infrastructure during Snapdeal's first-party transition."
+          "line": "Automated warehouse forecasting and ran seller ad experiments that grew seller ad revenue by 14%."
         },
         {
           "href": "/experience/tinkerverse",
           "label": "Creator, Tinker Verse",
-          "line": "Personal lab for physical computing, agentic software, and expressive prototypes."
+          "line": "My personal workshop for IoT hardware, robotics, 3D-printed prototypes, and AI tools."
         },
         {
           "href": "/experience/bits",
           "label": "B.E. Civil Engineering + M.Sc. Biological Sciences, BITS Pilani, Hyderabad Campus",
-          "line": "Interdisciplinary academic training combined with hands-on leadership across technical, biological, and student-led initiatives."
+          "line": "Dual degree in civil engineering and biological sciences, alongside medical device design, TEDx stage design, and student clubs."
         },
         {
           "href": "/book/surya",
@@ -929,14 +925,14 @@
       "heading": "Adi Agarwal: Product Manager, AI and Analytics",
       "paragraphs": [
         "Product manager with an analytics background: e-commerce, advertising, supply chains and food delivery. Now at Northwestern, M.S. Engineering Design Innovation.",
-        "Adi Agarwal (Aditya Agarwal) is a product manager who builds what he designs: AI agents, connected hardware, 3D interfaces and data products. He worked as a product and data analyst at Zomato, Udaan and Snapdeal, and is studying for an M.S. in Engineering Design Innovation at Northwestern University."
+        "Adi Agarwal (Aditya Agarwal) is a product manager who builds what he designs: AI agents, connected hardware, 3D interfaces, and data products. He interned as an AI product manager at Self, worked as a product and data analyst at Zomato, Udaan, and Snapdeal, and is completing an M.S. in Engineering Design Innovation at Northwestern University."
       ],
       "skills": [],
       "links": [
         {
           "href": "/work/glyph",
           "label": "Glyph: A Body for AI",
-          "line": "I built a wearable test bed to see what happens when AI leaves the chat window and becomes something you can wear, move, and build on."
+          "line": "A wearable test bed built to see what happens when AI leaves the chat window and lives on your wrist."
         },
         {
           "href": "/work/pg-haircare",
@@ -946,27 +942,27 @@
         {
           "href": "/work/zero-my-ai",
           "label": "Zero: Second Brain AI Assistant",
-          "line": "Zero talks, chats, remembers people and projects, helps me code, generates images, and turns bugs and feature ideas into a build loop."
+          "line": "My daily voice-and-chat assistant that remembers people and projects, controls my home, helps me code, and tracks its own bugs."
         },
         {
           "href": "/work/familysync-jpmorgan",
-          "label": "FamilySync – Agentic family coordination with JPMorgan Chase",
-          "line": "An agent that coordinates a family when a child's day changes. It does the legwork; a person approves every handoff."
+          "label": "FamilySync: Family Care Coordination with JPMorgan Chase",
+          "line": "An agent that handles logistics when a child's day changes, while a family member approves every handoff."
         },
         {
           "href": "/work/mcdonalds-interaction-design",
-          "label": "Squad Up — group ordering for McDonald’s",
-          "line": "Group ordering across shared digital touchpoints"
+          "label": "Squad Up: Group Ordering for McDonald’s",
+          "line": "One shared cart for the whole group, so everyone picks and pays without one person chasing orders."
         },
         {
           "href": "/work/surya",
           "label": "Surya: Kinetic Wall Timepiece",
-          "line": "A kinetic wall-mounted timepiece that represents my family across global time zones, opening and closing as they wake and sleep."
+          "line": "A kinetic wall clock built for my family across time zones. Each flower opens as they wake up and closes as they sleep."
         },
         {
           "href": "/work/solopump",
           "label": "SoloPump: One-Handed Liquid Dispenser",
-          "line": "An automated drink dispensing machine that pours measured drinks or shots, with manual control and a web interface to adjust output."
+          "line": "A one-handed dispenser that pours a measured shot or drink, with a button on the unit and a simple web UI to set the size."
         },
         {
           "href": "/work/helios",
@@ -981,7 +977,7 @@
         {
           "href": "/work/plotter",
           "label": "Plotter: Speech-to-Draw Machine",
-          "line": "A DIY plotter that turns spoken words into plotted drawings by converting speech to text, then text to vector strokes and G-code."
+          "line": "A DIY plotter that turns spoken words into ink drawings: speech to text, text to strokes, strokes to G-code."
         },
         {
           "href": "/work/portfolio-website",
@@ -991,17 +987,17 @@
         {
           "href": "/experience/self-xyz",
           "label": "AI Product Manager (Intern), Self",
-          "line": "Worked across product thinking and hands-on development with engineers on multi-step agentic products, exploring how capable AI workflows can stay understandable and user-directed."
+          "line": "Co-prototyped privacy and payments agents with engineers, designing evals, human checkpoints, and clickstream dashboards."
         },
         {
           "href": "/experience/portfolio-website",
           "label": "Portfolio V2, Personal Project",
-          "line": "Building this portfolio with agentic coding workflows."
+          "line": "Building and maintaining this portfolio with AI coding agents."
         },
         {
           "href": "/experience/ms-edi",
           "label": "MS Engineering Design Innovation, Northwestern University | Segal Design Institute",
-          "line": "Learning to decide what is worth building, and how to make it real across partner-led systems, services, and interaction design work."
+          "line": "Studio-based graduate degree in human-centered design, physical prototyping, and partner-sponsored product work."
         },
         {
           "href": "/experience/zomato",
@@ -1011,32 +1007,32 @@
         {
           "href": "/experience/jarvis-competition",
           "label": "Jarvis Assistant, Top 10 Finalist · ASEAN-wide Edge AI & IoT Challenge",
-          "line": "Top-10 DIY voice-recognition home assistant built with Maixduino and MQTT."
+          "line": "Top-10 DIY local voice assistant built with a Maixduino, PIR motion sensor, and MQTT."
         },
         {
           "href": "/experience/udaan",
           "label": "Product Analyst, Udaan",
-          "line": "Built analytics and decision systems across supply chain, marketplace, and product at national scale."
+          "line": "Built real-time supply-chain reporting for 1,000+ stakeholders and led product analytics for Wondermart and Percept Insights."
         },
         {
           "href": "/experience/schmooze",
           "label": "Product and Growth Analyst, Schmooze",
-          "line": "Pre-PMF analytics at a seed-stage dating app exploring meme-based matching."
+          "line": "Pre-PMF analytics at a seed-stage dating app built around meme-based matching."
         },
         {
           "href": "/experience/snapdeal",
           "label": "Data Analyst · Ads & Supply Infrastructure, Snapdeal",
-          "line": "Building ads analytics and supply infrastructure during Snapdeal's first-party transition."
+          "line": "Automated warehouse forecasting and ran seller ad experiments that grew seller ad revenue by 14%."
         },
         {
           "href": "/experience/tinkerverse",
           "label": "Creator, Tinker Verse",
-          "line": "Personal lab for physical computing, agentic software, and expressive prototypes."
+          "line": "My personal workshop for IoT hardware, robotics, 3D-printed prototypes, and AI tools."
         },
         {
           "href": "/experience/bits",
           "label": "B.E. Civil Engineering + M.Sc. Biological Sciences, BITS Pilani, Hyderabad Campus",
-          "line": "Interdisciplinary academic training combined with hands-on leadership across technical, biological, and student-led initiatives."
+          "line": "Dual degree in civil engineering and biological sciences, alongside medical device design, TEDx stage design, and student clubs."
         },
         {
           "href": "/book/surya",
@@ -1064,14 +1060,14 @@
       "heading": "Adi Agarwal: Product Manager, AI and Analytics",
       "paragraphs": [
         "Product manager with an analytics background: e-commerce, advertising, supply chains and food delivery. Now at Northwestern, M.S. Engineering Design Innovation.",
-        "Adi Agarwal (Aditya Agarwal) is a product manager who builds what he designs: AI agents, connected hardware, 3D interfaces and data products. He worked as a product and data analyst at Zomato, Udaan and Snapdeal, and is studying for an M.S. in Engineering Design Innovation at Northwestern University."
+        "Adi Agarwal (Aditya Agarwal) is a product manager who builds what he designs: AI agents, connected hardware, 3D interfaces, and data products. He interned as an AI product manager at Self, worked as a product and data analyst at Zomato, Udaan, and Snapdeal, and is completing an M.S. in Engineering Design Innovation at Northwestern University."
       ],
       "skills": [],
       "links": [
         {
           "href": "/work/glyph",
           "label": "Glyph: A Body for AI",
-          "line": "I built a wearable test bed to see what happens when AI leaves the chat window and becomes something you can wear, move, and build on."
+          "line": "A wearable test bed built to see what happens when AI leaves the chat window and lives on your wrist."
         },
         {
           "href": "/work/pg-haircare",
@@ -1081,27 +1077,27 @@
         {
           "href": "/work/zero-my-ai",
           "label": "Zero: Second Brain AI Assistant",
-          "line": "Zero talks, chats, remembers people and projects, helps me code, generates images, and turns bugs and feature ideas into a build loop."
+          "line": "My daily voice-and-chat assistant that remembers people and projects, controls my home, helps me code, and tracks its own bugs."
         },
         {
           "href": "/work/familysync-jpmorgan",
-          "label": "FamilySync – Agentic family coordination with JPMorgan Chase",
-          "line": "An agent that coordinates a family when a child's day changes. It does the legwork; a person approves every handoff."
+          "label": "FamilySync: Family Care Coordination with JPMorgan Chase",
+          "line": "An agent that handles logistics when a child's day changes, while a family member approves every handoff."
         },
         {
           "href": "/work/mcdonalds-interaction-design",
-          "label": "Squad Up — group ordering for McDonald’s",
-          "line": "Group ordering across shared digital touchpoints"
+          "label": "Squad Up: Group Ordering for McDonald’s",
+          "line": "One shared cart for the whole group, so everyone picks and pays without one person chasing orders."
         },
         {
           "href": "/work/surya",
           "label": "Surya: Kinetic Wall Timepiece",
-          "line": "A kinetic wall-mounted timepiece that represents my family across global time zones, opening and closing as they wake and sleep."
+          "line": "A kinetic wall clock built for my family across time zones. Each flower opens as they wake up and closes as they sleep."
         },
         {
           "href": "/work/solopump",
           "label": "SoloPump: One-Handed Liquid Dispenser",
-          "line": "An automated drink dispensing machine that pours measured drinks or shots, with manual control and a web interface to adjust output."
+          "line": "A one-handed dispenser that pours a measured shot or drink, with a button on the unit and a simple web UI to set the size."
         },
         {
           "href": "/work/helios",
@@ -1116,7 +1112,7 @@
         {
           "href": "/work/plotter",
           "label": "Plotter: Speech-to-Draw Machine",
-          "line": "A DIY plotter that turns spoken words into plotted drawings by converting speech to text, then text to vector strokes and G-code."
+          "line": "A DIY plotter that turns spoken words into ink drawings: speech to text, text to strokes, strokes to G-code."
         },
         {
           "href": "/work/portfolio-website",
@@ -1126,17 +1122,17 @@
         {
           "href": "/experience/self-xyz",
           "label": "AI Product Manager (Intern), Self",
-          "line": "Worked across product thinking and hands-on development with engineers on multi-step agentic products, exploring how capable AI workflows can stay understandable and user-directed."
+          "line": "Co-prototyped privacy and payments agents with engineers, designing evals, human checkpoints, and clickstream dashboards."
         },
         {
           "href": "/experience/portfolio-website",
           "label": "Portfolio V2, Personal Project",
-          "line": "Building this portfolio with agentic coding workflows."
+          "line": "Building and maintaining this portfolio with AI coding agents."
         },
         {
           "href": "/experience/ms-edi",
           "label": "MS Engineering Design Innovation, Northwestern University | Segal Design Institute",
-          "line": "Learning to decide what is worth building, and how to make it real across partner-led systems, services, and interaction design work."
+          "line": "Studio-based graduate degree in human-centered design, physical prototyping, and partner-sponsored product work."
         },
         {
           "href": "/experience/zomato",
@@ -1146,32 +1142,32 @@
         {
           "href": "/experience/jarvis-competition",
           "label": "Jarvis Assistant, Top 10 Finalist · ASEAN-wide Edge AI & IoT Challenge",
-          "line": "Top-10 DIY voice-recognition home assistant built with Maixduino and MQTT."
+          "line": "Top-10 DIY local voice assistant built with a Maixduino, PIR motion sensor, and MQTT."
         },
         {
           "href": "/experience/udaan",
           "label": "Product Analyst, Udaan",
-          "line": "Built analytics and decision systems across supply chain, marketplace, and product at national scale."
+          "line": "Built real-time supply-chain reporting for 1,000+ stakeholders and led product analytics for Wondermart and Percept Insights."
         },
         {
           "href": "/experience/schmooze",
           "label": "Product and Growth Analyst, Schmooze",
-          "line": "Pre-PMF analytics at a seed-stage dating app exploring meme-based matching."
+          "line": "Pre-PMF analytics at a seed-stage dating app built around meme-based matching."
         },
         {
           "href": "/experience/snapdeal",
           "label": "Data Analyst · Ads & Supply Infrastructure, Snapdeal",
-          "line": "Building ads analytics and supply infrastructure during Snapdeal's first-party transition."
+          "line": "Automated warehouse forecasting and ran seller ad experiments that grew seller ad revenue by 14%."
         },
         {
           "href": "/experience/tinkerverse",
           "label": "Creator, Tinker Verse",
-          "line": "Personal lab for physical computing, agentic software, and expressive prototypes."
+          "line": "My personal workshop for IoT hardware, robotics, 3D-printed prototypes, and AI tools."
         },
         {
           "href": "/experience/bits",
           "label": "B.E. Civil Engineering + M.Sc. Biological Sciences, BITS Pilani, Hyderabad Campus",
-          "line": "Interdisciplinary academic training combined with hands-on leadership across technical, biological, and student-led initiatives."
+          "line": "Dual degree in civil engineering and biological sciences, alongside medical device design, TEDx stage design, and student clubs."
         },
         {
           "href": "/book/surya",

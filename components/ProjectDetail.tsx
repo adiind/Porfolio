@@ -195,7 +195,7 @@ const TechStackSection: React.FC<{ techStack: NonNullable<Project['techStack']>;
 
 const DefaultProjectDetail: React.FC<Props> = ({ project, onClose }) => {
     const colors = colorMap[project.themeColor || 'amber'];
-    const statusLabels: Record<string, string> = { 'shipped': 'Shipped', 'in-progress': 'In Progress', 'archived': 'Archived', 'concept': 'Concept' };
+    const statusLabels: Record<string, string> = { 'shipped': 'Shipped', 'in-progress': 'In progress', 'archived': 'Archived', 'concept': 'Concept' };
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const isZero = project.id === 'zero-my-ai';
     // Render rich sections (stats / features / tech stack) for any project that provides that data.
@@ -297,7 +297,6 @@ const DefaultProjectDetail: React.FC<Props> = ({ project, onClose }) => {
                         {/* === GITHUB STATS - Inline chips for Portfolio project === */}
                         {project.id === 'portfolio-website' && (
                             <div className="mb-6">
-                                <p className="text-xs text-white/55 uppercase tracking-widest mb-2">Build Stats</p>
                                 <GitHubActivity variant="inline" />
                             </div>
                         )}
@@ -435,7 +434,7 @@ const DefaultProjectDetail: React.FC<Props> = ({ project, onClose }) => {
                                 <h2 className="text-xl font-bold text-white">Reflection</h2>
                             </div>
                             <blockquote className="text-lg md:text-xl text-white/60 leading-relaxed italic pl-5 border-l-4 border-white/20">
-                                "{project.reflection.text}"
+                                {project.reflection.text}
                             </blockquote>
                         </div>
                     </section>

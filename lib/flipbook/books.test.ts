@@ -149,11 +149,10 @@ describe('flip books', () => {
     expect(text).toContain('small DC motors, not servos');
     expect(text).toContain('movement, not a screen');
     expect(text).toContain('wood layers, not a 3D-printed body');
-    // the last lesson: his own long sentence stays in his notes but is cut from the book (2026-11-17, read for AI-sounding text);
-    // the book keeps the plain facts from the same notes
-    const lesson = 'low, ambient motion can communicate availability and care more clearly than explicit information';
+    // the last lesson: his reflection stays in his notes while the book keeps the plain facts from the same notes
+    const lesson = 'slow movement on the wall';
     expect(project.reflection?.text).toContain(lesson);
-    expect(text).not.toContain(lesson);
+    expect(text).not.toContain('communicates presence emotionally');
     expect(text).toContain('slow, steady motion felt calm and alive');
     // the house: what his own write-up of the presence system says, and no more
     expect(text).toContain('Home Assistant');

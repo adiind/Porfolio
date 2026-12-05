@@ -39,7 +39,7 @@
     <div class="hero" id="hero">
       <p class="eyebrow">Adi Agarwal · Personal product · Mar–Jul 2026</p>
       <h1 id="zeroTitle">Zero. A second brain that talks back.</h1>
-      <p class="sum">My own AI assistant. It listens, remembers my people and projects, runs parts of my home, and turns bugs and ideas into tracked work. I was the product manager, the designer and the only engineer.</p>
+      <p class="sum">My own AI assistant. It listens, remembers my people and projects, runs parts of my home, and turns bugs and ideas into tracked work. I was the product manager, designer, and sole engineer.</p>
       <ul class="stats">
         <li><b>95k</b>lines of Python</li>
         <li><b>1,287</b>automated tests</li>
@@ -53,7 +53,7 @@
 
     <figure class="console" id="console">
       <img src="./assets/console.webp" alt="Zero's real Operator Console: a dark green chat panel, tabs for Code, Tasks, Memory, Bugs and more, and a shelf of project books on the right." width="1200" height="740">
-      <figcaption>The real console · offline, so the transcript is empty</figcaption>
+      <figcaption>Zero's console (offline screenshot).</figcaption>
     </figure>
 
     <div class="apps" id="apps" aria-hidden="true">
@@ -98,7 +98,7 @@
       </div>
       <small>Step 2 · Router</small>
       <h2>Sorted before any big model thinks.</h2>
-      <p>This is a quick home task, not a conversation. A router picks one of six lanes first, so simple things stay fast, cheap and predictable.</p>
+      <p>This is a quick home command, so a small router sends it straight to the right lane: fast, cheap, and predictable.</p>
     </div>
     <div class="station" data-i="2">
       <div class="st-art st-remem" aria-hidden="true">
@@ -120,11 +120,11 @@
       </div>
       <small>Step 4 · Action</small>
       <h2>Done, and it keeps watching.</h2>
-      <p>Zero saves a monitor. From then on it checks the sensor itself and switches the fan off, with no AI call each time.</p>
+      <p>Zero saves a local rule. From then on, it checks the sensor itself and switches the fan off with no AI call.</p>
     </div>
 
     <div class="outro" id="lineEnd">
-      <p class="outro-h">Four steps on the surface. Six parts underneath.<small>I designed and built every one. Here is how each part works, and why I made it that way.</small></p>
+      <p class="outro-h">Six parts run behind that single sentence.<small>Each one solves a specific problem I hit using Zero every day.</small></p>
       <div class="parts" id="parts">
         <a href="#s-router"><img src="./assets/art/tube.webp" alt="" width="375" height="900"><span class="plate">01 · Router</span></a>
         <a href="#s-memory"><img src="./assets/art/drawer.webp" alt="" width="800" height="476"><span class="plate">02 · Memory</span></a>
@@ -134,8 +134,8 @@
         <a href="#s-trust"><img src="./assets/art/padlock.webp" alt="" width="419" height="640"><span class="plate">06 · Trust</span></a>
       </div>
     </div>
-    <p class="note" id="filmNote">Illustration of a real flow · device names simplified</p>
-    <button type="button" class="more" id="more" aria-label="Scroll to the next part"><span>Keep scrolling</span> <b aria-hidden="true">↓</b></button>
+    <p class="note" id="filmNote" hidden aria-hidden="true" style="display:none"></p>
+    <button type="button" class="more" id="more" aria-label="Scroll to the next part" hidden aria-hidden="true" style="display:none"><span>Keep scrolling</span> <b aria-hidden="true">↓</b></button>
   </div>
 </section>
 
@@ -144,7 +144,7 @@
   <div class="pin">
     <div class="copy">
       <small>01 · Router</small>
-      <h2 id="routerTitle">Sort first. Think second.</h2>
+      <h2 id="routerTitle">Route before calling a big model.</h2>
       <p class="lede">Before any request reaches a big model, a small one drops it into one of six lanes.</p>
       <ol class="steps">
         <li><b>A request comes in.</b><span>Typed or spoken, it becomes one line of text.</span></li>
@@ -152,7 +152,7 @@
         <li><b>The lane picks the worker.</b><span>A lamp switch never waits on a big model. Code goes to a coding model. Research runs in the background.</span></li>
         <li><b>No model? Keywords take over.</b><span>If the small model is down, a plain keyword list fills the same six lanes. Rougher guesses, but nothing breaks.</span></li>
       </ol>
-      <p class="why"><b>Why I built it:</b> sending everything to the biggest model was slow and costly. Lanes make common requests take the same path every time.</p>
+      <p class="why">Sending everything to the biggest model was slow and expensive, so fixed lanes keep common requests on the same fast path.</p>
       <button type="button" class="chip-btn" id="failBtn" aria-pressed="false">Simulate the model going down</button>
     </div>
     <div class="stage rt" id="rt">
@@ -182,7 +182,6 @@
       </dl>
       <p class="at rt-down" id="rtDown">Small model unreachable. Reading for keywords.</p>
     </div>
-    <p class="note">Example requests. The six lanes, the four answers and the keyword backup are how Zero's router works.</p>
   </div>
 </section>
 
@@ -198,7 +197,7 @@
         <li><b>Pull only what this moment needs.</b><span>For each reply Zero lays out one briefing page, capped at 28,000 characters. The project in focus gets full detail; every other project gets one line.</span></li>
         <li><b>Write back what changed.</b><span>When a session ends, Zero reads it back and adds the new todos, decisions and open questions to the project.</span></li>
       </ol>
-      <p class="why"><b>Why three:</b> facts I must be able to check live in a database. Fuzzy things I only half remember are found by meaning.</p>
+      <p class="why">Facts I need to verify live in a database, while half-remembered notes are searched by meaning.</p>
     </div>
     <div class="stage mm" id="mm">
       <figure class="at mm-drawer" data-k="0"><img src="./assets/art/drawer.webp" alt="" width="800" height="476"><b>Instant</b></figure>
@@ -225,7 +224,6 @@
       <img loading="lazy" decoding="async" class="mv mm-pen" id="mmPen" src="./assets/art/pen.webp" alt="" width="640" height="422">
       <div class="at mm-meter" id="mmMeter"><span class="mm-ruler"><img src="./assets/art/ruler.webp" alt=""><img id="mmFill" src="./assets/art/ruler.webp" alt=""></span><p>Briefing page · capped at 28,000 characters</p></div>
     </div>
-    <p class="note">Example cards. The three stores, the 28,000-character cap and the write-back are real.</p>
   </div>
 </section>
 
@@ -234,10 +232,10 @@
   <div class="pin">
     <div class="copy">
       <small>03 · Voices</small>
-      <h2 id="voicesTitle">Four voices. One brain.</h2>
+      <h2 id="voicesTitle">Switch voices without losing memory.</h2>
       <p class="lede">Some moments need a quick answer, some need warmth. I can switch who Zero sounds like in the middle of a conversation.</p>
       <ol class="steps">
-        <li><b>A voice is two settings.</b><span>A spoken voice from Gemini Live, and a short note on manner. That is the whole persona.</span></li>
+        <li><b>A voice is two settings.</b><span>A spoken voice from Gemini Live and a short note on tone.</span></li>
         <li><b>Turning the dial swaps only those two.</b><span>Same question, four very different replies.</span></li>
         <li><b>Everything else stays put.</b><span>Memory, tools and the router do not change, so no voice ever forgets me.</span></li>
       </ol>
@@ -249,20 +247,19 @@
       <div class="vc-wires" id="vcWires" aria-hidden="true"><i class="vc-cord"></i><i class="vc-cord"></i><i class="vc-cord"></i><i class="vc-cord"></i></div>
       <figure class="at vc-face" data-v="0"><img src="./assets/persona-zero.webp" alt="Zero's portrait: a detective with a hat and magnifying glass." width="480" height="480"><figcaption><b>Zero</b>Snappy strategist</figcaption></figure>
       <figure class="at vc-face" data-v="1"><img loading="lazy" decoding="async" src="./assets/persona-ember.webp" alt="Ember's portrait: a woman with long dark hair and a black blazer." width="480" height="480"><figcaption><b>Ember</b>Warm and caring</figcaption></figure>
-      <figure class="at vc-face" data-v="2"><img loading="lazy" decoding="async" src="./assets/persona-pip.webp" alt="Pip's portrait." width="480" height="480"><figcaption><b>Pip</b>Ultra-succinct</figcaption></figure>
+      <figure class="at vc-face" data-v="2"><img loading="lazy" decoding="async" src="./assets/persona-pip.webp" alt="Pip's portrait." width="480" height="480"><figcaption><b>Pip</b>Short and direct</figcaption></figure>
       <figure class="at vc-face" data-v="3"><img loading="lazy" decoding="async" src="./assets/persona-muse.webp" alt="Muse's portrait." width="480" height="480"><figcaption><b>Muse</b>Creative thinker</figcaption></figure>
       <img class="at vc-mic" src="./assets/art/mic.webp" alt="" width="400" height="800">
       <div class="at vc-wave wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <img loading="lazy" decoding="async" class="at vc-dial" id="vcDial" src="./assets/art/dial.webp" alt="" width="631" height="640">
       <div class="at paper vc-recipe" aria-live="polite">
-        <small>The whole persona</small>
+        <small>Voice profile</small>
         <p><b>Voice</b><span id="vcVoice">Charon</span></p>
         <p><b>Manner</b><span id="vcManner"></span></p>
       </div>
       <ul class="at vc-same" id="vcSame"><li class="plate">Same memory</li><li class="plate">Same tools</li><li class="plate">Same router</li></ul>
       <div class="at vc-bubble" aria-live="polite"><small>Sample reply to "I'm behind on my thesis"</small><p id="vcText"></p></div>
     </div>
-    <p class="note">Sample replies show each manner. The voices and the four personas are Zero's real ones.</p>
   </div>
 </section>
 
@@ -278,7 +275,7 @@
         <li><b>A fourth, the Judge, rules.</b><span>It reads all three and writes one clear ruling with ordered next steps.</span></li>
         <li><b>The ruling becomes work.</b><span>One click turns it into a task, a decision, a note or a bug.</span></li>
       </ol>
-      <p class="why"><b>Why seats:</b> a single answer hides the disagreement. Three opposed roles put the risk, the structure and the shortcut side by side before I decide.</p>
+      <p class="why">A single answer hides the tradeoffs, so three opposed roles lay out the risk, the structure, and the shortcut side by side before I decide.</p>
     </div>
     <div class="stage cn" id="cn">
       <img loading="lazy" decoding="async" class="at cn-table" src="./assets/art/table.webp" alt="" width="893" height="900">
@@ -296,7 +293,6 @@
       <figure class="at cn-judge" id="cnJudge"><img id="cnGavel" src="./assets/art/gavel.webp" alt="" width="640" height="407"><figcaption><b>The Judge</b>reads all three</figcaption></figure>
       <ul class="at cn-out" id="cnOut"><li class="plate on">Task</li><li class="plate">Decision</li><li class="plate">Note</li><li class="plate">Bug</li></ul>
     </div>
-    <p class="note">Debate lines show the format. The draft-first rule is how Zero's calendar and reminders really work.</p>
   </div>
 </section>
 
@@ -306,21 +302,21 @@
     <div class="copy">
       <small>05 · Build loop</small>
       <h2 id="loopTitle">Zero helps build Zero.</h2>
-      <p class="lede">My own daily use is the backlog. Every complaint goes round the same loop.</p>
+      <p class="lede">My own daily use is the backlog. Every complaint goes around the same loop.</p>
       <ol class="steps">
         <li><b>It breaks.</b><span>I say "save this as a bug" without leaving what I was doing.</span></li>
-        <li><b>Pinned, with evidence.</b><span>Zero attaches the exact error, the tool call and the conversation. The same bug twice merges into one card.</span></li>
+        <li><b>Logged with context.</b><span>Zero attaches the exact error, the tool call, and the conversation. Repeats of the same bug merge into one card.</span></li>
         <li><b>Handed off.</b><span>From the same screen I pass the card to a coding agent, with all of that attached.</span></li>
-        <li><b>Reviewed and sealed.</b><span>I read what changed, the tests run, and only then is the bug closed.</span></li>
+        <li><b>Reviewed and tested.</b><span>I read the diff, run the test suite, and close the bug once it passes.</span></li>
       </ol>
-      <p class="why"><b>The product thinking:</b> bugs, ideas and decisions live in one database, not in my head.</p>
+      <p class="why">Bugs, ideas, and decisions all live in one database instead of scattered notes.</p>
     </div>
     <div class="stage bl" id="bl">
       <div class="at bl-ring" id="blRing" aria-hidden="true"><img loading="lazy" decoding="async" src="./assets/art/hoop.webp" alt=""><img loading="lazy" decoding="async" class="lit" id="blLit" src="./assets/art/hoop.webp" alt=""></div>
       <p class="mv bl-lab plate" data-l="0"><b>1 · It breaks</b></p>
-      <p class="mv bl-lab plate" data-l="1"><b>2 · Pinned</b></p>
+      <p class="mv bl-lab plate" data-l="1"><b>2 · Logged</b></p>
       <p class="mv bl-lab plate" data-l="2"><b>3 · Handed off</b></p>
-      <p class="mv bl-lab plate" data-l="3"><b>4 · Sealed</b></p>
+      <p class="mv bl-lab plate" data-l="3"><b>4 · Closed</b></p>
       <img loading="lazy" decoding="async" class="mv bl-gear" data-g="0" src="./assets/art/gear.webp" alt="" width="640" height="640">
       <img loading="lazy" decoding="async" class="mv bl-gear" data-g="1" src="./assets/art/gear.webp" alt="" width="640" height="640">
       <div class="mv paper bl-ev" data-e="0">the exact error</div>
@@ -331,7 +327,6 @@
       <img loading="lazy" decoding="async" class="mv bl-seal" id="blSeal" src="./assets/art/seal.webp" alt="" width="627" height="640">
       <div class="at bl-count"><div class="bezel"><img loading="lazy" decoding="async" src="./assets/art/bezel.webp" alt="" width="640" height="322"><div class="odo" id="odo" aria-label="1,287"><span><i></i></span><b>,</b><span><i></i></span><span><i></i></span><span><i></i></span></div></div><p>automated tests guard each change</p></div>
     </div>
-    <p class="note">Example bug. The evidence links, the merge of repeats and the test count are real.</p>
   </div>
 </section>
 
@@ -341,7 +336,7 @@
     <div class="copy">
       <small>06 · Trust and cost</small>
       <h2 id="trustTitle">An assistant you can leave running.</h2>
-      <p class="lede">Zero touches my calendar, my home and my code. What it may do on its own was a product decision each time.</p>
+      <p class="lede">Zero touches my calendar, my home, and my code. Every permission was a deliberate call about what it can do alone and what needs my sign-off.</p>
       <ol class="steps">
         <li><b>Asks before it writes.</b><span>Calendar and reminder changes start as a draft. Nothing is saved until I confirm.</span></li>
         <li><b>Data stays home.</b><span>The databases, the memory and the notes live on my own machine.</span></li>
@@ -363,7 +358,7 @@
         <div class="mv paper tr-file" data-f="1">Memory</div>
         <div class="mv paper tr-file" data-f="2">Notes</div>
         <img loading="lazy" decoding="async" class="at tr-box shut" src="./assets/art/strongbox.webp" alt="" width="900" height="596">
-        <p class="at tr-tagline">On my machine. Not in someone else's cloud.</p>
+        <p class="at tr-tagline">Stored locally on my own machine.</p>
       </div>
       <div class="tr-v" data-t="2">
         <div class="at paper tr-url" data-u="0"><small>inside my home network</small>http://192.168.1.20</div>
@@ -387,7 +382,6 @@
         <ul class="at tr-rows"><li>estimated cost per session</li><li>every tool call counted</li><li>a confidence label on each estimate</li></ul>
       </div>
     </div>
-    <p class="note">Example values. The five rules are how Zero is built.</p>
   </div>
 </section>
 
@@ -395,16 +389,16 @@
 <section class="end" id="s-end" aria-labelledby="endTitle">
   <div class="end-in">
     <small>What I learned</small>
-    <h2 id="endTitle">The hard part isn't another model call.</h2>
-    <p class="big">It is deciding what the assistant should do on its own, what it should confirm, and what it should keep visible. Zero made me think like the designer, the engineer and the product owner at once.</p>
+    <h2 id="endTitle">Knowing where autonomy stops.</h2>
+    <p class="big">Building Zero taught me that the real design work is deciding what an assistant can run on its own, what needs a confirmation step, and what has to stay visible when things go wrong.</p>
     <figure class="console-end"><img src="./assets/console.webp" alt="Zero's real Operator Console." width="1200" height="740" loading="lazy"></figure>
     <h3>Decisions and tradeoffs</h3>
     <div class="dec">
-      <article><b>An experiment, not a product demo</b><p>It shows how I think through fuzzy AI problems: what to automate, what to confirm, what to show.</p><span>Tradeoff: some parts are deeper than others.</span></article>
+      <article><b>Draft before writing anything real</b><p>Calendar and reminder changes land as drafts until I confirm, and home automations run as local rules without extra model calls.</p><span>Tradeoff: one extra click when I just want it done.</span></article>
       <article><b>A router before model calls</b><p>Clear requests take a fixed, fast path. The model only handles the open-ended ones.</p><span>Tradeoff: the routing rules need upkeep when a request mixes intents.</span></article>
       <article><b>Three memory stores instead of one chat log</b><p>Hard facts stay checkable in SQL; meaning search finds the rest.</p><span>Tradeoff: more moving parts to keep in sync.</span></article>
     </div>
-    <p class="next"><b>What I'd do next:</b> give people clearer controls over what Zero remembers about them, and tighten the story so it never reads as a pile of features.</p>
+    <p class="next"><b>What I'd do next:</b> add clearer controls to inspect, edit, and forget what Zero remembers, and tighten multi-intent routing when one sentence asks for two things at once.</p>
     <a class="back-end" href="/" data-close>← Back to portfolio</a>
   </div>
 </section>

@@ -4,7 +4,7 @@ window.__WORK = [
     "id": "glyph",
     "name": "Glyph",
     "rest": "A Body for AI",
-    "line": "I built a wearable test bed to see what happens when AI leaves the chat window and becomes something you can wear, move, and build on.",
+    "line": "A wearable test bed built to see what happens when AI leaves the chat window and lives on your wrist.",
     "status": "concept",
     "pic": "assets/work/glyph.webp"
   },
@@ -20,23 +20,23 @@ window.__WORK = [
     "id": "zero-my-ai",
     "name": "Zero",
     "rest": "Second Brain AI Assistant",
-    "line": "Zero talks, chats, remembers people and projects, helps me code, generates images, and turns bugs and feature ideas into a build loop.",
+    "line": "My daily voice-and-chat assistant that remembers people and projects, controls my home, helps me code, and tracks its own bugs.",
     "status": "in-progress",
     "pic": "assets/work/zero-my-ai.webp"
   },
   {
     "id": "familysync-jpmorgan",
     "name": "FamilySync",
-    "rest": "Agentic family coordination with JPMorgan Chase",
-    "line": "An agent that coordinates a family when a child's day changes. It does the legwork; a person approves every handoff.",
+    "rest": "Family Care Coordination with JPMorgan Chase",
+    "line": "An agent that handles logistics when a child's day changes, while a family member approves every handoff.",
     "status": "concept",
     "pic": "assets/work/familysync-jpmorgan.webp"
   },
   {
     "id": "mcdonalds-interaction-design",
     "name": "Squad Up",
-    "rest": "group ordering for McDonald’s",
-    "line": "Group ordering across shared digital touchpoints",
+    "rest": "Group Ordering for McDonald’s",
+    "line": "One shared cart for the whole group, so everyone picks and pays without one person chasing orders.",
     "status": "concept",
     "pic": "assets/work/mcdonalds-interaction-design.webp"
   },
@@ -44,7 +44,7 @@ window.__WORK = [
     "id": "surya",
     "name": "Surya",
     "rest": "Kinetic Wall Timepiece",
-    "line": "A kinetic wall-mounted timepiece that represents my family across global time zones, opening and closing as they wake and sleep.",
+    "line": "A kinetic wall clock built for my family across time zones. Each flower opens as they wake up and closes as they sleep.",
     "status": "shipped",
     "pic": "assets/books/surya.webp"
   },
@@ -52,7 +52,7 @@ window.__WORK = [
     "id": "solopump",
     "name": "SoloPump",
     "rest": "One-Handed Liquid Dispenser",
-    "line": "An automated drink dispensing machine that pours measured drinks or shots, with manual control and a web interface to adjust output.",
+    "line": "A one-handed dispenser that pours a measured shot or drink, with a button on the unit and a simple web UI to set the size.",
     "status": "shipped",
     "pic": "assets/work/solopump.webp"
   },
@@ -76,7 +76,7 @@ window.__WORK = [
     "id": "plotter",
     "name": "Plotter",
     "rest": "Speech-to-Draw Machine",
-    "line": "A DIY plotter that turns spoken words into plotted drawings by converting speech to text, then text to vector strokes and G-code.",
+    "line": "A DIY plotter that turns spoken words into ink drawings: speech to text, text to strokes, strokes to G-code.",
     "status": "shipped",
     "pic": "https://i.ibb.co/v6nVSTw9/IMG-8392-2.jpg"
   },

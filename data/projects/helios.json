@@ -5,72 +5,70 @@
         "oneLiner": "A 3D-printed lamp. Turn the ring by hand and eight spur gears change the light."
     },
     "context": {
-        "text": "Smart lighting has optimized control but removed interaction. Most lamps are reduced to sliders, presets, or voice commands. I wanted to design a lamp where changing light felt intentional and physical, something you engage with using your hands, not an app. The constraint was to make the mechanism visible, understandable, and satisfying rather than hidden."
+        "text": "Most smart lamps are controlled from an app or a speaker. I wanted a lamp you adjust with your hands, with the whole gear train out in the open so turning the ring visibly changes the light."
     },
     "build": {
         "bullets": [
-            "Fully 3D-printed mechanical lamp body",
-            "Ring gear with eight interlinked spur gears",
-            "Manual rotary input for controlling light behavior",
-            "Integrated LED light source",
-            "Gear-driven linkage translating rotation into light modulation",
-            "Modular print design requiring minimal supports",
-            "CAD files and print-optimized part geometry"
+            "3D-printed lamp body sized to the edge of my print bed, with parts designed to print without supports",
+            "Outer ring gear driving eight interlinked spur gears around the shade",
+            "Manual rotary turn on the ring to open and close the shade petals and change the light",
+            "Internal smart lamp bulb inside the printed shade",
+            "CAD files and print-ready STL parts shared on Thingiverse and GitHub"
         ]
     },
     "decisions": [
         {
             "decision": "Manual mechanical control vs electronic dimming",
-            "why": "Preserved tactile feedback and physical effort as part of the experience.",
-            "tradeoff": "Less precise control compared to digital dimming. Not wireless."
+            "why": "Turning the gear train by hand makes adjusting the light physical.",
+            "tradeoff": "The lamp itself has no wireless control. You adjust it by hand, though a smart bulb can sit inside."
         },
         {
             "decision": "Ring gear architecture vs linear linkage",
-            "why": "Allowed synchronized, expressive motion across multiple elements.",
-            "tradeoff": "Increased print time and alignment complexity."
+            "why": "One outer ring moves all eight gears together in sync.",
+            "tradeoff": "Longer print times and tighter alignment tolerances across the ring."
         },
         {
             "decision": "3D printing vs off-the-shelf components",
-            "why": "Enabled full control over form, scale, and mechanical behavior.",
-            "tradeoff": "Iteration speed depended on print cycles."
+            "why": "I could tune every tooth profile, fit, and dimension myself.",
+            "tradeoff": "Every tolerance fix meant waiting on another print."
         }
     ],
     "review": {
         "worked": [
-            "Gear-driven motion made interaction slow, deliberate, and satisfying.",
-            "Print-first design reduced assembly complexity."
+            "Turning the outer ring drives all eight gears smoothly once the tolerances are dialed in.",
+            "Designing parts to print without supports kept assembly straightforward."
         ],
         "didnt": [
-            "Small tolerance errors amplified across the gear train and required multiple iterations."
+            "Small tolerance errors compounded across the gear train and took several reprints to fix."
         ]
     },
     "outcome": {
         "status": "shipped",
-        "text": "Helios resulted in a fully functional kinetic lamp where light is shaped through motion rather than settings.",
+        "text": "Helios is a working 3D-printed kinetic lamp where you shape the light by turning the gear ring by hand.",
         "proof": "https://www.instagram.com/p/DDqweMUT021/",
         "blocker": ""
     },
     "reflection": {
-        "text": "Helios reinforced that physical resistance, motion, and visibility can make everyday interactions feel intentional."
+        "text": "Putting the gears in plain sight made a small everyday motion, turning down a lamp, something you actually want to touch."
     },
     "themeColor": "amber",
     "icon": "layers",
     "skills": [
         {
             "label": "3D Printing",
-            "description": "Design for additive manufacturing."
+            "description": "Support-free parts tuned to printer tolerances."
         },
         {
             "label": "CAD / Mechanical Design",
-            "description": "Complex gear train and linkage geometry."
+            "description": "Ring gear and eight-gear train geometry."
         },
         {
             "label": "Kinetic Mechanisms",
-            "description": "Translating input torque into synchronized motion."
+            "description": "Turning manual rotation into synchronized shade movement."
         },
         {
             "label": "Product Design",
-            "description": "Integrating function, form, and tactile user experience."
+            "description": "Physical form and tactile interaction in one build."
         }
     ],
     "heroImage": "/images/helios.jpg"
