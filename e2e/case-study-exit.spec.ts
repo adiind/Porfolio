@@ -33,7 +33,7 @@ type Layout = { exits: Exit[]; overlaps: Overlap[] } | null;
  */
 function readLayout(): Layout {
   const CONTROLS = 'a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=tab]';
-  const EXIT = /^(close\b|back to portfolio\b|back$)/i;
+  const EXIT = /^(close\b|back to the mat\b|back to portfolio\b|back$)/i;
   type B = { x: number; y: number; w: number; h: number };
   const cut = (a: B, b: B): B => {
     const x = Math.max(a.x, b.x);
@@ -211,10 +211,21 @@ const KNOWN_FAILURES: { id: string; width?: number; test: 'exit' | 'escape'; why
     why: 'Squad Up story: after scrolling, its "Full case study" link (top left, inside the iframe) sits under the Back pill',
   },
   {
-    id: 'mcdonalds-interaction-design', test: 'escape',
+    id: 'mcdonalds-interaction-design', width: 390, test: 'escape',
     why: 'Squad Up story: once a click puts focus inside the iframe, Escape does nothing (unlock.js only listens during its intro)',
   },
 ];
+
+/** Same Squad Up Escape bug, but at 1440 it depends on timing: it passed 1 in 4 runs on ebc8ae48 and 2 in 4 on 6942d9c2
+ *  (2026-12-05), so neither "pass" nor "expected to fail" holds. Skipped until the page owner fixes unlock.js. */
+const RANDOM: { id: string; width: number; test: 'exit' | 'escape'; why: string }[] = [
+  {
+    id: 'mcdonalds-interaction-design', width: 1440, test: 'escape',
+    why: 'Squad Up story: Escape after a click inside the iframe works only some of the time (unlock.js intro timing)',
+  },
+];
+const randomFailure = (id: string, width: number, kind: 'exit' | 'escape') =>
+  RANDOM.find((f) => f.id === id && f.test === kind && f.width === width)?.why;
 const knownFailure = (id: string, width: number, kind: 'exit' | 'escape') =>
   KNOWN_FAILURES.find((f) => f.id === id && f.test === kind && (f.width === undefined || f.width === width))?.why;
 
@@ -241,6 +252,8 @@ for (const viewport of VIEWPORTS) {
       });
 
       test(`/work/${id}: Escape goes home, on arrival and after a click in the story`, async ({ page, context }) => {
+        const random = randomFailure(id, viewport.width, 'escape');
+        test.skip(Boolean(random), random);
         const known = knownFailure(id, viewport.width, 'escape');
         test.fail(Boolean(known), known);
         await openCaseStudy(page, id);
