@@ -43,7 +43,7 @@ const radarOrigin = new Vector3(CROSS_X, MAIN_Y, 0);
 /** the no-offer zone: a circle on the mat (radius in table units) around the first customer and the house next to it */
 const zone = { x: (originalHome.x + nextDoor.x) / 2, y: (originalHome.y + nextDoor.y) / 2, r: .74 };
 
-/** The rider: Adi's approved Tripo model, slimmed from 221,000 to 40,000 triangles (it is drawn about 60 px tall). */
+/** The rider: Adi's approved Tripo model, simplified and meshopt-compressed (18.5k triangles, 512px WebP maps; drawn ~60 px tall). */
 const RIDER_MODEL = '/images/mat/food-rescue/rider.glb';
 
 export function createRescueScene(parent: Group, bagModel: Group, invalidate: () => void, reduced: boolean) {
@@ -376,10 +376,16 @@ export function createRescueScene(parent: Group, bagModel: Group, invalidate: ()
   const riderMarker = block(heading, red, .105, .17, .071, 0, 0, .07, .027);
   const markerStripe = block(heading, cream, .08, .025, .014, 0, .024, .111, .006);
   let disposed = false;
-  // The rider's model (782 KB) is fetched the first time Food Rescue is opened, never with the page. Until it is in,
-  // and if it never arrives, the red marker above stands for the rider.
+  // The rider's model (~180 KB meshopt-compressed) is fetched the first time Food Rescue is opened, never with the page.
+  // Until it is in, and if it never arrives, the red marker above stands for the rider.
   let riderAsked = false;
-  const loadRider = () => { if (riderAsked) return; riderAsked = true; void import('three/examples/jsm/loaders/GLTFLoader.js').then(({ GLTFLoader }) => new GLTFLoader().loadAsync(RIDER_MODEL)).then(({ scene }) => {
+  const loadRider = () => { if (riderAsked) return; riderAsked = true; void Promise.all([
+    import('three/examples/jsm/loaders/GLTFLoader.js'),
+    import('three/examples/jsm/libs/meshopt_decoder.module.js'),
+  ]).then(async ([{ GLTFLoader }, { MeshoptDecoder }]) => {
+    await MeshoptDecoder.ready;
+    return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(RIDER_MODEL);
+  }).then(({ scene }) => {
     const seen = new Set<object>();
     scene.traverse(object => {
       if (!(object instanceof Mesh)) return;
@@ -416,7 +422,7 @@ export function createRescueScene(parent: Group, bagModel: Group, invalidate: ()
     map.colorSpace = SRGBColorSpace;
     map.minFilter = LinearMipmapLinearFilter;
     map.generateMipmaps = true;
-    map.anisotropy = 16;
+    map.anisotropy = 8;
     return map;
   };
   const pieces: { use(narrow: boolean): void }[] = [];

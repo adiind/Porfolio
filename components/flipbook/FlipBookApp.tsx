@@ -333,9 +333,8 @@ async function loadStage(active: FlipBook, windowWidth = 1440, holdGreeting = fa
       });
     });
   }
-  // Self's lockbox (its layers draw it, lib/mat/self/selfPlay.ts): an unseen prop over its footprint, for clicks (a
-  // cut-out, its shadow from its empty picture: otherwise the engine lays a card's dark slab under the box, like a tray)
-  const selfBox = { id: SELF_ID, image: selfTarget(), ...at(SELF_AT.x, SELF_AT.y), w: SELF_BLOCK * 1.06, h: SELF_BLOCK * 1.06, radius: 0.03, cutout: true, alphaShadow: true };
+  // Self's lockbox (its layers draw it, lib/mat/self/selfPlay.ts): an unseen prop over its footprint, for clicks
+  const selfBox = { id: SELF_ID, image: selfTarget(), ...at(SELF_AT.x, SELF_AT.y), w: SELF_BLOCK * 1.06, h: SELF_BLOCK * 1.06, radius: 0.03, cutout: true, noShadow: true };
   // Adi's three human-centered design case studies (FamilySync with JPMorgan Chase, Squad Up for McDonald's, P&G hair care
   // packaging) lie on the mat as three clipboards, side by side and a little over one another, where the design poster
   // was. A click on one opens its case study: there is no close-up and nothing is dealt (lib/mat/designClipboards.ts).
@@ -356,12 +355,12 @@ async function loadStage(active: FlipBook, windowWidth = 1440, holdGreeting = fa
   // (an empty click target: the tablet itself is built in 3D on it, lib/mat/botTabletLayer.ts)
   const bot: StageSpec['props'] = [{
     id: BOT_TABLET.id, image: botTabletTarget(), ...at(BOT_TABLET.lay.x, BOT_TABLET.lay.y),
-    w: BOT_TABLET.lay.w / px, h: (BOT_TABLET.lay.w * BOT_TABLET.aspect) / px, radius: 0, cutout: true, alphaShadow: true,
+    w: BOT_TABLET.lay.w / px, h: (BOT_TABLET.lay.w * BOT_TABLET.aspect) / px, radius: 0, cutout: true, noShadow: true,
   }];
   // the books' tray (its layer draws it, lib/mat/bookTrayLayer.ts): an unseen prop over its footprint, for clicks and fades
   const foot = trayFootFor();
   const trayAt = at(TRAY_AT.x, TRAY_AT.y);
-  const tray = { id: TRAY_ID, image: trayTarget(), x: trayAt.x - foot.dy * Math.sin(TRAY_TURN), y: trayAt.y + foot.dy * Math.cos(TRAY_TURN), w: foot.w, h: foot.h, radius: 0, cutout: true, alphaShadow: true };
+  const tray = { id: TRAY_ID, image: trayTarget(), x: trayAt.x - foot.dy * Math.sin(TRAY_TURN), y: trayAt.y + foot.dy * Math.cos(TRAY_TURN), w: foot.w, h: foot.h, radius: 0, cutout: true, noShadow: true };
 
   // the words, laid on the mat (their typefaces are the 'first' ones, loaded above): drawn once, here, for this window's width
   const photo = STAGE_POSTERS.find((poster) => poster.id === 'photo') ?? { x: 91, y: 192, w: 187, h: 198 };
@@ -375,11 +374,10 @@ async function loadStage(active: FlipBook, windowWidth = 1440, holdGreeting = fa
   const pieces = GITHUB_YEAR ? words.props.map((prop) => (prop.id === GITHUB_ID ? { ...prop, cutout: true, alphaShadow: true } : prop)) : words.props;
   // the rider's bag lies where the Zomato card was; this invisible, bag-sized prop is what a click on it lands on
   const bagSlot = { x: ZOMATO_LOOK.x + ZOMATO_LOOK.w / 2, y: ZOMATO_LOOK.y + ZOMATO_LOOK.h / 2 + 34 };
-  const bag = { id: ZOMATO_ID, image: bagTarget(), ...at(bagSlot.x, bagSlot.y - 50), w: 0.8, h: 1.2, radius: 0.05 };
-  // the presentations stack (its layer draws it): an unseen prop the size of the stack and its clip, for clicks and the
-  // fly-down (a cut-out, its shadow from its empty picture: otherwise the engine lays a card's dark slab under it)
-  const snapdealBag = { id: SNAPDEAL_ID, image: snapdealTarget(), ...at(SNAPDEAL_AT.x, SNAPDEAL_AT.y), w: MAILER.w, h: MAILER.h, radius: 0.03, turn: SNAPDEAL_AT.turn, cutout: true, alphaShadow: true };
-  const handouts = { id: HANDOUTS_ID, image: handoutsTarget(), ...at(HANDOUTS_AT.x, HANDOUTS_AT.y), w: 0.74, h: 0.6, radius: 0.01, turn: HANDOUTS_AT.turn, cutout: true, alphaShadow: true };
+  const bag = { id: ZOMATO_ID, image: bagTarget(), ...at(bagSlot.x, bagSlot.y - 50), w: 0.8, h: 1.2, radius: 0.05, noShadow: true };
+  // the presentations stack (its layer draws it): an unseen prop the size of the stack and its clip, for clicks and the fly-down
+  const snapdealBag = { id: SNAPDEAL_ID, image: snapdealTarget(), ...at(SNAPDEAL_AT.x, SNAPDEAL_AT.y), w: MAILER.w, h: MAILER.h, radius: 0.03, turn: SNAPDEAL_AT.turn, cutout: true, noShadow: true };
+  const handouts = { id: HANDOUTS_ID, image: handoutsTarget(), ...at(HANDOUTS_AT.x, HANDOUTS_AT.y), w: 0.74, h: 0.6, radius: 0.01, turn: HANDOUTS_AT.turn, cutout: true, noShadow: true };
   return {
     greeting: words.greeting,
     props: [...posters, selfBox, ...clipboards, soundRecord, ...bot, bag, snapdealBag, handouts, ...story, tray, ...pieces].map(withShadowHeight),
@@ -835,14 +833,14 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   }, [debug, fallback, reducedMotion, stageSpec, staged]);
   useEffect(() => () => { trayRef.current?.remove(); trayRef.current = null; }, []);
 
-  // The GitHub card's opened print: built once the stage is laid and its few pictures are in (the tools' marks and the
+  // The GitHub card's opened print: built once the room is lit and its few pictures are in (the tools' marks and the
   // three flags' screenshots), on the card's own spot. It hides the stage's card while it holds it (an empty picture).
   useEffect(() => {
     const engine = engineRef.current;
     const canvas = canvasRef.current;
     const target = stageSpec?.props.find((prop) => prop.id === GITHUB_ID);
     const year = GITHUB_YEAR;
-    if (!staged || fallback || !engine || !canvas || !target || !year) return undefined;
+    if (!staged || !lit || fallback || !engine || !canvas || !target || !year) return undefined;
     const card = target.image as HTMLCanvasElement;
     if (githubRef.current?.engine === engine && githubRef.current.card === card) return undefined;
     let gone = false;
@@ -868,7 +866,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       if (debug) (window as unknown as { __github?: unknown }).__github = { get layer() { return layer; } };
     }, () => undefined);
     return () => { gone = true; };
-  }, [debug, fallback, reducedMotion, stageSpec, staged]);
+  }, [debug, fallback, lit, reducedMotion, stageSpec, staged]);
   useEffect(() => () => { githubRef.current?.remove(); githubRef.current = null; }, []);
 
   // At the opened GitHub card: a click on its count opens the repository in a new tab (the engine never sees it, so it is

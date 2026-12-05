@@ -24,9 +24,10 @@ import { createRescueScene } from './rescueScene';
 import { createRescueDesk } from './rescueDesk';
 import { NARROW, NARROW_BELOW_ASPECT, WIDE } from './rescueLayout';
 
-/** The bag's own pictures (public/images/mat/zomato), and Food Rescue's paper bag and offer (shared with the old card). */
-const BAG_PICTURES = [
-  '/images/mat/zomato/wordmark.webp', '/images/mat/zomato/homepage.webp', '/images/mat/zomato/friends.webp', '/images/mat/zomato/eternal.webp',
+/** The bag's own exterior mark (needed before the room lights up), and the interior pictures (fetched once lit or opened). */
+const BAG_EXTERIOR = '/images/mat/zomato/wordmark.webp';
+const BAG_INTERIOR = [
+  '/images/mat/zomato/homepage.webp', '/images/mat/zomato/friends.webp', '/images/mat/zomato/eternal.webp',
   '/images/mat/food-rescue/bag.webp', '/images/mat/food-rescue/offer.webp',
 ] as const;
 
@@ -144,8 +145,9 @@ const loadImage = (src: string) => {
   });
   asked.set(src, p); return p;
 };
-/** Start fetching the bag's pictures (the layer waits for the same ones), e.g. while the rest of the stage loads. */
-export const preloadZomatoBag = () => Promise.all(BAG_PICTURES.map(loadImage));
+/** Start fetching only the bag's exterior mark while the stage loads; interior assets load after the room is lit or on open. */
+export const preloadZomatoBag = () => loadImage(BAG_EXTERIOR);
+const loadBagInterior = () => Promise.all(BAG_INTERIOR.map(loadImage));
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const easeIO = (k: number) => { k = clamp01(k); return k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; };
 const easeOut = (k: number) => 1 - (1 - clamp01(k)) ** 3;
@@ -208,6 +210,10 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
   let built = false;
   const later: Array<() => void> = [];
   let laterAsked = false;
+  let interiorLoaded = false;
+  let interiorFetching = false;
+  let interiorReady: ((pictures: HTMLImageElement[]) => void) | null = null;
+  let markImg: HTMLImageElement | null = null;
   // (each of these holds the page for a moment: they wait until the visitor has let go of it, lib/flipbook/quiet.ts.
   // A click on the bag before they are done builds them there and then, buildAll.)
   const idle = (fn: () => void) => whenQuiet(fn, 8000);
@@ -217,6 +223,18 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
   const BAG_STILL_MS = 1000;
   const buildSoon = () => { if (!later.length) return; whenStill(() => { if (!ctx) return; later.shift()?.(); buildSoon(); }, BAG_STILL_MS); };
   const buildAll = () => { while (ctx && later.length) later.shift()!(); };
+  const ensureInterior = (urgent: boolean) => {
+    if (interiorLoaded || interiorFetching || !ctx || !markImg) return;
+    interiorFetching = true;
+    void loadBagInterior().then((pics) => {
+      interiorFetching = false;
+      if (!ctx || interiorLoaded) return;
+      interiorLoaded = true;
+      interiorReady?.(pics);
+      if (urgent || state !== 'rest') { buildAll(); ctx.invalidate(); }
+      else buildSoon();
+    }).catch(() => { interiorFetching = false; });
+  };
   let resolveReady!: () => void;
   const ready = new Promise<void>((r) => { resolveReady = r; });
 
@@ -361,9 +379,9 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
   const attach = (c: MatLayerContext) => {
     ctx = c;
     // (built in a quiet moment of its own, not inside whatever task the last picture arrived in)
-    void preloadZomatoBag().then((pictures) => new Promise<typeof pictures>((ok) => idle(() => ok(pictures)))).then(([mark, home, friends, eternal, paperBag, offerReal]) => {
-      const rescueArt = { bag: paperBag, offer: offerReal };
+    void preloadZomatoBag().then((mark) => new Promise<HTMLImageElement>((ok) => idle(() => ok(mark)))).then((mark) => {
       if (!ctx) return;
+      markImg = mark;
       const U = 1400; // canvas pixels per table unit for printed things
       /* the bag: Adi's red rider bag (reference/BAG-SPEC.md): a square-footprint padded box, rounded all over, black piping on every
          edge, a lid whose front flap hangs over the top of the front, its zip round the lid's left, front and right, a strap and buckle */
@@ -447,8 +465,10 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
         group.add(addShadow(bagCaster, 1.0));
       }
 
-      /* the things that come out of the bag: made a piece at a time once the room is lit (or all at once when the bag is
-         picked up first), so the opening's light never waits on them; each is some tens of milliseconds of drawing */
+      /* the things that come out of the bag: their 5 interior images are fetched once the room is lit or on open,
+         and made a piece at a time so the opening's light never waits on them */
+      interiorReady = ([home, friends, eternal, paperBag, offerReal]) => {
+      const rescueArt = { bag: paperBag, offer: offerReal };
       const addItem = (id: ItemId, root: Group, w: number, d: number, h: number, rest: Item['rest'], stackZ: number, extra: Partial<Item> = {}) => {
         const it: Item = { id, root, w, d, h, rest, stackZ, open: 0, openTarget: 0, out: 0, casters: [caster(), caster()], ...extra };
         it.casters[1].on = false;
@@ -632,11 +652,12 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
         const root = new Group(); root.add(p);
         addItem('photo', root, w, h2, 0.003, { x: -0.5, y: -0.5, turn: 5 }, 0.34);
       });
+      };
       c.scene.add(group);
       group.visible = false;
       built = true;
-      // (picked up before its pictures were in: everything is made now)
-      if (state !== 'rest') buildAll();
+      // (picked up before its exterior mark was in: fetch and build everything now)
+      if (state !== 'rest') ensureInterior(true);
       findProp();
       c.invalidate();
       resolveReady();
@@ -767,7 +788,7 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
   const update = (dt: number, camera: PerspectiveCamera): boolean => {
     lastCamera = camera;
     if (!ctx || !built) return false;
-    if (!laterAsked && later.length && ctx.dawn.value >= 1) { laterAsked = true; buildSoon(); }
+    if (!laterAsked && ctx.dawn.value >= 1) { laterAsked = true; whenStill(() => ensureInterior(false), BAG_STILL_MS); }
     // (the stage laid out again, e.g. for another live book, builds its meshes anew)
     if (!propMesh || !propMesh.parent) findProp();
     if (!propMesh) return false;
@@ -894,7 +915,7 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
     });
     shadowMeshes.forEach((s) => {
       const u = s.mat.uniforms;
-      u.uC.value = new Vector2(group.position.x + s.caster.c.x, group.position.y + s.caster.c.y);
+      (u.uC.value as Vector2).set(group.position.x + s.caster.c.x, group.position.y + s.caster.c.y);
       u.uAng.value = s.caster.ang; u.uHalf.value = s.caster.half; u.uR.value = s.caster.r;
       u.uB.value = s.caster.base; u.uT.value = Math.max(s.caster.base + 0.002, s.caster.top);
       u.uAlpha.value = s.caster.on ? away : 0;
@@ -943,6 +964,7 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
     itemView(id: ItemId | null, open = 0, zoom = 1, pitch = 0.3) { dbgItem = id ? { id, open, zoom, pitch } : null; ctx?.invalidate(); },
     frontView(c: number | null = 0.9, elev = 0.27, zoom = 1) { dbg = c === null ? null : { clock: c, elev, zoom }; ctx?.invalidate(); },
     arrive() {
+      ensureInterior(true);
       buildAll();
       rescueScene?.close(); rescueDesk?.close();
       dbg = null; state = 'in'; clock = 0; opened = null; camNow.valid = false; follow = 0;

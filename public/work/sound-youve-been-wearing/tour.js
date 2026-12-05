@@ -63,7 +63,7 @@ export async function post(ctx, play) {
 
   // the making-of things (sketchbook, team render, keys bowl, the wired back, expo tablet)
   video = document.createElement('video');
-  Object.assign(video, { src: 'media/video/expo.mp4', muted: true, loop: true, playsInline: true, preload: 'auto' });
+  Object.assign(video, { src: 'media/video/expo.mp4', muted: true, loop: true, playsInline: true, preload: 'none' });
   video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
   // the rack keys carry a back-reference in userData that clone() can't copy: clone with it lifted off
   const cleanClone = (o) => { const saved = []; o.traverse((m) => { saved.push([m, m.userData]); m.userData = {}; }); const c = o.clone(true); saved.forEach(([m, u]) => (m.userData = u)); c.visible = true; c.traverse((m) => (m.visible = true)); return c; };

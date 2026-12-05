@@ -3,8 +3,8 @@
 // app), a key only plays in the record of its own colour; in any other record it is rejected and that bar goes red.
 // Audio: the Layer Mixer's Tone.js engine and its 15 stems (copied from ~/dpi-3d-page, which ported them).
 import { Engine } from './audio.js';
-import { FontLoader } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+import { loadFont3D } from './matsigns.js';
 import { LAYERS, LOOP_SECONDS, layerForRecord } from './layers.js';
 import { addTeammates } from './teammates.js';
 
@@ -91,23 +91,30 @@ export async function setup(C) {
 
   /* ---------- 15 keys: three per colour, all the same shape as that colour's real key; the row says which take ---------- */
   const keys = [];
+  const sharedFlangeGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.004, 32); sharedFlangeGeo.rotateX(Math.PI / 2);
+  const sharedShaftGeo = new THREE.CylinderGeometry(0.0165, 0.0165, 0.095, 28); sharedShaftGeo.rotateX(Math.PI / 2);
+  const sharedRingGeo = new THREE.TorusGeometry(0.0085, 0.0011, 8, 28);
   cols.forEach((sp, c) => {
     const base = sp.r.key, layer = layerForRecord(sp.r.id);
+    const sharedPaintMap = paintTex(base.color, 3 + sp.i);
+    sharedPaintMap.wrapS = sharedPaintMap.wrapT = THREE.RepeatWrapping;
+    sharedPaintMap.repeat.set(1 / base.size, 1 / base.size);
+    sharedPaintMap.offset.set(.5, .5);
+    const sharedPaint = new THREE.MeshStandardMaterial({ map: sharedPaintMap, roughness: .7 });
+    const sharedCoilGeo = new THREE.TubeGeometry(new CoilCurve(-0.013, 0.085 + sp.i * 0.004, 0.012, 0.016, 52, 0.005), 780, 0.0016, 6, false);
     for (let take = 0; take < 3; take++) {
       const size = base.size, Rk = size / 2, seed = take === 0 ? 7 + sp.i * 13 : 211 + sp.i * 17 + take * 29;
       const key = new THREE.Group(); key.name = `Key_${sp.r.id}_take${take + 1}`;
       const fam = FAMILY[sp.r.id];
       const { sh, slotY } = take === 0 ? keyOutline(base.shape, Rk, seed) : variantPoints(THREE, fam, VARIANT[fam][take - 1], Rk);
-      const paint = new THREE.MeshStandardMaterial({ map: paintTex(base.color, 3 + sp.i), roughness: .7 });
-      paint.map.wrapS = paint.map.wrapT = THREE.RepeatWrapping; paint.map.repeat.set(1 / size, 1 / size); paint.map.offset.set(.5, .5);
-      key.add(new THREE.Mesh(slab(sh, 0.005, 0.0007), [paint, M.burnt]));
+      key.add(new THREE.Mesh(slab(sh, 0.005, 0.0007), [sharedPaint, M.burnt]));
       const shaftM = base.shaft === 'blue' ? M.pla : M.shaftBlack;
-      const flange = cyl(0.025, 0.004, shaftM, 40); flange.position.z = -0.007; key.add(flange);
-      const shaft = cyl(0.0165, 0.095, shaftM, 40); shaft.position.z = -0.009 - 0.0475; key.add(shaft);
+      const flange = new THREE.Mesh(sharedFlangeGeo, shaftM); flange.position.z = -0.007; key.add(flange);
+      const shaft = new THREE.Mesh(sharedShaftGeo, shaftM); shaft.position.z = -0.009 - 0.0475; key.add(shaft);
       board.add(key);
       const band = new THREE.Group(); band.name = `${key.name}_Wristband`;
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0085, 0.0011, 10, 40), M.ring); ring.rotation.y = Math.PI / 2; ring.position.set(0, -0.006, -0.0025); band.add(ring);
-      const coil = new THREE.Mesh(new THREE.TubeGeometry(new CoilCurve(-0.013, 0.085 + sp.i * 0.004, 0.012, 0.016, 52, 0.005), 900, 0.0016, 6, false), M.coil);
+      const ring = new THREE.Mesh(sharedRingGeo, M.ring); ring.rotation.y = Math.PI / 2; ring.position.set(0, -0.006, -0.0025); band.add(ring);
+      const coil = new THREE.Mesh(sharedCoilGeo, M.coil);
       coil.position.z = 0.002; band.add(coil); board.add(band);
       shadowAll(key); shadowAll(band);
       // rack pose: shaft pushed through its hole in the plate, painted face to the front (the wristband only shows once picked up)
@@ -319,7 +326,7 @@ export async function setup(C) {
   course.position.set(0.5, 0, 0.7); course.rotation.y = -0.22;
   { const BW = 0.72, BD = 0.17;
     const base = new THREE.Mesh(new RoundedBoxGeometry(BW, 0.022, BD, 3, 0.006), M.ply); base.position.set(0, 0.011, 0); course.add(base);
-    const font = new FontLoader().parse(await (await fetch('./vendor/three/fonts/helvetiker_bold.typeface.json')).json());
+    const font = await loadFont3D('./vendor/three/fonts/helvetiker_bold.typeface.json');
     const navy = new THREE.MeshStandardMaterial({ color: '#16204a', roughness: .55 });
     const tg = new TextGeometry('DPI', { font, size: 0.085, depth: 0.03, curveSegments: 10, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.002, bevelSegments: 3 });
     tg.computeBoundingBox(); const bb = tg.boundingBox; tg.translate(-(bb.max.x + bb.min.x) / 2, 0, 0);
@@ -378,6 +385,7 @@ export async function setup(C) {
 
   /* ---------- per frame ---------- */
   let last = performance.now();
+  const _slot = new THREE.Vector3();
   function frame(t) {
     const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
     for (const sp of spinners) {
@@ -387,7 +395,6 @@ export async function setup(C) {
       // the record's label glows while a key is carried over it
       if (sp.label) { sp.label.material.emissive.set(sp.r.key.color); sp.label.material.emissiveIntensity = drag && drag.moved && hover === sp ? 0.35 + 0.15 * Math.sin(t * 8) : 0; }
     }
-    const q = new THREE.Quaternion(), slot = new THREE.Vector3();
     for (const k of keys) {
       if (!k.drag) {
         let pos, quat;
@@ -411,8 +418,8 @@ export async function setup(C) {
       // length when the key is picked up, and is full length in a record
       k.len += ((k.socket || k.drag || k.tw ? 1 : 0.22) - k.len) * Math.min(1, dt * 10);
       k.shaft.scale.z = k.len; k.shaft.position.z = -0.009 - 0.0475 * k.len;
-      slot.set(0, k.slotY * k.sc, 0).applyQuaternion(k.key.quaternion).add(k.key.position);
-      k.band.position.copy(slot);
+      _slot.set(0, k.slotY * k.sc, 0).applyQuaternion(k.key.quaternion).add(k.key.position);
+      k.band.position.copy(_slot);
       if ((k.socket || !k.drag) && !k.tw && !k.drag) k.band.quaternion.identity(); else k.band.quaternion.copy(k.key.quaternion);
     }
     // LED bars, as on the board: lit in the record's colour while its layer plays, red when the key is wrong

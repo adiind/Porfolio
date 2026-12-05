@@ -5,8 +5,6 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const q = new URLSearchParams(location.search);
 const VIEW = q.get('view') || 'hero';          // hero | 01 | 02 | 03 | front | glb
@@ -20,8 +18,8 @@ const CAMS = await (await fetch('./cameras.json')).json();
 const B = P.board;
 
 /* ---------------- renderer, scene ---------------- */
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(q.has("dpr") ? +q.get("dpr") : 2);   // always draw at 2x: on a 1x screen this supersamples, so thin edges (coils, grid, LED dots) stay smooth
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(q.has("dpr") ? +q.get("dpr") : 2); // 2x even on 1x screens keeps coils, grid, LED dots smooth
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.VSMShadowMap;
 renderer.toneMapping = THREE.NeutralToneMapping;
@@ -32,8 +30,13 @@ renderer.setSize(W0, H0);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#080b1a');
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+{
+  const envScene = new RoomEnvironment();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+  envScene.dispose();
+  pmrem.dispose();
+}
 scene.environmentIntensity = 0.45;
 
 // soft studio light: a big sky fill (the blue mat bounces blue up), one warm key from upper right-front
@@ -348,7 +351,7 @@ if (!PLAY) spinners.forEach((sp) => {
   // the split ring and wristband hang from the slot; they keep hanging down while the key turns
   const band = new THREE.Group(); band.name = `Key_${id}_Wristband`;
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0085, 0.0011, 10, 40), M.ring); ring.rotation.y = Math.PI / 2; ring.position.set(0, -0.006, -0.0025); band.add(ring);
-  const coil = new THREE.Mesh(new THREE.TubeGeometry(new CoilCurve(-0.013, 0.085 + sp.i * 0.004, 0.012, 0.016, 52, 0.005), 1400, 0.0016, 6, false), M.coil);
+  const coil = new THREE.Mesh(new THREE.TubeGeometry(new CoilCurve(-0.013, 0.085 + sp.i * 0.004, 0.012, 0.016, 52, 0.005), 780, 0.0016, 6, false), M.coil);
   coil.position.z = 0.002; coil.name = 'Coil'; band.add(coil);
   board.add(band);
   keys.push({ key, band, sp, slotY, out: 0 });
@@ -380,8 +383,9 @@ shadowAll(board);
 board.traverse((o) => { if (o.isSprite) o.castShadow = false; });
 scene.add(board);
 
-/* ---------------- GLB export / reload ---------------- */
+/* ---------------- GLB export / reload (lazy-loaded on demand) ---------------- */
 async function exportGLB() {
+  const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
   const hidden = []; board.traverse((o) => { if (o.userData.sceneOnly && o.visible) { o.visible = false; hidden.push(o); } });
   const ab = await new GLTFExporter().parseAsync(board, { binary: true, onlyVisible: true });
   hidden.forEach((o) => (o.visible = true));
@@ -391,6 +395,7 @@ window.exportGLB = async () => { const ab = await exportGLB(); let s = ''; const
 document.getElementById('dl').onclick = async () => { const ab = await exportGLB(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ab], { type: 'model/gltf-binary' })); a.download = 'sound-youre-wearing.glb'; a.click(); };
 if (VIEW === 'glb') {
   board.visible = false;
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
   const g = await new GLTFLoader().loadAsync('./out/sound-youre-wearing.glb');
   shadowAll(g.scene); scene.add(g.scene);
 }

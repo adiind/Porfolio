@@ -26,6 +26,7 @@ import {
 import type { MatLayer, MatLayerContext } from '../flipbook/matLayer';
 import { PerspectiveCamera } from 'three';
 import { END, CLOSE_SPEED, between, flow, glide } from './handoutsStory';
+import { whenStill } from '../flipbook/quiet';
 
 const CM = 1 / 38;
 export const SHEET = { w: 27.94 * CM, h: 21.59 * CM } as const;
@@ -241,7 +242,7 @@ function handle(reach: number): BufferGeometry {
     else { const a = ((t - 0.38) / 0.24) * Math.PI; x = -half * Math.cos(a); d = 1 + 0.08 * Math.sin(a); }
     pts.push(new Vector3(x, d * reach, 0));
   }
-  return new TubeGeometry(new CatmullRomCurve3(pts), 80, r, 8, false);
+  return new TubeGeometry(new CatmullRomCurve3(pts), 36, r, 6, false);
 }
 
 /* ---------- where things go ---------- */
@@ -360,26 +361,33 @@ export function createHandoutsLayer(opts: { x: number; y: number; /** degrees, t
     };
     /** Point a shadow at a thing: where it is in the stack's frame, its turn there, its foot and top above the mat. */
     const cast = (s: ReturnType<typeof caster>, lx: number, ly: number, lturn: number, foot: number, top: number, strength: number) => {
+      const effective = strength * shown.value;
+      s.mesh.visible = effective > 0.002;
+      if (!s.mesh.visible) { s.u.uStrength.value = 0; return; }
       const w = onMat(lx, ly);
       s.u.uC.value.copy(w); s.mesh.position.set(w.x, w.y, 0.0006);
-      s.u.uAng.value = turn + lturn; s.u.uB.value = foot; s.u.uT.value = top; s.u.uStrength.value = strength * shown.value;
+      s.u.uAng.value = turn + lturn; s.u.uB.value = foot; s.u.uT.value = top; s.u.uStrength.value = effective;
     };
 
     group = new Group(); group.position.set(opts.x, opts.y, 0); group.rotation.z = turn;
     // the decks fan a little about the clip (top edge, left of middle)
     const pivot = new Vector2(CLIP.x, SHEET.h / 2);
     const rnd = seeded(4127);
-    const n = slides.length;
+    const n = opts.slides.length;
     const stack = n * DECK_T;
     const decks: Array<{ g: Group; home: Lerp3; land: Lerp3 | null; lift: number; tip: Vector2; shadow: ReturnType<typeof caster> }> = [];
-    slides.forEach((slide, i) => {
+    const lowerTops: Array<{ i: number; mat: ShaderMaterial; url?: string }> = [];
+    const blankPage = (() => { const c2 = document.createElement('canvas'); c2.width = 4; c2.height = 4; const g2 = c2.getContext('2d')!; g2.fillStyle = PAPER; g2.fillRect(0, 0, 4, 4); return texture(c2); })();
+    const edgeMats = [paper(texture(drawEdge(900))), paper(texture(drawEdge(901)))];
+    opts.slides.forEach((_, i) => {
       const last = i === n - 1;
       const a = last ? 0 : (rnd() - 0.5) * 0.075;
       const nudge = new Vector2((rnd() - 0.5) * 0.25 * CM, (rnd() - 0.5) * 0.15 * CM);
       const deck = new Group();
-      const edge = paper(texture(drawEdge(900 + i)));
+      const edge = edgeMats[i & 1];
       const url = opts.links?.[i];
-      const top = paper(texture(drawPage(slide, 300 + i * 17, !!url)));
+      const top = paper(last ? texture(drawPage(slides[0], 300 + i * 17, !!url)) : blankPage);
+      if (!last) lowerTops.push({ i, mat: top, url });
       // the box: its sides are cut paper, its top the printed page (the bottom is never seen)
       const box = solid(new BoxGeometry(SHEET.w, SHEET.h, DECK_T * 0.98), [edge, edge, edge, edge, top, edge]);
       box.position.z = DECK_T * 0.49;
@@ -480,19 +488,57 @@ export function createHandoutsLayer(opts: { x: number; y: number; /** degrees, t
       }
       c.invalidate();
     };
+    const fillOne = (entry: { i: number; mat: ShaderMaterial; url?: string }, img: HTMLImageElement | undefined) => {
+      if (!img) return;
+      entry.mat.uniforms.tMap.value = texture(drawPage(img, 300 + entry.i * 17, !!entry.url));
+      c.invalidate();
+    };
+    fillLower = (lowerSlides: HTMLImageElement[], urgent: boolean) => {
+      pendingLower.length = 0;
+      lowerTops.forEach((entry) => { pendingLower.push(() => fillOne(entry, lowerSlides[entry.i])); });
+      if (urgent || target > 0 || clock > 0) flushLower();
+      else pumpLower();
+    };
     pose(clock);
     c.invalidate();
   }
+
+  let fillLower: ((lowerSlides: HTMLImageElement[], urgent: boolean) => void) | null = null;
+  const pendingLower: Array<() => void> = [];
+  const flushLower = () => { while (ctx && pendingLower.length) pendingLower.shift()!(); };
+  const pumpLower = () => { if (!pendingLower.length || !ctx) return; const c = ctx; whenStill(() => { if (ctx !== c) return; pendingLower.shift()?.(); pumpLower(); }, 1000); };
+  let lowerLoaded = false;
+  let lowerAsked = false;
+  let lowerScheduled = false;
+  const ensureLower = (urgent = false) => {
+    if (!ctx || opts.slides.length <= 1) return;
+    if (lowerLoaded) { if (urgent) flushLower(); return; }
+    if (lowerAsked) return;
+    lowerAsked = true;
+    const c = ctx;
+    Promise.all(opts.slides.slice(0, -1).map(loadImage)).then((lowerSlides) => {
+      if (ctx !== c || lowerLoaded) return;
+      lowerLoaded = true;
+      fillLower?.(lowerSlides, urgent);
+    }, () => { lowerAsked = false; });
+  };
 
   return {
     ready,
     attach(c) {
       ctx = c;
-      Promise.all(opts.slides.map(loadImage)).then((slides) => { if (ctx !== c) return; build(c, slides); done(); }, failed);
+      // Only fetch the visible top deck slide before lit; hidden lower decks load after lit or on open
+      loadImage(opts.slides[opts.slides.length - 1]).then((topSlide) => {
+        if (ctx !== c) return;
+        build(c, [topSlide]);
+        if (target > 0 || clock > 0) ensureLower(true);
+        done();
+      }, failed);
     },
     update(dt, camera) {
       lastCamera = camera;
       if (!pose) return false;
+      if (!lowerScheduled && ctx && ctx.dawn.value >= 1) { lowerScheduled = true; whenStill(() => ensureLower(false), 1200); }
       // (resting, it goes with the engine's own fade for its spot; opened, it is the close-up and stays)
       if (opts.target && (!targetMesh || !targetMesh.parent)) findTarget();
       const engineShown = targetMesh ? ((targetMesh.material as ShaderMaterial).uniforms.uAlpha.value as number) : 1;
@@ -506,9 +552,9 @@ export function createHandoutsLayer(opts: { x: number; y: number; /** degrees, t
       if (clock > 0) aim(camera);
       return clock !== target;
     },
-    arrive() { target = END; if (opts.reduced) { clock = END; pose?.(clock); } ctx?.invalidate(); },
+    arrive() { ensureLower(true); target = END; if (opts.reduced) { clock = END; pose?.(clock); } ctx?.invalidate(); },
     leave() { target = 0; if (opts.reduced) { clock = 0; pose?.(clock); } ctx?.invalidate(); },
-    pose(t) { clock = target = Math.max(0, Math.min(END, t)); pose?.(clock); ctx?.invalidate(); },
+    pose(t) { if (t > 0) ensureLower(true); clock = target = Math.max(0, Math.min(END, t)); pose?.(clock); ctx?.invalidate(); },
     linkAt(clientX, clientY) {
       // only once every deck is down and still: a deck in the air is not something to click
       if (!lastCamera || target !== END || clock !== END || !linked.length) return null;

@@ -731,17 +731,30 @@ float dawnLight() {
   return mix(0.06 + pool, 1.0, k * k * (3.0 - 2.0 * k));
 }
 ${CURL_LIFT}
-float cover(vec2 p, float r, float bias) {
-  float sum = 0.0;
-  for (int j = 0; j < 13; j++) {
-    float fj = float(j);
-    float ang = fj * 2.39996;
-    float rad = j == 0 ? 0.0 : (j < 7 ? 0.5 : 1.0) * r;
-    vec2 uv = (p + vec2(cos(ang), sin(ang)) * rad) / uSize + 0.5;
-    float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
-    sum += texture2D(tMap, clamp(uv, 0.0, 1.0), bias).a * inside;
+float sampleAlpha(vec2 p, float bias) {
+  vec2 uv = p / uSize + 0.5;
+  float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+  return texture2D(tMap, clamp(uv, 0.0, 1.0), bias).a * inside;
+}
+float cover5(vec2 p, float r, float bias) {
+  float sum = sampleAlpha(p, bias);
+  for (int j = 0; j < 4; j++) {
+    float ang = float(j) * 1.5707963 + 0.4;
+    sum += sampleAlpha(p + vec2(cos(ang), sin(ang)) * r, bias);
   }
-  return sum / 13.0;
+  return sum * 0.2;
+}
+float cover9(vec2 p, float r, float bias) {
+  float sum = sampleAlpha(p, bias);
+  for (int j = 1; j < 9; j++) {
+    float ang = float(j) * 2.39996;
+    float rad = (j < 5 ? 0.52 : 1.0) * r;
+    sum += sampleAlpha(p + vec2(cos(ang), sin(ang)) * rad, bias);
+  }
+  return sum / 9.0;
+}
+float coverLayer(int i, vec2 p, float r, float bias) {
+  return i == 0 ? sampleAlpha(p, bias) : (i == 1 ? cover5(p, r, bias) : cover9(p, r, bias));
 }
 void main() {
   vec2 p = (vUv - 0.5) * uSheet;
@@ -754,7 +767,7 @@ void main() {
     vec2 q = p - off * u;
     float lift = uCurl > 0.0 ? curlLift(q / uSize + 0.5) * uCurl : 0.0;
     q += vec2(1.0, 1.25) * lift * 0.9;
-    float c = cover(q, blur * u * 0.5 + lift * 0.35, i == 0 ? 1.0 : i == 1 ? 3.5 : 5.0);
+    float c = coverLayer(i, q, blur * u * 0.5 + lift * 0.35, i == 0 ? 1.0 : i == 1 ? 3.5 : 5.0);
     float a = amount * smoothstep(0.08, 0.92, c) * (i == 0 ? 1.0 - clamp(lift / max(uCurl, 1e-4), 0.0, 1.0) * 0.8 : 1.0);
     dark = dark + a * (1.0 - dark);
   }
@@ -775,7 +788,7 @@ void main() {
     q -= turnedBack(vec2(-1.0, -1.25)) * lift * 0.9;
     // (each tap reads an already blurred copy of the picture: how blurred follows the layer's softness too)
     float soft = (i == 0 ? 1.0 : i == 1 ? 3.5 : 5.0) + log2(k * blur / (i == 0 ? 2.0 : i == 1 ? 12.0 : 40.0));
-    float c = cover(q, blur * k * uUnit * 0.5 + lift * 0.35, max(soft, 0.0));
+    float c = coverLayer(i, q, blur * k * uUnit * 0.5 + lift * 0.35, max(soft, 0.0));
     float a = ${pick('amount')} * smoothstep(0.08, 0.92, c) * (i == 0 ? 1.0 - clamp(lift / max(uCurl, 1e-4), 0.0, 1.0) * 0.8 : 1.0);
     dark = dark + a * (1.0 - dark);
   }

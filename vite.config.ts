@@ -239,7 +239,9 @@ export default defineConfig(async ({ mode }) => {
             }
             // (ship layer) three.js and GSAP each in a chunk of its own, downloaded only by code that imports it: three by the 3D
             // home and the books (and the old home's project wheel, behind ?projectWheelWebgl), GSAP by the old home's process
-            // stories. In the catch-all chunk below they came as one 605 KB file to both homes.
+            // stories. Keep dynamically imported GLTF/Meshopt loaders out of the eager `three` chunk so `/` never downloads them
+            // until Food Rescue opens.
+            if (/[\\/]node_modules[\\/]three[\\/]examples[\\/]jsm[\\/](loaders|libs|utils[\\/]SkeletonUtils)/.test(id)) return undefined;
             if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return 'three';
             if (/[\\/]node_modules[\\/]gsap[\\/]/.test(id)) return 'gsap';
             // remaining small deps (radix, clsx, cva, tailwind-merge, next-themes, ...)

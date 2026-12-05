@@ -96,9 +96,23 @@ export function creditsPlaque(M, lines) {
 // They start inside the board's shadow and flow out letter by letter, then ripple slowly. userData.frame(t, dt, hover, show).
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
-let FONT3D = null;
+const FONT_PROMISES = new Map();
+export function loadFont3D(fontUrl = './vendor/three/fonts/helvetiker_bold.typeface.json') {
+  let p = FONT_PROMISES.get(fontUrl);
+  if (!p) {
+    p = fetch(fontUrl).then((r) => {
+      if (!r.ok) throw new Error(`font ${r.status}`);
+      return r.json();
+    }).then((json) => new FontLoader().parse(json)).catch((err) => {
+      FONT_PROMISES.delete(fontUrl);
+      throw err;
+    });
+    FONT_PROMISES.set(fontUrl, p);
+  }
+  return p;
+}
 export async function shadowWords(lines, { size = 0.085, gap = 1.45, from = -0.28, fromX = 0, rest = 0.03, fat = 0, sun, renderer, fontUrl = './vendor/fonts/helvetiker_bold.typeface.json', darkness = 0.62, soft = 1.2 } = {}) {
-  if (!FONT3D) FONT3D = new FontLoader().parse(await (await fetch(fontUrl)).json());
+  const FONT3D = await loadFont3D(fontUrl);
   const g = new THREE.Group(), letters = [];
   // the silhouette scene: the letters live here (not in the main scene), following g's place every frame
   const sil = new THREE.Scene(), proxy = new THREE.Group(); proxy.matrixAutoUpdate = false; sil.add(proxy);
@@ -121,9 +135,9 @@ export async function shadowWords(lines, { size = 0.085, gap = 1.45, from = -0.2
   const W = Math.max(...lines.map((l) => [...l].reduce((a, ch) => a + adv(ch), 0)));
   // the sun's view of the words: an orthographic camera looking along the key light, framing the words and their way out
   const RW = W / 2 + Math.abs(fromX) + 0.12, RH = H / 2 + Math.abs(from) + 0.12;
-  const rt = new THREE.WebGLRenderTarget(2048, Math.max(256, Math.round(2048 * RH / RW)), { depthBuffer: false });
+  const rt = new THREE.WebGLRenderTarget(1024, Math.max(128, Math.round(1024 * RH / RW)), { depthBuffer: false });
   const lcam = new THREE.OrthographicCamera(-RW, RW, RH, -RH, 0.01, 6);
-  const sunDir = new THREE.Vector3();
+  const sunDir = new THREE.Vector3(), worldC = new THREE.Vector3();
   // the mat patch that shows it: board-shadow navy, at the shadow's darkness, with a hair of softening at the edge
   const patch = new THREE.Mesh(new THREE.PlaneGeometry((RW + 0.25) * 2, (RH + 0.25) * 2), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
@@ -159,8 +173,8 @@ export async function shadowWords(lines, { size = 0.085, gap = 1.45, from = -0.2
     // place the sun's camera: along the key light's direction, over the words
     g.updateMatrixWorld(); proxy.matrix.copy(g.matrixWorld); proxy.updateMatrixWorld(true);
     sunDir.copy(sun.position).sub(sun.target.position).normalize();
-    const c = new THREE.Vector3().setFromMatrixPosition(g.matrixWorld);
-    lcam.position.copy(c).addScaledVector(sunDir, 3); lcam.up.set(0, 0, -1); lcam.lookAt(c); lcam.updateMatrixWorld(); lcam.updateProjectionMatrix();
+    worldC.setFromMatrixPosition(g.matrixWorld);
+    lcam.position.copy(worldC).addScaledVector(sunDir, 3); lcam.up.set(0, 0, -1); lcam.lookAt(worldC); lcam.updateMatrixWorld(); lcam.updateProjectionMatrix();
     patch.material.uniforms.uVP.value.multiplyMatrices(lcam.projectionMatrix, lcam.matrixWorldInverse);
     const prev = renderer.getRenderTarget(), pa = renderer.getClearAlpha(); renderer.getClearColor(keep);
     renderer.setRenderTarget(rt); renderer.setClearColor(clear, 1); renderer.clear(true, false, false); renderer.render(sil, lcam);
