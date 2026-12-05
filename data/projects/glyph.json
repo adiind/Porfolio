@@ -2,56 +2,56 @@
     "id": "glyph",
     "hero": {
         "title": "Glyph: A Body for AI",
-        "oneLiner": "I built a wearable test bed to see what happens when AI leaves the chat window and becomes something you can wear, move, and build on."
+        "oneLiner": "A wearable test bed built to see what happens when AI leaves the chat window and lives on your wrist."
     },
     "context": {
-        "text": "Glyph started in Northwestern's Spring 2026 Product Practicum. My first idea was a wearable test bed for tinkerers. I spoke with people who build things about attachment, feedback, and adding new parts. At the same time, I kept thinking about how AI was getting better while we were still talking to it through a chat box. Glyph brought those two ideas together."
+        "text": "Glyph started in Northwestern's Spring 2026 Product Practicum as a modular wearable test bed for hardware tinkerers. I talked with people who build wearables about how parts clip on, how feedback feels, and how easy it is to swap modules. At the same time, AI was getting much more capable while still stuck inside a chat box. Glyph brought those two threads together."
     },
     "build": {
         "bullets": [
-            "I built one model to work out the shape, materials, lights, sleeve, and side module.",
-            "The clear model uses thermoformed PETG, PETG-GF parts, a black acrylic layer, and three white light filaments.",
-            "I built the working demo separately with a Waveshare ESP32-S3 Touch LCD 1.83-inch board and a XIAO nRF52840 Sense Plus.",
-            "I got IMU gestures, BLE-HID, air mouse control, telemetry, Wi-Fi and BLE bridges, and Home Assistant lighting control working.",
-            "The demo let me point, select, change brightness and color, and confirm with a snap or tap."
+            "Built a physical appearance model to nail the wrist form, clear shell, sleeve, light pipes, and snap-on side module",
+            "Fabricated the shell with thermoformed PETG, PETG-GF structural parts, a black acrylic layer, and three white light filaments",
+            "Built the working electronics rig on a bench with a Waveshare ESP32-S3 Touch LCD (1.83\") and a XIAO nRF52840 Sense Plus",
+            "Implemented IMU gestures, BLE-HID air mouse control, telemetry, Wi-Fi/BLE bridges, and Home Assistant lighting control",
+            "Got point-to-select, brightness/color adjustment, and snap-or-tap confirmation working end to end"
         ]
     },
     "decisions": [
         {
             "decision": "Start with tinkerers",
-            "why": "Talking to people who build wearables gave me clear needs: easy attachment, room for new parts, and feedback that makes sense quickly.",
-            "tradeoff": "I could not build the full system in one quarter."
+            "why": "Hardware builders gave sharp, practical feedback on mounting, module swaps, and readable light cues.",
+            "tradeoff": "One quarter wasn't enough to build out a full set of modules."
         },
         {
-            "decision": "Use Nothing, the company, as the class reference",
-            "why": "I liked the clear shells, black and white hardware, useful lights, and the way the products show how they are put together.",
-            "tradeoff": "This was my class project. Nothing was only used as a reference and was not involved."
+            "decision": "Nothing aesthetic as a studio reference",
+            "why": "I wanted the clear shells, exposed screws, black-and-white hardware, and purposeful light cues from Nothing's visual language.",
+            "tradeoff": "Having an existing brand reference keeps the look grounded, though it leaves less room to invent a visual identity from scratch (studio reference only, not affiliated with Nothing)."
         },
         {
-            "decision": "Build the form and the working demo separately",
-            "why": "One model let me make the wearable look right. The other let me test whether the gestures and controls worked.",
-            "tradeoff": "The polished shell and the working electronics were not one device."
+            "decision": "Split appearance model and electronics rig",
+            "why": "One rig let me finish the clear shell and sleeve at full wrist scale; the other let me test gestures and wireless room controls without fighting enclosure space.",
+            "tradeoff": "The finished shell and the live electronics stayed two separate physical builds."
         }
     ],
     "review": {
         "worked": [
-            "The conversations with tinkerers made the module and connection ideas much clearer.",
-            "Picking Nothing helped me make consistent choices about the shell, lights, and visible parts.",
-            "The two models let me show both the physical idea and the working controls."
+            "Interviews with tinkerers sharpened the clip-on module and feedback ideas early.",
+            "Using one clear visual reference kept the shell, light pipes, and hardware consistent.",
+            "Splitting form from electronics meant I could show both a finished wrist piece and live gesture controls."
         ],
         "didnt": [
-            "The polished model and the working electronics were not combined.",
-            "Haptics, EMG, a dense light matrix, a custom PCB, and the full set of modules were not built.",
-            "The size and sleeve still need longer wear testing."
+            "The shell and the live electronics rig haven't been combined into one wearable yet.",
+            "Haptics, EMG sensing, a denser light matrix, and a custom PCB are still left for a next pass.",
+            "The wrist size and sleeve need longer day-to-day wear testing."
         ]
     },
     "outcome": {
         "status": "concept",
-        "text": "For the final, I brought in the polished wearable model and the separate electronics demo. I kept them separate because that was the honest state of the project.",
+        "text": "For the final critique, I brought both the finished wrist shell and the live electronics demo, keeping them separate because that was the honest state of the build.",
         "proof": "Two physical models and a live gesture-to-room demo, Spring 2026"
     },
     "reflection": {
-        "text": "AI has enough brains. I wanted to see what happens when you give it a body."
+        "text": "AI has plenty of brains already. I wanted to see what changes when you give it a body."
     },
     "themeColor": "indigo",
     "icon": "cpu",
@@ -66,7 +66,7 @@
         },
         {
             "label": "Physical Prototyping",
-            "description": "I used separate models for the finished form and the working controls."
+            "description": "I split the finished wrist shell and the working electronics rig."
         },
         {
             "label": "Embedded Systems",
@@ -78,7 +78,7 @@
         },
         {
             "label": "Brand Study",
-            "description": "Nothing, the company, was used as the class reference for the clear shell, useful lights, and black and white hardware."
+            "description": "Used Nothing's clear shells, monochrome hardware, and light cues as a studio design reference."
         }
     ],
     "heroImage": "/images/glyph/hero-wrist.webp",

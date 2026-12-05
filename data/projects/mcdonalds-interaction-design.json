@@ -1,56 +1,56 @@
 {
     "id": "mcdonalds-interaction-design",
     "hero": {
-        "title": "Squad Up — group ordering for McDonald’s",
-        "oneLiner": "Group ordering across shared digital touchpoints"
+        "title": "Squad Up: Group Ordering for McDonald’s",
+        "oneLiner": "One shared cart for the whole group, so everyone picks and pays without one person chasing orders."
     },
     "context": {
-        "text": "Developed with McDonald's through Northwestern EDI, this human-centered design project focused on group ordering: the messy moment where several people want food together, but one person usually ends up collecting texts, remembering edits, checking totals, and fixing the order. We synthesized observations, interviews, and survey responses into journey maps and interaction prototypes. The resulting experience lets people join from a link, add their own items, see who added what, review the group order, and coordinate payment and pickup."
+        "text": "Developed with McDonald's in a Northwestern EDI studio, Squad Up tackles the messy moment when a group wants food together and one person gets stuck collecting texts, remembering edits, and fronting the bill. From 4 site observations, 8 interviews, and 22 survey responses, we built a shared-cart flow where everyone joins from a link, adds their own items, marks when they are ready, and pays their own share or covers a friend."
     },
     "build": {
         "bullets": [
-            "Mapped the group-ordering journey from invite, join, browse, add item, review, split, and final confirmation",
-            "Designed a shared cart model where each item keeps visible ownership instead of becoming an anonymous list",
-            "Created invite and join states so friends could enter the order from a lightweight link or QR flow",
-            "Explored review readiness cues so the organizer can tell who is done before checkout",
-            "Prototyped group cart, participant, and split-payment states using McDonald's visual language from the slide deck",
-            "Kept the interface focused on coordination rather than adding chat, feeds, or social noise"
+            "Mapped the full group flow from invite and join through browsing, shared cart, payment, and pickup",
+            "Gave every item in the shared cart a clear owner so no one loses track of whose order is whose",
+            "Designed lightweight link and QR invites so friends can join without setting up accounts",
+            "Added ready-status cues so the organizer knows everyone is done before checking out",
+            "Prototyped the cart, participant, and split-pay screens in McDonald's visual system",
+            "Kept the screens focused on picking food and splitting the bill, with no in-app chat or feed clutter"
         ]
     },
     "decisions": [
         {
             "decision": "Shared cart ownership vs one combined item list",
-            "why": "Made it clear who added each item, which reduces organizer memory work and makes review faster.",
-            "tradeoff": "The cart needs more visual structure than a single-user checkout list."
+            "why": "Showing who added each item stops the organizer from having to play memory games at checkout.",
+            "tradeoff": "Takes more screen structure than a solo checkout bag."
         },
         {
             "decision": "Invite link flow vs account-heavy collaboration",
-            "why": "Let people join quickly without turning a food order into a full social setup process.",
-            "tradeoff": "A lightweight invite model needs clear permissions so people understand what they can edit."
+            "why": "Friends can tap a link and add fries in seconds with no login walls.",
+            "tradeoff": "Needs clear rules on who can edit what in the cart."
         },
         {
             "decision": "Review readiness vs instant organizer checkout",
-            "why": "Helped the organizer avoid checking out before everyone has confirmed their part of the order.",
-            "tradeoff": "Adds a coordination step before payment, but prevents more expensive mistakes."
+            "why": "Stops someone from hitting order before the last person adds their drink.",
+            "tradeoff": "Adds one extra check-in step before payment, which prevents expensive mistakes."
         }
     ],
     "review": {
         "worked": [
-            "The shared-cart framing made the concept more specific than a generic ordering redesign.",
-            "Assigning items to people clarified responsibility without needing chat or comments.",
-            "The invite and review states made the organizer role feel lighter and more controllable."
+            "Tagging each item with a person's name solved most of the confusion without needing chat.",
+            "Ready-status checks took the pressure off the person running the order.",
+            "Link invites matched how groups actually coordinate in a car or between classes."
         ],
         "didnt": [
-            "The prototype still needs stronger edge-case work around someone leaving, changing an item late, or failing to pay."
+            "Edge cases like someone dropping out late, swapping an item at the last second, or failing a split payment still need more work."
         ]
     },
     "outcome": {
         "status": "concept",
-        "text": "The result was a group-ordering concept that turns a messy coordination task into a shared cart with visible ownership, lightweight invites, review readiness, and split-oriented checkout. The case study became a focused exercise in designing collaboration inside a quick-service ordering flow.",
+        "text": "Squad Up turns chaotic group food runs into one shared cart where everyone sees who picked what, confirms they are ready, and splits the check at checkout.",
         "blocker": ""
     },
     "reflection": {
-        "text": "The useful lesson was that group ordering is not mainly a menu problem. It is a coordination problem: who is in, who picked what, who is ready, and who is paying."
+        "text": "Group ordering breaks down around coordination, not the menu: who is in, who picked what, who is ready, and who is paying."
     },
     "themeColor": "amber",
     "icon": "pen-tool",

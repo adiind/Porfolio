@@ -236,14 +236,14 @@ const ExperienceDetail: React.FC<Props> = ({ item, onClose, onOpenCaseStudy, ana
                                         <div className="flex gap-1">
                                             <button
                                                 onClick={() => scrollCarousel('left')}
-                                                aria-label="Previous image"
+                                                aria-label="Previous projects"
                                                 className="p-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
                                             >
                                                 <ChevronLeft size={16} className="text-white/70" />
                                             </button>
                                             <button
                                                 onClick={() => scrollCarousel('right')}
-                                                aria-label="Next image"
+                                                aria-label="Next projects"
                                                 className="p-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
                                             >
                                                 <ChevronRight size={16} className="text-white/70" />
@@ -342,7 +342,7 @@ const ExperienceDetail: React.FC<Props> = ({ item, onClose, onOpenCaseStudy, ana
                             className="pt-8 border-t border-white/10"
                         >
                             <blockquote className="text-lg text-white/50 italic leading-relaxed pl-6 border-l-4 border-white/20">
-                                "{item.differentiator}"
+                                {item.differentiator}
                             </blockquote>
                         </motion.div>
                     )}
@@ -572,7 +572,7 @@ const FeatureCardModal: React.FC<{ card: FeatureCard; onClose: () => void; accen
                         {/* Key Details / Bullets */}
                         {card.details && card.details.length > 0 && (
                             <div>
-                                <h4 className="text-xs font-bold text-white/55 uppercase tracking-widest mb-4">Key Responsibilities & Impact</h4>
+                                <h4 className="text-xs font-bold text-white/55 uppercase tracking-widest mb-4">What I Did</h4>
                                 <div className="bg-white/5 rounded-xl border border-white/10 overflow-hidden">
                                     {card.details.map((detail, i) => (
                                         <div key={i} className="p-4 border-b border-white/5 last:border-0 flex items-start gap-3 hover:bg-white/[0.02] transition-colors">

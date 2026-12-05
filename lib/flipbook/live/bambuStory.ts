@@ -64,16 +64,16 @@ const STORIES: Story[] = [
     kicker: '01 · The studio',
     title: 'The print lab',
     body: 'I help run the print lab at Northwestern, with printers, filament and tools ready for making.',
-    note: { label: 'On the wall', head: 'A nozzle light over every machine.', text: 'Filament is sorted by colour on the shelves below.' },
+    note: { label: 'On the wall', head: 'A nozzle light over every machine.', text: 'Filament is sorted by color on the shelves below.' },
     main: {
       src: P('01-printer-wall.jpg'), x: 90, y: 80, w: 960, caption: 'The printer wall.',
       // (no labels: what is in the picture is plain to see. Adi, 2026-11-18)
       tags: [],
     },
-    chips: { label: 'Colours sampled from the filament photo', list: COLOURS },
+    chips: { label: 'Colors sampled from the filament photo', list: COLOURS },
     prints: [
       { src: P('05-nozzle-light.jpg'), caption: 'One of the nozzle lights, up close.', x: 1190, y: 640, w: 227, tilt: -0.02, delay: 0.35 },
-      { src: P('06-filament-wall.jpg'), caption: 'Filament, sorted by colour.', x: 1488, y: 700, w: 432, tilt: 0.02, delay: 0.55 },
+      { src: P('06-filament-wall.jpg'), caption: 'Filament, sorted by color.', x: 1488, y: 700, w: 432, tilt: 0.02, delay: 0.55 },
     ],
   },
   {

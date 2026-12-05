@@ -39,7 +39,7 @@ const PgProjectDetail: React.FC<{ project: Project; onClose: () => void; analyti
       <iframe
         className="pg-story-frame"
         src="/pg-haircare-story/"
-        title="P&G packaging research scroll story"
+        title="P&G hair care packaging case study"
       />
     </div>
   </motion.div>, document.body);

@@ -2,60 +2,60 @@
     "id": "plotter",
     "hero": {
         "title": "Plotter: Speech-to-Draw Machine",
-        "oneLiner": "A DIY plotter that turns spoken words into plotted drawings by converting speech to text, then text to vector strokes and G-code."
+        "oneLiner": "A DIY plotter that turns spoken words into ink drawings: speech to text, text to strokes, strokes to G-code."
     },
     "context": {
-        "text": "Most “voice” interfaces stop at transcription. I wanted voice to become a physical output, something you could hold and keep. The trigger was realizing that creative expression is often blocked by software skill and tooling. The constraint was to build a pipeline that stayed understandable: speak, preview, plot, without expensive hardware or closed ecosystems."
+        "text": "Most voice tools stop at text on a screen. I wanted spoken words to end up as ink on paper, something you can actually hold. I built a small speech-to-draw pipeline on a DIY XY plotter: talk into a mic, preview the layout on screen, and watch the pen draw it out."
     },
     "build": {
         "bullets": [
-            "DIY XY plotter hardware with pen lift mechanism",
-            "Motion control firmware using G-code",
-            "Speech-to-text pipeline to capture spoken input",
-            "Text-to-vector stroke conversion (line fonts)",
-            "G-code generation script for plotting within bounds",
-            "Plot preview + settings UI (bounds, scale, font selection)",
-            "Calibration routines for origin, scaling, and pen behavior"
+            "DIY XY gantry with a servo pen-lift mechanism",
+            "GRBL-based motion firmware on an Arduino Nano",
+            "Speech-to-text capture for spoken prompts",
+            "Python script converting text into single-line vector strokes",
+            "G-code generator bounded to the paper size",
+            "Preview UI to check bounds, scale, and line font before plotting",
+            "Origin and pen-height calibration routines"
         ]
     },
     "decisions": [
         {
             "decision": "Speech-to-text + plotting pipeline vs manual typing",
-            "why": "Made creation faster and more accessible.",
-            "tradeoff": "Needed error handling for transcription mistakes."
+            "why": "Talking out an idea and watching it draw right away makes the machine fun to play with.",
+            "tradeoff": "Speech transcription slips up, so you still have to glance at the preview before plotting."
         },
         {
             "decision": "Bounds-based scaling near origin vs full-bed auto layout",
-            "why": "Ensured predictable output and avoided edge crashes.",
-            "tradeoff": "Required users to think in a constrained canvas."
+            "why": "Keeps the drawing inside the paper and stops the carriage from slamming into the rails.",
+            "tradeoff": "Limits each plot to a smaller, fixed canvas."
         },
         {
             "decision": "Servo pen-lift vs third-axis stepper",
-            "why": "Simpler mechanics and cheaper implementation for pen up/down.",
-            "tradeoff": "More tuning for consistent lift height and timing."
+            "why": "Much simpler mechanics and cheaper hardware just to pick a pen up and down.",
+            "tradeoff": "Takes extra tuning to get clean pen lifts without dragging ink."
         }
     ],
     "review": {
         "worked": [
-            "The end-to-end flow (voice → plot) created a strong “physical computing” moment.",
-            "Stroke-font rendering produced clean, plotter-friendly paths.",
-            "User-defined bounds prevented most mechanical overrun issues."
+            "Going straight from speaking a line to watching the pen draw it on paper never got old.",
+            "Single-line stroke fonts plotted cleanly without double outlines.",
+            "Checking bounds in the preview stopped most rail crashes."
         ],
         "didnt": [
-            "Pen-up timing and final-stroke completion were inconsistent and required repeated tuning."
+            "Pen-lift timing and finishing the last stroke cleanly took constant tweaking."
         ]
     },
     "outcome": {
         "status": "shipped",
-        "text": "The plotter reliably converted spoken input into plotted text and drawings, producing repeatable physical artifacts from voice.",
+        "text": "The plotter takes spoken words, turns them into single-line paths, and draws them on paper with a pen.",
         "proof": "https://www.instagram.com/p/DOcq0bHjLHT/",
         "blocker": ""
     },
     "reflection": {
-        "text": "This project clarified how a simple pipeline design can turn a familiar input (voice) into a surprising medium (paper), as long as constraints are explicit and controllable."
+        "text": "Keeping the bounds and preview clear upfront is what makes turning voice straight into pen-and-paper output actually work."
     },
     "themeColor": "rose",
-    "heroImage": "https://i.ibb.co/v6nVSTw9/IMG-8392-2.jpg",
+    "heroImage": "/images/project-worlds/originals/plotter.webp",
     "icon": "pen-tool",
     "skills": [
         {

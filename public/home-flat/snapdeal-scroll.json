@@ -4,116 +4,115 @@
   "company": "Snapdeal",
   "title": "Data Analyst · Ads & Supply Infrastructure",
   "dates": "Jun 2020 – Sep 2022",
-  "headline": "Building ads analytics and supply infrastructure during Snapdeal's first-party transition.",
+  "headline": "Seller ads analytics (+14% revenue) and first-party warehouse pipelines.",
   "bullets": [
-   "Set up data pipelines to support Snapdeal's first-party product rollout",
-   "Built replenishment logic for newly established warehouse operations",
-   "Enabled inventory planning as Snapdeal scaled owned supply and fulfillment",
-   "Contributed to ads revenue optimization, resulting in a 14% uplift"
+   "Built data pipelines for Snapdeal's move into first-party products and in-house warehousing.",
+   "Automated warehouse demand forecasting and replenishment purchasing.",
+   "Owned seller ad analytics across CPC, CPT, and banner placements, including finance reconciliations.",
+   "Ran A/B tests and ad optimizations that helped grow seller ad revenue by 14%."
   ],
   "skills": [
    {
     "label": "Ad-Tech Analytics",
-    "description": "Performance measurement and optimization for advertising products."
+    "description": "Measuring and tuning seller ad formats and pricing."
    },
    {
     "label": "Revenue Attribution",
-    "description": "Tracing revenue back to specific ad actions and campaigns."
+    "description": "Tying ad clicks and impressions back to real orders."
    },
    {
     "label": "Supply Chain",
-    "description": "Logistics and inventory management for e-commerce operations."
+    "description": "Forecasting demand and replenishment for new warehouses."
    },
    {
     "label": "Data Pipelines",
-    "description": "Automated data flows powering analytics and decision systems."
+    "description": "Automated SQL pipelines for billing and inventory."
    }
   ],
-  "differentiator": "Rare combination of ad-tech revenue optimization and supply-chain infrastructure experience, bridging the gap between monetization strategy and operational execution.",
+  "differentiator": "Splitting my time between seller ad monetization and brand-new warehouse infrastructure taught me how revenue targets and physical fulfillment push against each other.",
   "award": {
    "title": "Above and Beyond",
-   "summary": "Awarded for exceptional contribution to the Ad-Tech revenue optimization project.",
+   "summary": "Awarded for work on the seller ad-tech revenue optimization project.",
    "icon": "trophy"
   },
   "ads": {
    "title": "Seller Ads Intelligence System",
    "subtitle": "Analytics Owner",
-   "text": "Worked on ads revenue analytics and supply-side data infrastructure during Snapdeal's shift toward first-party products and in-house warehousing. Set up data pipelines, built replenishment logic, and enabled inventory planning as Snapdeal scaled owned supply and fulfillment.",
+   "text": "Owned the data pipelines and reporting behind Snapdeal's seller advertising products across CPC, CPT, and banner placements. I tracked performance beyond basic click-through rates, audited seller billing pipelines with the finance team, and ran pricing and placement experiments that helped increase seller ad revenue by 14%.",
    "pills": [
     {
      "label": "CPC",
-     "description": "Cost Per Click. Advertisers are charged only when a user clicks on their ad."
+     "description": "Cost Per Click: sellers pay when a shopper clicks their ad."
     },
     {
      "label": "CPT",
-     "description": "Cost Per Transaction. Advertisers pay a commission only when a sale occurs."
+     "description": "Cost Per Transaction: sellers pay a fee only when an item sells."
     },
     {
      "label": "Banner Ads",
-     "description": "High-visibility visual placements on the homepage and category pages."
+     "description": "Featured visual placements on the homepage and category pages."
     }
    ],
    "details": [
-    "End-to-end ownership of data pipelines powering seller ads analytics",
-    "Defining and maintaining core performance metrics beyond surface-level CTR",
-    "Analyzing pricing and performance patterns across CPT, CPC, and banner ads",
-    "Supporting internal product and business decisions around ad effectiveness",
-    "Upkeep of algo pipelines that charge individual seller, audit with finance team"
+    "Owned the data pipelines behind seller ad reporting and billing.",
+    "Tracked conversion and revenue impact instead of stopping at click-through rate.",
+    "Compared pricing and return across CPT, CPC, and banner placements.",
+    "Maintained the pipelines that billed individual sellers and audited them with finance."
    ],
    "skills": [
     {
      "label": "SQL",
-     "description": "Structured query language for complex data analysis."
+     "description": "Querying ad logs, order attribution, and billing tables."
     },
     {
      "label": "Revenue Attribution",
-     "description": "Tracking revenue to specific ad interactions."
+     "description": "Tying seller ad spend directly to orders."
     },
     {
      "label": "A/B Testing",
-     "description": "Controlled experiments to measure ad effectiveness."
+     "description": "Testing placement and pricing tweaks."
     },
     {
      "label": "Pricing Analytics",
-     "description": "Analyzing optimal pricing strategies for ad products."
+     "description": "Comparing seller return across ad formats."
     }
    ]
   },
   "warehouse": {
    "title": "First-Party Warehousing Setup",
    "subtitle": "Analytics Owner",
-   "text": "Contributed to Snapdeal's first attempt at first-party warehousing, focusing on analytics and data systems supporting procurement automation, inventory visibility, and operational decision-making.",
+   "text": "Supported Snapdeal's first move from pure third-party sellers into owned inventory and in-house warehousing. I built the data pipelines for demand forecasting, automated purchase replenishment, and SKU-level stock visibility across warehouses.",
    "pills": [
     {
      "label": "Warehousing",
-     "description": "Optimization of physical storage, layout, and fulfillment center operations."
+     "description": "Tracking stock levels and movement across owned fulfillment centers."
     },
     {
      "label": "Procurement",
-     "description": "Automated purchasing workflows and supplier management systems."
+     "description": "Automated purchasing and supplier reorder logic."
     },
     {
      "label": "Inventory",
-     "description": "Real-time stock tracking and SKU-level availability analysis."
+     "description": "SKU-level availability and turnover tracking."
     }
    ],
    "details": [
-    "Working on analytics for Snapdeal-owned inventory instead of pure seller fulfillment",
-    "Supporting automated procurement and inventory tracking workflows",
-    "Analyzing warehouse- and SKU-level patterns affecting availability and fulfillment"
+    "Built analytics for Snapdeal's first owned-inventory rollout.",
+    "Automated demand forecasting and warehouse replenishment orders.",
+    "Tracked SKU availability and fulfillment bottlenecks across warehouses."
    ],
    "skills": [
     {
      "label": "Forecasting",
-     "description": "Predicting future demand and inventory needs."
+     "description": "Estimating SKU demand for warehouse reorders."
     },
     {
      "label": "Inventory Analytics",
-     "description": "Analyzing stock levels, turnover, and availability."
+     "description": "Tracking stock turnover, aging, and stockouts."
     },
     {
      "label": "Operational Dashboards",
-     "description": "Real-time monitoring of warehouse operations."
+     "description": "Daily views for procurement and warehouse teams."
     }
    ]
   }

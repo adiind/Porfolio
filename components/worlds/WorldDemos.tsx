@@ -4,8 +4,8 @@ export function SuryaDemo() {
   return <figure className="surya-product-view"><img src="/images/project-worlds/originals/surya.webp" alt="Surya’s engraved wooden mandala, three colorful printed flower mechanisms and cyan display."/><figcaption>Original prototype photograph</figcaption></figure>;
 }
 
-const signalSteps = ['Wake word', 'Local recognition', 'MQTT message', 'Home Assistant'];
-const signalNotes = ['A wake word opens the interaction.', 'A command model interprets the requested action.', 'A message carries intent to the automation layer.', 'The automation acts; LEDs provide visible feedback.'];
+const signalSteps = ['Motion sensor', 'Local recognition', 'MQTT message', 'Home Assistant'];
+const signalNotes = ['Walk up to Jarvis and the PIR sensor wakes it.', 'The Maixduino interprets the command locally with no cloud call.', 'An ESP32 sends the command over MQTT.', 'Home Assistant runs the automation and the LEDs confirm it.'];
 export function JarvisDemo() {
   const [step, setStep] = useState(0);
   return <div className="world-demo jarvis-demo">

@@ -60,7 +60,7 @@ export const journeySteps: readonly JourneyStep[] = [
     line: 'People near the rider can claim the same meal. Closest buyer first.',
     why: 'Rule: whoever cancelled, and the people next to them, never get the offer.',
     tag: 'Offered nearby', tone: 'go', source: ['deck', 'fromHim', 'example'] }),
-  step({ n: '05', at: 10.6, clock: '8:16 pm', title: 'A neighbour claims it',
+  step({ n: '05', at: 10.6, clock: '8:16 pm', title: 'A neighbor claims it',
     line: 'A ₹322 meal for ₹175, freshly made and sealed.',
     why: null,
     tag: 'Claimed', tone: 'go', source: ['app', 'example'] }),

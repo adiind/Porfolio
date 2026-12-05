@@ -247,7 +247,7 @@ export const MUSE_STORIES: LiveScene[] = [
   page('muse-story-why', TONES.plum, {
     kicker: '01 · Why',
     title: ['Why I built it'],
-    body: 'I believe AI needs a physical presence. I wanted to use it away from my phone. AI can get things done, and my question was how I get things done with it.',
+    body: 'I believe AI needs a physical presence. I wanted to use it away from my phone. AI can do real work, and I wanted to see what it feels like to work with it outside a phone screen.',
     note: { label: 'One rule', head: 'Muse stays on its own screen.', text: 'The case never draws eyes over Muse. The whole 2.8-inch screen stays visible.' },
     photo: { src: R('photo-board-boot'), caption: 'The board I bought, Oct 17.', focus: [0.5, 0.45] },
   }, [
@@ -279,7 +279,7 @@ export const MUSE_STORIES: LiveScene[] = [
   page('muse-story-specs', TONES.blue, {
     kicker: '04 · Specs',
     title: ['Fitting the board'],
-    body: 'A generated mesh can’t hold a circuit board to a fraction of a millimetre. So the agents took every number from one file, and I asked for a Fusion file for the board’s cutout.',
+    body: 'A generated mesh can’t hold a circuit board to a fraction of a millimeter. So the agents took every number from one file, and I asked for a Fusion file for the board’s cutout.',
     note: { label: 'From LCDWiki’s drawing', head: 'Board 50 × 86 mm, holes 42 × 78 mm apart.', text: 'The mic port is at the top corner. USB-C, BOOT and RESET are on the bottom edge.' },
   }, [
     { src: R('build-02'), label: 'Scaled 2.4 times, to 24 cm', fit: 'cover' },

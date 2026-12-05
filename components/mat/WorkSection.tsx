@@ -102,7 +102,7 @@ export default function WorkSection() {
     <section className="mt-work" id="work" aria-label="Selected work" ref={root}>
       <div className="wk-top">
         <h2>Selected <em>work.</em></h2>
-        <p className="wk-sub">{PROJECTS.length} things I made. Click any to open its page.</p>
+        <p className="wk-sub">{PROJECTS.length} projects I worked on.</p>
       </div>
       <ul className="wk-board">
         {PROJECTS.map((project, index) => {

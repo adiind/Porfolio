@@ -22,7 +22,7 @@
 
   // The two halves of the card are the same face, each clipped to one side.
   card.querySelectorAll('.split').forEach((half) => {
-    half.innerHTML = '<p class="uc-k">Context · Research · Synthesis</p><p class="uc-t">The full case study</p>';
+    half.innerHTML = '<p class="uc-k">Squad Up</p><p class="uc-t">The full case study</p>';
   });
   mapBox.innerHTML = '<svg viewBox="0 0 800 300" aria-hidden="true">'
     + '<path class="um-base" d="M40 150 L220 30 L400 150 L220 270 Z M400 150 L580 30 L760 150 L580 270 Z"/>'

@@ -59,7 +59,7 @@ const JournalMedia: React.FC<{
                     <div>
                         <div className="mx-auto mb-4 h-12 w-12 rounded-full border border-[#e5e55a]/40 bg-[#e5e55a]/10" />
                         <p className="text-sm font-semibold text-white/85">Image unavailable</p>
-                        <p className="mt-1 text-xs text-white/60">The caption below still reads offline.</p>
+                        <p className="mt-1 text-xs text-white/60">Notes are shown below.</p>
                     </div>
                 </div>
             )}
@@ -121,7 +121,7 @@ const TinkerVerseModal: React.FC<Props> = ({ item, onClose }) => {
                 onClick={() => openProject(entry)}
                 className={`group inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#e5e55a]/35 bg-[#e5e55a]/10 font-semibold text-[#f0f18a] transition-colors hover:border-[#e5e55a]/60 hover:bg-[#e5e55a]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0f18a] ${compact ? 'px-2.5 py-1 text-[10px]' : 'px-3 py-1.5 text-xs'}`}
             >
-                <span className="truncate">Open {project.hero.title}</span>
+                <span className="truncate">Open {project.hero.title.split(/\s[–—-]\s|:\s|\s·\s/)[0]}</span>
                 <ArrowUpRight size={compact ? 11 : 13} className="shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
             </button>
         );

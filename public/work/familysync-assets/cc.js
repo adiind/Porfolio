@@ -122,9 +122,9 @@
   const copy = {
     waiting: ['Waiting on you', holdLine.textContent, lede.textContent, cartAnswer.textContent],
     holding: ['Holding the cart', 'No answer yet. FamilySync holds the cart and charges nothing without a yes.', lede.textContent, 'Cart created, held until someone says yes'],
-    confirmed: ['Approved by you', 'Payment confirmed. The run resolves.', lede.textContent, 'Cart created and paid, with your yes'],
-    declined: ['Declined by you', 'Nothing is charged. The run stops here, and that is a complete ending too.',
-      'From the school’s alert to a cart Stacy chose not to buy, in one thread. The agent did the legwork; a person answered at every handoff.',
+    confirmed: ['Approved by you', 'Payment confirmed. Instacart places the order.', lede.textContent, 'Cart created and paid, with your yes'],
+    declined: ['Declined by you', 'Nothing is charged. The cart stays cancelled.',
+      'Everything stayed in one thread from 11:00 to 15:00, right up to the cart Stacy chose not to buy.',
       'Cart created, then declined'],
   };
   let timer = 0;

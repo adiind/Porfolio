@@ -5,24 +5,23 @@
         "oneLiner": "A voice assistant I built for my home. Walk up and it wakes."
     },
     "context": {
-        "text": "Commercial voice assistants felt opaque, slow, and over-scoped. Simple actions required internet dependency, rigid phrasing, and cloud processing. I wanted a system I could fully understand, control, and extend, one that reacted instantly to voice input and integrated directly with my own hardware and automations. The constraint was to keep it lightweight, local-first, and hackable."
+        "text": "Off-the-shelf voice assistants felt slow and locked down. Even turning on a bedroom light meant a round trip to the cloud. I wanted a small box I owned end to end, running voice recognition on the board and talking straight to my room's lights and automations."
     },
     "build": {
         "bullets": [
             "PIR motion sensor: walk up and it wakes, then listens for a command",
-            "Embedded hardware running local inference",
-            "LED-based visual feedback system",
-            "MQTT communication layer",
-            "Integration with Home Assistant automations",
-            "Physical enclosure and internal wiring",
-            "Firmware for voice models, thresholds, and state handling"
+            "Maixduino board running local voice command recognition with no cloud calls",
+            "ESP32 sending recognized commands over MQTT to Home Assistant",
+            "Four onboard LEDs plus a wall LED strip for instant visual feedback (since the display Maixduino was out of stock)",
+            "Arduino C++ firmware and an updated fork of the voice recognition library",
+            "Custom 3D-printed enclosure holding the boards, mic, and PIR sensor"
         ]
     },
     "decisions": [
         {
             "decision": "Local voice recognition vs cloud APIs",
-            "why": "Reduced latency, preserved privacy, and allowed full system control.",
-            "tradeoff": "Required careful tuning of models and thresholds."
+            "why": "Commands stay fast and private on the Maixduino with no cloud round trip.",
+            "tradeoff": "Had to tune command thresholds carefully so it wouldn't miss or misfire."
         },
         {
             "decision": "Motion sensor + voice commands vs continuous listening",
@@ -31,28 +30,28 @@
         },
         {
             "decision": "MQTT messaging vs direct device control",
-            "why": "Enabled scalable, decoupled integration with multiple devices.",
-            "tradeoff": "Introduced system-level complexity."
+            "why": "Home Assistant already manages my lights and sensors, so publishing MQTT events let Jarvis trigger anything in the house.",
+            "tradeoff": "One more network hop and broker setup to keep running."
         },
         {
             "decision": "LED feedback vs audio responses",
-            "why": "Provided instant, non-intrusive confirmation without noise.",
-            "tradeoff": "Less expressive than speech output."
+            "why": "Flashing the onboard LEDs and wall strip shows state right away without the box talking back.",
+            "tradeoff": "You have to look at the lights instead of hearing a spoken confirmation."
         }
     ],
     "review": {
         "worked": [
-            "Local processing made responses feel immediate and reliable.",
-            "Visual feedback reduced uncertainty during interaction.",
-            "MQTT allowed easy expansion across devices."
+            "Running recognition on the Maixduino kept responses quick and reliable.",
+            "Using the onboard LEDs and wall strip made it clear when Jarvis woke up and heard a command.",
+            "Sending commands over MQTT meant any new Home Assistant automation worked automatically."
         ],
         "didnt": [
-            "Voice recognition accuracy dropped in noisy environments."
+            "Background room noise still threw off voice recognition more than I wanted."
         ]
     },
     "outcome": {
         "status": "shipped",
-        "text": "Jarvis became a functional, extensible voice interface for controlling lights, sensors, and automations in my environment. It was selected among the Top 10 projects in an Edge AI & IoT challenge open across ASEAN countries and hosted by Circuit Digest and DigiKey.",
+        "text": "Jarvis became a working voice controller for lights, sensors, and automations in my room, and placed in the Top 10 of the ASEAN-wide Edge AI & IoT Challenge hosted by Circuit Digest and DigiKey.",
         "proof": "https://www.instagram.com/p/DCMjkgEMbsA/",
         "blocker": ""
     },
@@ -69,7 +68,7 @@
         },
         {
             "label": "IoT / MQTT",
-            "description": "Decoupled device communication."
+            "description": "Local messaging between the ESP32 and Home Assistant."
         },
         {
             "label": "Embedded C++",

@@ -183,18 +183,17 @@
 </script>
 
 <svg id="lead"><path fill="none" stroke="#fbf8f2" stroke-width="1.5" stroke-dasharray="3 4" opacity=".9"/><circle r="4" fill="#fbf8f2"/><path class="t2" fill="none" stroke="#fbf8f2" stroke-width="1.5" stroke-dasharray="3 4"/><circle class="t2" r="4" fill="#ffb066"/></svg>
-<div id="tag" class="ov"><small>Lit now</small><span></span></div>
+<div id="tag" class="ov"><span></span></div>
 <a id="close" href="/" aria-label="Back to the mat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span class="long">Back to the mat</span><span class="short">Back</span></a>
 <div id="mctl"><button id="mplay" type="button">▶ Play the demo · 10 s</button><button id="msnd" type="button" aria-pressed="true">Sound on</button></div>
-<aside id="chat" aria-label="Chat with the Bot">
+<aside id="chat" aria-label="Chat with Bot">
   <div id="log" role="log" aria-live="polite"></div>
   <button id="live" type="button" hidden>Ask Bot yourself <small>experimental</small></button>
   <form id="dock" autocomplete="off">
     <div class="chips"></div>
-    <div class="ask"><input id="q" placeholder="Tell the Bot what you’re building…" aria-label="Talk to the Bot"><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div class="ask"><input id="q" placeholder="Tell Bot what you’re building…" aria-label="Talk to Bot"><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   </form>
 </aside>
-<div id="hint">drag to look around</div>
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -710,7 +709,7 @@ const KNOW = [
   [/spin|wheel|drive|car|fan|roll|round/, 'TT gearmotor', ['You want a TT gearmotor. It just keeps spinning, great for wheels.', 'Grab a TT gearmotor. Cheap, tough, spins all day.'], 'TB6612FNG', 'a motor needs a driver board between it and the Pico'],
   [/step|precise|exact|clock|dial hand/, 'Stepper 28BYJ', ['A stepper. It moves in tiny exact steps, so you always know where it is.'], 'ULN2003', 'that little board is what makes the stepper step'],
   [/distance|far|ultrasonic|range|close|near|wall|park/, 'US-100', ['The US-100! It pings sound off things and tells you how far away they are.', 'That’s the US-100. Think of it as a bat ear: it hears its own echo.'], 'Jumper wires', 'it’s four pins, so four wires and you’re set'],
-  [/light|led|blink|glow|shine|lamp|bright/, 'LEDs 5 mm', ['LEDs! Four colours in there. Don’t forget a resistor or they pop.', 'Easy one: LEDs. Pick a colour.'], 'Resistors', 'every LED needs one, or it burns out'],
+  [/light|led|blink|glow|shine|lamp|bright/, 'LEDs 5 mm', ['LEDs! Four colors in there. Don’t forget a resistor or they pop.', 'Easy one: LEDs. Pick a color.'], 'Resistors', 'every LED needs one, or it burns out'],
   [/beep|buzz|alarm|sound|tone|music|ring|noise|song/, 'Piezo buzzer', ['A piezo buzzer. Tiny, loud, and it can even play a tune.', 'You want the buzzer. Fair warning, it’s loud.'], 'Buttons', 'press to beep is the classic first build'],
   [/hear|mic|clap|loud|listen|voice/, 'Mic MAX4466', ['The mic board. It hears how loud the room is, so you can react to a clap.'], 'LEDs 5 mm', 'light that reacts to sound looks great'],
   [/temp|hot|cold|humid|weather|warm/, 'DHT11', ['The DHT11. It reads temperature and humidity every couple of seconds.'], 'Pico 2 W', 'you’ll need it to read the sensor'],
@@ -778,12 +777,12 @@ function answer(text) {
   if (SENSE.test(t)) return { say: 'Sense what, though? Distance, tilt, heat or sound?', chips: ['Distance', 'Tilt', 'Heat', 'Sound'] };
   const k = KNOW.find(k => k[0].test(t));
   if (!k) { const h = TALK.slice(3, 5).find(([re]) => re.test(t)); if (h) return { say: pick(h[1]), chips: h[2] }; }
-  if (!k && AMBIG.test(t)) return { say: 'Got it, it moves. Does it spin all the way round, like a wheel? Or turn to a spot and stop, like a flap?', chips: ['All the way round', 'To a spot and stop'] };
+  if (!k && AMBIG.test(t)) return { say: 'Got it, it moves. Does it spin all the way around, like a wheel? Or turn to a spot and stop, like a flap?', chips: ['All the way around', 'To a spot and stop'] };
   if (!k) return { say: pick(['Hmm, I don’t think I have that one. What should it do? Move, sense something, light up, make noise?', 'Not sure I’ve got that. Tell me what it should do and I’ll find something close.']), chips: ['Move something', 'Sense something', 'Light up', 'Make noise'] };
   const b = BIN(k[1]);
   return { say: `${pick(k[2])} ${litLine(b)}`, bin: b, chips: ['What goes with it?', ...pick([['Something that beeps', 'Something that feels tilt'], ['Measure distance', 'Something that glows'], ['Spin a wheel', 'A knob to turn']])] };
 }
-ROUTE['All the way round'] = 'spin round'; ROUTE['To a spot and stop'] = 'turn to an angle'; ROUTE['Move something'] = 'move'; ROUTE['Sense something'] = 'sense';
+ROUTE['All the way around'] = 'spin around'; ROUTE['To a spot and stop'] = 'turn to an angle'; ROUTE['Move something'] = 'move'; ROUTE['Sense something'] = 'sense';
 ROUTE['Light up'] = 'light'; ROUTE['Make noise'] = 'beep'; ROUTE['Distance'] = 'distance'; ROUTE['Tilt'] = 'tilt'; ROUTE['Heat'] = 'temperature'; ROUTE['Sound'] = 'hear';
 function askScript(text, you = true) {
   const r = answer(text), me = ['me', text, .05];
@@ -868,12 +867,12 @@ function drawStandee() {
   g.clearRect(0, 0, W, H); g.fillStyle = '#f7f4ec'; g.beginPath(); g.roundRect(0, 0, W, H, 36); g.fill();
   for (let i = 0; i < 1400; i++) { g.fillStyle = i % 2 ? 'rgba(0,0,0,.025)' : 'rgba(255,255,255,.05)'; g.fillRect((i * 97.3) % W, (i * 53.7) % H, 2, 2); }
   g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-  g.fillStyle = GREY; g.font = `700 30px ${FONT}`; g.fillText('CAMP EDI  ·  AI PARTS HELPER', pad, 112);
+  g.fillStyle = GREY; g.font = `700 30px ${FONT}`; g.fillText('CAMP EDI  ·  PARTS HELPER', pad, 112);
   g.fillStyle = NAVY; g.font = `800 128px ${FONT}`; g.fillText('Meet Bot', pad - 4, 240);
   g.font = `500 44px ${FONT}`; let y = 320;
   for (const l of wrapText(g, 'A screen on the parts rack. Kids say what they want to build, and Bot lights up the bin with the right part.', inner)) { g.fillText(l, pad, y); y += 58; }
   y += 30;
-  ['Say what you’re building', 'Bot asks back if it’s unclear', 'The right bin lights up'].forEach((t, i) => {
+  ['Say what you’re building', 'Bot asks a quick question if it’s unclear', 'The right bin lights up'].forEach((t, i) => {
     g.fillStyle = NAVY; g.beginPath(); g.arc(pad + 30, y - 14, 30, 0, 7); g.fill();
     g.fillStyle = '#f7f4ec'; g.font = `800 34px ${FONT}`; g.textAlign = 'center'; g.fillText(String(i + 1), pad + 30, y - 2); g.textAlign = 'left';
     g.fillStyle = NAVY; g.font = `650 42px ${FONT}`; g.fillText(t, pad + 84, y); y += 82;
@@ -894,7 +893,7 @@ function drawStandee() {
   g.fillStyle = '#fff'; g.beginPath(); g.arc(SOUND ? sx + sw - sh / 2 : sx + sh / 2, sy + sh / 2, sh / 2 - 8, 0, 7); g.fill();
   stdBtns.push({ id: 'sound', x: pad - 10, y: sy - 14, w: inner + 20, h: sh + 28 }); y += sh + 50;
   g.fillStyle = 'rgba(22,32,74,.14)'; g.fillRect(pad, y, inner, 3); y += 52;
-  g.fillStyle = GREY; g.font = `500 30px ${FONT}`; g.fillText('A sample chat. The voices are made with AI.', pad, y);
+  g.fillStyle = GREY; g.font = `500 30px ${FONT}`; g.fillText('Sample demo with recorded voices.', pad, y);
   stdTex.needsUpdate = true;
 }
 drawStandee();
@@ -973,7 +972,7 @@ const chipBox = form.querySelector('.chips'); let chipsShown = null;
 const START_CHIPS = ['Something that turns a little', 'Spin a wheel', 'Make it beep', 'Measure distance'];
 function setChips(list) { if (chipsShown === list) return; chipsShown = list; chipBox.replaceChildren(...list.map((q, i) => { const c = document.createElement('button'); c.type = 'button'; c.textContent = q; c.style.animationDelay = i * 60 + 'ms'; c.onclick = () => askAI(q); return c; })); }
 setChips(START_CHIPS);
-const EX = ['Tell the Bot what you’re building…', 'Try “something that glows”', 'Try “I’m making a plant alarm”', 'Try “hi”'];
+const EX = ['Tell Bot what you’re building…', 'Try “something that glows”', 'Try “I’m making a plant alarm”', 'Try “hi”'];
 let exI = 0; setInterval(() => { if (document.activeElement !== input && !input.value) input.placeholder = EX[++exI % EX.length]; }, 3200);
 
 // ================= words on screen: the Bot from the TV, the student as subtitles =================
@@ -996,7 +995,7 @@ function drawLog(rt) {
     if (rt >= L.at && !S.logged.has(i)) { S.logged.add(i);
       if (dotsEl) { dotsEl.remove(); dotsEl = null; }
       let note = null;
-      if (i === 0 && !S.you) note = 'Sample chat · a student and the Bot';
+      if (i === 0 && !S.you) note = 'Demo';
       if (S.you && L.who === 'me' && !youNoted) { youNoted = true; note = 'Your turn'; }
       L.el = addMsg(L.who === 'bot' ? 'bot' : S.you ? 'me' : 'me student', note); moved = true; }
     if (L.el && !L.done) { const t = typed(L, rt); if (L.el.textContent !== t) { L.el.textContent = t; moved = true; }

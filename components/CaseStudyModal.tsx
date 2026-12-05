@@ -142,7 +142,7 @@ const renderSlide = (slide: any, tc: any) => {
         <div className="flex flex-col h-full">
           <div className="flex flex-col md:flex-row gap-12 h-full">
             <div className="flex-1 flex flex-col justify-center">
-              <h3 className={`text-4xl font-black ${tc.text} mb-6 uppercase`}>The "Why"</h3>
+              <h3 className={`text-4xl font-black ${tc.text} mb-6 uppercase`}>Why It Mattered</h3>
               <p className="text-xl text-gray-700 leading-relaxed mb-8 border-l-4 border-gray-200 pl-4">
                 {slide.content.context}
               </p>
@@ -162,7 +162,7 @@ const renderSlide = (slide: any, tc: any) => {
               <div className="space-y-4">
                 {slide.content.challenges.map((ch: string, i: number) => (
                   <div key={i} className="bg-white p-5 rounded-lg shadow-sm">
-                    <p className="font-medium text-gray-800 leading-snug">"How might we {ch}?"</p>
+                    <p className="font-medium text-gray-800 leading-snug">{ch}</p>
                   </div>
                 ))}
               </div>
@@ -175,7 +175,7 @@ const renderSlide = (slide: any, tc: any) => {
       return (
         <div className="flex flex-col h-full">
           <div className="mb-8">
-            <h3 className={`text-2xl font-black ${tc.text} uppercase mb-4`}>Goals & Objectives</h3>
+            <h3 className={`text-2xl font-black ${tc.text} uppercase mb-4`}>Goals</h3>
             <div className="grid grid-cols-5 gap-4">
               {slide.content.goals.map((g: string, i: number) => (
                 <div key={i} className="bg-gray-900 text-white p-4 rounded-lg text-center flex items-center justify-center text-sm font-bold shadow-lg">
@@ -207,7 +207,7 @@ const renderSlide = (slide: any, tc: any) => {
     case 'system-architecture':
       return (
         <div className="flex flex-col h-full">
-          <h3 className={`text-4xl font-black ${tc.text} uppercase mb-8`}>System In Action</h3>
+          <h3 className={`text-4xl font-black ${tc.text} uppercase mb-8`}>How It Ran</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
             {slide.content.features.map((f: any, i: number) => (
               <div key={i} className="bg-gray-800 text-white p-6 rounded-xl shadow-xl">
@@ -237,11 +237,7 @@ const renderSlide = (slide: any, tc: any) => {
       return (
         <div className="flex flex-col h-full">
           <div className="flex justify-between items-end mb-8">
-            <h3 className={`text-4xl font-black ${tc.text} uppercase`}>Design Outcomes</h3>
-            <div className="text-right">
-              <div className="text-xs uppercase tracking-widest text-gray-600">Impact</div>
-              <div className="font-bold text-2xl">Hourly Refresh</div>
-            </div>
+            <h3 className={`text-4xl font-black ${tc.text} uppercase`}>Outcomes</h3>
           </div>
 
           <div className="grid grid-cols-2 gap-8 mb-8">
@@ -289,11 +285,10 @@ const renderSlide = (slide: any, tc: any) => {
       return (
         <div className="flex flex-col h-full">
           <div className={`${tc.text} font-black text-2xl uppercase tracking-tighter leading-none mb-8 border-l-4 ${tc.border} pl-3`}>
-            Structural <br /> Breakdown
+            The <br /> Problem
           </div>
           <div className={`${tc.lightBg} p-4 rounded-lg text-center mb-8`}>
-            <p className="font-bold text-gray-800 text-lg">Opportunity 🚀</p>
-            <p className="text-gray-600">{slide.content.stat}</p>
+            <p className="font-bold text-gray-800 text-lg">{slide.content.stat}</p>
           </div>
           <div className="grid grid-cols-3 gap-8 flex-1">
             {slide.content.stakeholders.map((s: any, i: number) => (
@@ -317,7 +312,7 @@ const renderSlide = (slide: any, tc: any) => {
       return (
         <div className="flex flex-col h-full relative">
           <div className={`${tc.text} font-black text-2xl uppercase tracking-tighter leading-none mb-4 border-l-4 ${tc.border} pl-3`}>
-            Final <br /> Solution
+            How It <br /> Works
           </div>
           <div className="flex-1 relative flex items-center justify-center">
             <div className="absolute inset-0 flex items-center justify-center opacity-10 pointer-events-none">
