@@ -231,7 +231,7 @@ const DefaultProjectDetail: React.FC<Props> = ({ project, onClose }) => {
             </div>
 
             {/* The one way out: Back, top left */}
-            <BackPill portal onClick={handleManualClose} ariaLabel="Back to portfolio" />
+            <BackPill portal onClick={handleManualClose} ariaLabel="Back to the mat" />
 
             {/* Scroll Tracker */}
             <ScrollTracker

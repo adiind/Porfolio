@@ -1980,7 +1980,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       {/* inside Self's vault: a page over the mat, built by lib/mat/self/vault.ts and shown by the play (selfPlay.ts) */}
       {staged && !fallback && (
         <div id="self-vault" ref={vaultRef} role="region" aria-label="Self: AI Product Manager intern. Agent Vault and Privacy Agent." aria-hidden={mode === 'vault' ? undefined : true}>
-          <button id="self-vault-back" ref={vaultBackRef} type="button" tabIndex={mode === 'vault' ? 0 : -1} onClick={() => window.history.back()}>Back to the mat</button>
+          <button id="self-vault-back" ref={vaultBackRef} type="button" tabIndex={mode === 'vault' ? 0 : -1} onClick={() => window.history.back()}><ArrowLeft size={16} aria-hidden="true" />Back to the mat</button>
           <div id="self-vault-scene" ref={vaultSceneRef} />
         </div>
       )}

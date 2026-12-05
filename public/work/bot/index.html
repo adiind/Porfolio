@@ -143,8 +143,8 @@
 
   /* public page: Close back to the mat, and on phones the standee's two buttons as real buttons under the scene */
   #live[hidden]{display:none!important}
-  #close{position:fixed;top:16px;right:16px;z-index:9;border:0;border-radius:999px;background:#fbf6ea;color:#18204f;font:600 14px "Geist",system-ui,sans-serif;padding:9px 16px;cursor:pointer;text-decoration:none;box-shadow:-5px 8px 14px -4px rgba(2,10,44,.55)}
-  #chat{top:64px}
+  /* the way out: the site's one Back pill, dark, top left, as on the 3D home and the case studies (components/BackPill.tsx) */
+  #close{position:fixed;top:18px;left:22px;right:auto;z-index:50;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#0b0e16;color:#fff;font:600 14px/1 "Geist",system-ui,sans-serif;white-space:nowrap;text-decoration:none;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 8px 18px -10px rgba(0,0,0,.6);transition:transform .15s ease}#close:hover{transform:translateY(-1px)}#close:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #0b0e16}#close .short{display:none}@media (max-width:639px){#close{top:12px;left:16px}#close .long{display:none}#close .short{display:inline}}
   #mctl{display:none}
   @media (max-width:700px){
     #mctl{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:8;gap:8px}
@@ -184,7 +184,7 @@
 
 <svg id="lead"><path fill="none" stroke="#fbf8f2" stroke-width="1.5" stroke-dasharray="3 4" opacity=".9"/><circle r="4" fill="#fbf8f2"/><path class="t2" fill="none" stroke="#fbf8f2" stroke-width="1.5" stroke-dasharray="3 4"/><circle class="t2" r="4" fill="#ffb066"/></svg>
 <div id="tag" class="ov"><small>Lit now</small><span></span></div>
-<a id="close" href="/">✕ Close</a>
+<a id="close" href="/" aria-label="Back to the mat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span class="long">Back to the mat</span><span class="short">Back</span></a>
 <div id="mctl"><button id="mplay" type="button">▶ Play the demo · 10 s</button><button id="msnd" type="button" aria-pressed="true">Sound on</button></div>
 <aside id="chat" aria-label="Chat with the Bot">
   <div id="log" role="log" aria-live="polite"></div>

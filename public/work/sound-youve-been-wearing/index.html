@@ -15,15 +15,8 @@
   canvas { display: block; }
   /* the scene's HUD (orbit hint, "Download GLB") is not part of the portfolio version; the scene still looks it up, so it stays in the page, hidden */
   #hud { display: none !important; }
-  /* Close: DESIGN.md's exit control. Top right, a solid chip in the page's canvas colour with its ink as text and a 1px ink border. */
-  #close { position: fixed; top: 24px; right: 24px; z-index: 50; box-sizing: border-box; min-width: 44px; min-height: 44px; padding: 0 16px;
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
-    font: 600 15px/1 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .01em;
-    color: #ffffff; background: #1b62d4; border: 1px solid #ffffff; border-radius: 999px; }
-  #close:hover, #close:focus-visible { color: #1b62d4; background: #ffffff; outline: none; }
-  #close:focus-visible { box-shadow: 0 0 0 3px #1b62d4, 0 0 0 5px #ffffff; }
-  #close .x { font-size: 17px; line-height: 1; }
-  @media (max-width: 479px) { #close { top: 16px; right: 16px; width: 44px; padding: 0; } #close .label { display: none; } }
+  /* the way out: the site's one Back pill, dark, top left, as on the 3D home and the case studies (components/BackPill.tsx) */
+  #close{position:fixed;top:18px;left:22px;right:auto;z-index:50;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#0b0e16;color:#fff;font:600 14px/1 "Geist",system-ui,sans-serif;white-space:nowrap;text-decoration:none;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 8px 18px -10px rgba(0,0,0,.6);transition:transform .15s ease}#close:hover{transform:translateY(-1px)}#close:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #0b0e16}#close .short{display:none}@media (max-width:639px){#close{top:12px;left:16px}#close .long{display:none}#close .short{display:inline}}
 </style>
 <script type="importmap">
 { "imports": {
@@ -74,7 +67,7 @@
 </head>
 <body>
 <div id="hud"><span>The Sound You've Been Wearing</span><button id="dl">Download GLB</button></div>
-<button type="button" id="close" aria-label="Close and return to the portfolio"><span class="x" aria-hidden="true">✕</span><span class="label">Close</span></button>
+<button type="button" id="close" aria-label="Back to the mat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span class="long">Back to the mat</span><span class="short">Back</span></button>
 <script>
   (function () {
     function close() { if (window.__embedMode) window.parent.history.back(); else window.location.assign('/'); }
