@@ -83,9 +83,9 @@ const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const homeDesc = (/<meta name="description" content="([^"]*)"/.exec(indexHtml) || [])[1].replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const INTRO = [
   homeDesc,
-  'Adi Agarwal (Aditya Agarwal) is a product manager who builds what he designs: AI agents, connected hardware, 3D interfaces, and data products. He interned as an AI product manager at Self, worked as a product and data analyst at Zomato, Udaan, and Snapdeal, and is completing an M.S. in Engineering Design Innovation at Northwestern University.',
+  'Adi Agarwal (Aditya Agarwal) is a design engineer and product manager who builds what he designs: AI agents, connected hardware, 3D interfaces, and data products. He interned as an AI product manager at Self, worked as a product and data analyst at Zomato, Udaan, and Snapdeal, and is completing an M.S. in Engineering Design Innovation at Northwestern University.',
 ];
-pages['/'] = { heading: 'Adi Agarwal: Product Manager, AI and Analytics', paragraphs: INTRO, skills: [], links: links.map(([href, label, line]) => ({ href, label, line })) };
+pages['/'] = { heading: 'Adi Agarwal: Product, Design Engineering & AI', paragraphs: INTRO, skills: [], links: links.map(([href, label, line]) => ({ href, label, line })) };
 for (const alias of ['/mat', '/classic']) pages[alias] = pages['/'];
 
 fs.writeFileSync(path.join(root, 'scripts/share/pageText.generated.json'), JSON.stringify({ note: 'Written by scripts/share/make-page-text.mjs. Do not edit by hand.', pages }, null, 2) + '\n');
