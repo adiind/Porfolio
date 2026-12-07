@@ -156,7 +156,6 @@
 
 .mh-say {
   margin: clamp(8px, 1.6cqh, 16px) 0 0;
-  height: 2.5em;
   font-size: min(2.35cqw, 5.2cqh); line-height: 1.2; font-weight: 500; letter-spacing: -.025em;
   color: #e3e9ff;
 }

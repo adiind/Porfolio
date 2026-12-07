@@ -20,6 +20,12 @@
 .bx-text{position:absolute;z-index:2;left:var(--pad);top:50%;transform:translateY(-50%);width:29.5cqw}
 .bx-hi{margin:0;font-weight:600;font-size:min(5.4cqw,12cqh);line-height:1;letter-spacing:-.045em;overflow:hidden;padding-bottom:.14em}
 .bx-hi span{display:block;transform:translateY(112%);transition:transform 1.15s var(--ease) .15s}
+.bx-sum{margin:clamp(10px,1.8cqh,18px) 0 0;max-width:34em;font-size:clamp(14px,1.9cqh,17px);line-height:1.45;font-weight:450;color:#2c2e33;opacity:0;transition:opacity .9s ease .5s}
+.bx-sum b{display:block;font-weight:750;font-size:1.25em;letter-spacing:-.02em;color:#0a0b10;margin-bottom:.15em}
+.is-in .bx-sum{opacity:1}
+.bx-sum + .bx-say{display:none}
+.bx[data-theme="blueprint"] .bx-sum{color:#e3e9ff}.bx[data-theme="blueprint"] .bx-sum b{color:#fff}
+.bx[data-theme] .bx-sum{color:var(--fg2)}.bx[data-theme] .bx-sum b{color:var(--fg,#0a0b10)}
 .bx-say{position:relative;margin:clamp(8px,1.6cqh,16px) 0 0;height:2.5em;font-size:min(2.35cqw,5.2cqh);line-height:1.2;font-weight:500;letter-spacing:-.025em;color:#6f727a;overflow:hidden;opacity:0;transition:opacity .9s ease .6s}
 .bx-say span{position:absolute;left:0;top:0;right:0;transition:transform .8s var(--ease),opacity .6s ease}
 .bx-say .is-out{transform:translateY(-70%);opacity:0}

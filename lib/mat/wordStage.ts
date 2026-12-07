@@ -5,7 +5,7 @@
  */
 import type { StageProp } from '../flipbook/engine';
 import { drawGithubSticker, drawResumeSheet, drawWorkTag } from './matPieces';
-import { WORDS_BIG_BELOW, drawFactsCard, drawGreetingLetters, drawNameLabel, drawSelfStrip, drawTab, layoutWords } from './wordPieces';
+import { WORDS_BIG_BELOW, drawFactsCard, drawGreetingLetters, drawNameLabel, drawSummaryCard, drawTab, layoutWords } from './wordPieces';
 
 /** The menu on the mat, in reading order, with where each goes (HeroOverlay has the same links as text). */
 export const MENU = [
@@ -64,7 +64,7 @@ function drawWords(big: boolean, selfLogo: HTMLImageElement, resumePage: HTMLIma
   const linkedin = drawTab('LinkedIn', { big, mark: 'in' });
   const timeline = drawTab('Timeline', { big, mark: 'down' });
   const hello = drawGreetingLetters();
-  const say = drawSelfStrip(selfLogo, big);
+  const say = drawSummaryCard(big);
   const facts = drawFactsCard(big);
   const menu = MENU.map((item) => ({ id: item.id, ...drawTab(item.word, { big }) }));
   const place = layoutWords({ name, github, work, linkedin, timeline, hello, say, facts }, menu);

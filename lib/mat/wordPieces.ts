@@ -148,20 +148,40 @@ export function drawGreetingLetters(): WordPiece & { set: GreetingSet } {
   return { image: canvas, w, h, set };
 }
 
-/** "I worked on agentic AI products at" and the real Self logo, on a cream strip. */
-export function drawSelfStrip(logo: HTMLImageElement, big = false): WordPiece {
-  // (a longer line now, "I worked on ...": a little smaller, so the strip ends before the Snapdeal poster)
-  const size = big ? 21 : 18;
-  const font = `500 ${size}px ${SANS}`;
-  const words = 'I worked on agentic AI products at';
-  const lw = size * 3.25; const lh = (lw * logo.naturalHeight) / Math.max(1, logo.naturalWidth);
-  const ww = measure(words, font, -0.4);
-  const w = Math.ceil(size * 0.75 + ww + size * 0.45 + lw + size * 0.6); const h = Math.round(size * 2.2);
+/** Who he is, in his own words (his Creative Technologist résumé, 2026-11-24): what he is, then what backs it. */
+export const SUMMARY = {
+  head: 'Creative technologist.',
+  body: 'I build physical and agentic AI prototypes, grounded in human-centered design and backed by five years in product analytics. I run TinkerVerse, my maker brand for 3D printing, IoT and electronics, and teach AI workshops at Northwestern.',
+} as const;
+
+function wrap(s: string, font: string, maxW: number): string[] {
+  const lines: string[] = []; let line = '';
+  for (const word of s.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && measure(next, font) > maxW) { lines.push(line); line = word; } else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/** The summary on a cream card the width of the facts card: one bold line, then his sentences. */
+export function drawSummaryCard(big = false): WordPiece {
+  const w = 440;
+  const pad = 17;
+  const headSize = big ? 26 : 23;
+  const size = big ? 17.5 : 15.5;
+  const lead = Math.round(size * 1.36);
+  const headFont = `800 ${headSize}px ${DISPLAY}`;
+  const font = `450 ${size}px ${SANS}`;
+  const lines = wrap(SUMMARY.body, font, w - pad * 2);
+  const headBase = pad + headSize * 0.82;
+  const bodyTop = headBase + lead + 2;
+  const h = Math.ceil(bodyTop + (lines.length - 1) * lead + pad * 0.9);
   const [canvas, ctx] = canvasFor(w, h);
   if (!ctx) return { image: canvas, w, h };
-  paper(ctx, w, h, 7, 17);
-  text(ctx, words, size * 0.75, h / 2 + size * 0.36, font, NAVY, -0.4);
-  ctx.drawImage(logo, size * 0.75 + ww + size * 0.45, h / 2 + size * 0.36 - lh * 0.8, lw, lh);
+  paper(ctx, w, h, 8, 17);
+  text(ctx, SUMMARY.head, pad, headBase, headFont, BLACK, -0.3);
+  lines.forEach((line, i) => text(ctx, line, pad, bodyTop + i * lead, font, NAVY));
   return { image: canvas, w, h };
 }
 
@@ -217,7 +237,7 @@ export function layoutWords(size: Record<'name' | 'github' | 'work' | 'linkedin'
   const at: Record<string, WordPlace> = {
     'word:name': { x: 60, y: top + 1, turn: -1.2 },
     'piece:github': { x: 720 - size.github.w / 2 - 74, y: top + 2, turn: -1.2 },
-    'word:hello': { x: 54, y: 406, turn: -0.6 },
+    'word:hello': { x: 54, y: 398, turn: -0.6 },
   };
   // the menu: right-aligned along the top, a little gap between tabs, each turned a hair differently
   let right = 1386;
@@ -225,9 +245,9 @@ export function layoutWords(size: Record<'name' | 'github' | 'work' | 'linkedin'
   [...menu].reverse().forEach((tab, i) => { at[tab.id] = { x: right - tab.w, y: top + 1, turn: turns[i % turns.length] }; right -= tab.w + 12; });
   const sayY = at['word:hello'].y + size.hello.h + 4;
   at['word:say'] = { x: 62, y: sayY, turn: 0.7 };
-  const factsY = sayY + size.say.h + 22;
+  const factsY = sayY + size.say.h + 14;
   at['word:facts'] = { x: 60, y: factsY, turn: 0.5 };
-  const tagY = factsY + size.facts.h + 18;
+  const tagY = factsY + size.facts.h + 13;
   at['piece:work'] = { x: 62, y: tagY, turn: -1.2 };
   at['word:linkedin'] = { x: 62 + size.work.w + 22, y: tagY + (size.work.h - size.linkedin.h) / 2, turn: 1.6 };
   at['word:timeline'] = { x: 620 - size.timeline.w / 2, y: 900 - size.timeline.h - 26, turn: -0.6 };

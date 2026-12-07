@@ -73,7 +73,8 @@ const HeroOverlay: React.FC<HeroOverlayProps> = ({ shown, lit, greeting = 'none'
         {/* Where the portrait photo sits in the prototype. The photo is drawn in 3D, so only its space is kept. */}
         <div className="mh-gap" aria-hidden="true" />
         <h1 className="mh-hi mh-p" style={idx(3)}>Hi, I’m <em>Adi.</em></h1>
-        <p className="mh-say mh-p" style={idx(4)}>I worked on agentic AI products at <b>Self</b>.</p>
+        {/* (the summary card on the mat, lib/mat/wordPieces.ts SUMMARY: same words) */}
+        <p className="mh-say mh-p" style={idx(4)}><strong>Creative technologist.</strong> I build physical and agentic AI prototypes, grounded in human-centered design and backed by five years in product analytics. I run TinkerVerse, my maker brand for 3D printing, IoT and electronics, and teach AI workshops at Northwestern.</p>
         <ul className="mh-facts">
           <li className="mh-p" style={idx(5)}><i>2026</i><span>AI Product Manager intern, <b>Self</b></span></li>
           <li className="mh-p" style={idx(6)}><i>Now</i><span>M.S. Engineering Design Innovation, <b>Northwestern</b></span></li>
