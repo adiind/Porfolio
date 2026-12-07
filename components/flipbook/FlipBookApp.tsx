@@ -34,7 +34,8 @@ import { whenQuiet } from '../../lib/flipbook/quiet';
 import { CLIPBOARD, CLIPBOARD_LAY, clipboardShade, drawClipboard } from '../../lib/mat/designClipboards';
 import { withShadowHeight } from '../../lib/mat/shadowHeights';
 import { RECORD, RECORD_DIVE_FRAC, RECORD_EMBED_SRC, RECORD_LAY, SOUND_RECORD, SOUND_RECORD_PROP, drawSoundRecord, soundSpin, storeRecordDive } from '../../lib/mat/soundRecord';
-import { createSoundRecordRing, type SoundRecordRing } from '../../lib/mat/soundRecordRing';
+import { RECORD_RING_TEXT } from '../../lib/mat/soundRecordRing';
+import { createMatHoverRings, type MatHoverRingSpec, type MatHoverRings } from '../../lib/mat/matHoverRings';
 import { BOT_TABLET } from '../../lib/mat/botTablet';
 import { createBagLayer, preloadZomatoBag, type BagLayer, type ItemId as BagItem } from '../../lib/mat/zomatoBag';
 import { TEXT as BAG_TEXT } from '../../lib/mat/zomatoBagArt';
@@ -521,7 +522,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   const lightBegun = useRef<{ promise: Promise<void>; open(): void } | null>(null);
   if (!lightBegun.current) { let open = () => {}; const promise = new Promise<void>((resolve) => { open = resolve; }); lightBegun.current = { promise, open }; }
   const handoutsRef = useRef<{ layer: HandoutsLayer; engine: FlipBookEngine; remove(): void } | null>(null);
-  const recordRingRef = useRef<{ layer: SoundRecordRing; engine: FlipBookEngine; remove(): void } | null>(null);
+  const hoverRingsRef = useRef<{ layer: MatHoverRings; engine: FlipBookEngine; remove(): void } | null>(null);
   /** The GitHub card's opened print (lib/mat/githubRiseLayer.ts): one for each engine and card picture. */
   const githubRef = useRef<{ layer: GithubRiseLayer; engine: FlipBookEngine; card: HTMLCanvasElement; remove(): void } | null>(null);
   const [wordsBox, setWordsBox] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
@@ -787,16 +788,84 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     return () => window.clearTimeout(soon);
   }, [fallback, lit, reducedMotion, staged, stageSpec]);
 
-  // The words round the yellow record while it is hovered (lib/mat/soundRecordRing.ts), on the mat under it.
+  // Context text stenciled on the mat around each 3D object while hovered (lib/mat/matHoverRings.ts).
+  // Built lazily per object on first hover so first-light time and startup GPU memory stay untouched.
   useEffect(() => {
     const engine = engineRef.current;
-    const target = stageSpec?.props.find((prop) => prop.id === SOUND_RECORD_PROP);
-    if (!staged || fallback || !engine || !target || recordRingRef.current?.engine === engine) return;
-    recordRingRef.current?.remove();
-    const layer = createSoundRecordRing({ x: target.x, y: target.y, d: target.w, reduced: reducedMotion });
-    recordRingRef.current = { layer, engine, remove: engine.addLayer(layer) };
+    if (!staged || fallback || !engine || !stageSpec || hoverRingsRef.current?.engine === engine) return;
+    hoverRingsRef.current?.remove();
+
+    const byId = new Map(stageSpec.props.map((prop) => [prop.id, prop]));
+    const rad = (deg?: number) => (-(deg ?? 0) * Math.PI) / 180;
+    const specs: MatHoverRingSpec[] = [];
+
+    const rec = byId.get(SOUND_RECORD_PROP);
+    if (rec) {
+      specs.push({ id: SOUND_RECORD_PROP, x: rec.x, y: rec.y, w: rec.w, h: rec.h, shape: 'circle', pad: 0.145, text: RECORD_RING_TEXT });
+    }
+    const botProp = byId.get(BOT_TABLET.id);
+    if (botProp) {
+      specs.push({ id: BOT_TABLET.id, x: botProp.x, y: botProp.y - 0.03, w: botProp.w * 0.86, h: botProp.h * 0.72, shape: 'roundRect', pad: 0.095, text: 'VOICE AGENT HARDWARE DEMO  ·  CLICK TO PLAY  ·  ' });
+    }
+    const selfProp = byId.get(SELF_ID);
+    if (selfProp) {
+      specs.push({ id: SELF_ID, x: selfProp.x, y: selfProp.y + 0.06, w: SELF_BLOCK + 0.04, h: SELF_BLOCK + 0.1, shape: 'roundRect', pad: 0.11, text: 'AI PM INTERNSHIP AT SELF  ·  CLICK TO UNLOCK  ·  ' });
+    }
+    const zomatoProp = byId.get(ZOMATO_ID);
+    if (zomatoProp) {
+      specs.push({ id: ZOMATO_ID, x: zomatoProp.x - BAG_SHIFT.x, y: zomatoProp.y - BAG_SHIFT.y + 0.16, w: 0.86, h: 0.98, rotZ: -0.21, shape: 'roundRect', pad: 0.11, text: 'SENIOR PRODUCT ANALYST AT ZOMATO  ·  CLICK TO UNPACK  ·  ' });
+    }
+    const snapProp = byId.get(SNAPDEAL_ID);
+    if (snapProp) {
+      specs.push({ id: SNAPDEAL_ID, x: snapProp.x, y: snapProp.y, w: snapProp.w, h: snapProp.h, rotZ: rad(snapProp.turn), shape: 'roundRect', pad: 0.11, text: 'DATA ANALYST AT SNAPDEAL  ·  CLICK TO TEAR OPEN  ·  ' });
+    }
+    const handoutsProp = byId.get(HANDOUTS_ID);
+    if (handoutsProp) {
+      specs.push({ id: HANDOUTS_ID, x: handoutsProp.x, y: handoutsProp.y, w: handoutsProp.w, h: handoutsProp.h, rotZ: rad(handoutsProp.turn), shape: 'roundRect', pad: 0.09, text: '7 WORKSHOPS & DESIGN DECKS  ·  CLICK TO DEAL  ·  ' });
+    }
+    const trayProp = byId.get(TRAY_ID);
+    if (trayProp) {
+      const bookTexts: Record<string, string> = {
+        surya: 'SURYA  ·  FAMILY AWAKE WALL PIECE  ·  CLICK TO FLIP  ·  ',
+        jarvis: 'JARVIS  ·  LOCAL VOICE ASSISTANT  ·  CLICK TO FLIP  ·  ',
+        muse: 'MUSE  ·  VOICE TO DRAWING  ·  CLICK TO FLIP  ·  ',
+        bambu: 'BAMBU LAB  ·  STUDENT AMBASSADOR  ·  CLICK TO FLIP  ·  ',
+      };
+      const tw = trayProp.w * 0.96;
+      const th = trayProp.h * 0.68;
+      const ty = trayProp.y - 0.06;
+      specs.push({ id: TRAY_ID, x: trayProp.x, y: ty, w: tw, h: th, rotZ: TRAY_TURN, shape: 'roundRect', pad: 0.105, text: '4 INTERACTIVE FLIPBOOKS  ·  CLICK A BOOK TO FLIP  ·  ' });
+      for (const [slug, text] of Object.entries(bookTexts)) {
+        specs.push({ id: `book:${slug}`, x: trayProp.x, y: ty, w: tw, h: th, rotZ: TRAY_TURN, shape: 'roundRect', pad: 0.105, text });
+      }
+    }
+    const designTexts: Record<string, string> = {
+      'familysync-jpmorgan': 'FAMILYSYNC  ·  JPMORGAN CHASE CASE STUDY  ·  CLICK TO READ  ·  ',
+      'mcdonalds-interaction-design': 'SQUAD UP  ·  MCDONALD’S CASE STUDY  ·  CLICK TO READ  ·  ',
+      'pg-haircare': 'HAIR CARE PACKAGING  ·  P&G CASE STUDY  ·  CLICK TO READ  ·  ',
+    };
+    for (const [cardId, text] of Object.entries(designTexts)) {
+      const prop = byId.get(`design:${cardId}`);
+      if (prop) specs.push({ id: prop.id, x: prop.x, y: prop.y, w: prop.w, h: prop.h, rotZ: rad(prop.turn), shape: 'roundRect', pad: 0.09, text });
+    }
+    const githubProp = byId.get(GITHUB_ID);
+    if (githubProp && GITHUB_YEAR) {
+      specs.push({ id: GITHUB_ID, x: githubProp.x, y: githubProp.y, w: githubProp.w, h: githubProp.h, rotZ: rad(githubProp.turn), shape: 'roundRect', radius: githubProp.h / 2 + 0.095, pad: 0.095, text: '350 DAYS OF PORTFOLIO COMMITS  ·  CLICK FOR 3D VIEW  ·  ' });
+    }
+    const resumeProp = byId.get(RESUME_ID);
+    if (resumeProp) {
+      specs.push({ id: RESUME_ID, x: resumeProp.x, y: resumeProp.y, w: resumeProp.w, h: resumeProp.h, rotZ: rad(resumeProp.turn), shape: 'roundRect', pad: 0.105, text: '2026 PRODUCT & DESIGN RÉSUMÉ  ·  CLICK TO READ  ·  ' });
+    }
+    const photoProp = byId.get('photo');
+    if (photoProp) {
+      specs.push({ id: 'photo', x: photoProp.x, y: photoProp.y, w: photoProp.w, h: photoProp.h, rotZ: rad(photoProp.turn), shape: 'roundRect', pad: 0.105, text: 'ABOUT ADI AGARWAL  ·  CLICK FOR PROFILE  ·  ' });
+    }
+
+    const layer = createMatHoverRings({ specs, reduced: reducedMotion });
+    hoverRingsRef.current = { layer, engine, remove: engine.addLayer(layer) };
   }, [fallback, reducedMotion, stageSpec, staged]);
-  useEffect(() => () => { recordRingRef.current?.remove(); recordRingRef.current = null; }, []);
+  useEffect(() => { if (mode !== 'wide') hoverRingsRef.current?.layer.hide(); }, [mode]);
+  useEffect(() => () => { hoverRingsRef.current?.remove(); hoverRingsRef.current = null; }, []);
 
   // The Snapdeal courier bag: added to the engine once the stage is laid (it lies on its click target; a prop's turn is in
   // degrees, clockwise as seen, a layer's the scene's own, counter-clockwise).
@@ -1624,7 +1693,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
         if (id === SOUND_RECORD_PROP) {
           const engine = engineRef.current;
           if (modeRef.current !== 'wide' || diving.current || !engine) return;
-          recordRingRef.current?.layer.hide();   // the dive shows the record alone
+          hoverRingsRef.current?.layer.hide();   // the dive shows the record alone
           diving.current = true;
           trackEvent('mat_case_study_opened', { project: SOUND_RECORD.id });
           const go = () => window.location.assign(SOUND_RECORD.href);
@@ -1709,7 +1778,10 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
         // resting on Self's box: its play is made ready now, if it is not yet
         if (id === SELF_ID && litRef.current) void selfRef.current?.play.warmUp();
         if (id === SOUND_RECORD_PROP) ensureEmbed();
-        recordRingRef.current?.layer.hover(id === SOUND_RECORD_PROP && modeRef.current === 'wide' && !diving.current);
+        const activeHover = modeRef.current === 'wide' && !diving.current
+          ? (id === TRAY_ID ? (trayRef.current?.layer.pickAt() ? `book:${trayRef.current.layer.pickAt()}` : TRAY_ID) : id)
+          : null;
+        hoverRingsRef.current?.layer.hover(activeHover);
         // resting on the résumé: its full page is fetched, so the close-up is sharp when it arrives
         if (id === RESUME_ID || id === 'word:resume') void askResume();
         // resting on a closed booklet for a moment: its pictures are fetched ahead of a click
