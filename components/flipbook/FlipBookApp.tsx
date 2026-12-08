@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Download, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Download, ZoomIn, ZoomOut } from 'lucide-react';
 import { FLIP_BOOKS, FLIP_BOOKS_BY_SLUG } from '../../data/flipbooks';
 import { createFlipBookEngine, type FlipBookEngine, type MatArrival, type StageSpec } from '../../lib/flipbook/engine';
 import matStage from '../../data/matStage.json';
@@ -40,6 +40,9 @@ import { BOT_TABLET } from '../../lib/mat/botTablet';
 import { createBagLayer, preloadZomatoBag, type BagLayer, type ItemId as BagItem } from '../../lib/mat/zomatoBag';
 import { TEXT as BAG_TEXT } from '../../lib/mat/zomatoBagArt';
 import { createHandoutsLayer, type HandoutsLayer } from '../../lib/mat/handoutsLayer';
+import { createFloppyLayer, type FloppyLayer } from '../../lib/mat/floppies/floppyLayer';
+import { FLOPPY_REPOS } from '../../lib/mat/floppies/repos';
+import { GITHUB_PROFILE, PUBLIC_MERGED_PRS } from '../../lib/mat/floppies/githubStats';
 import { createGithubRiseLayer, type GithubRiseLayer } from '../../lib/mat/githubRiseLayer';
 import { JOURNEY_END, journeyAt, journeySteps } from '../../lib/mat/rescueJourney';
 import LivePreview from './LivePreview';
@@ -180,6 +183,21 @@ const HANDOUTS_LOOK: StagePoster = { id: HANDOUTS_ID, label: 'Presentations', sr
 let handoutsTargetPicture: HTMLCanvasElement | null = null;
 const handoutsTarget = () => { if (!handoutsTargetPicture) { handoutsTargetPicture = document.createElement('canvas'); handoutsTargetPicture.width = 8; handoutsTargetPicture.height = 8; } return handoutsTargetPicture; };
 /**
+ * His public GitHub repositories as a stack of frosted 3.5" floppy disks in a paper GitHub band (lib/mat/floppies/; Adi,
+ * 2026-12-05: "the stack can go beside the GitHub thing ... some GitHub something wrapping around it"): just under the
+ * GitHub card's right end, in the open mat between the card, the Self lockbox, the Zomato bag and the record. Picked up,
+ * the band slides off and the disks are dealt out into a curved row with one held up toward the eye; a click on the held
+ * one opens its repository on GitHub, a click on another brings it up. In pixels on the 1440 by 900 drawing; turn in
+ * degrees, clockwise. FLOPPY_SIZE is its click target's side in table units (the stack, band and all).
+ */
+const FLOPPY_ID = 'floppies';
+const FLOPPY_AT = { x: 780, y: 173, turn: -5 };
+const FLOPPY_SIZE = 0.44;
+/** The stack's close-up, as the poster close-up knows it (no panel: the disks on the mat are it). */
+const FLOPPY_LOOK: StagePoster = { id: FLOPPY_ID, label: 'GitHub repositories', src: '', x: FLOPPY_AT.x - 50, y: FLOPPY_AT.y - 50, w: 100, h: 100, radius: 0, kind: 'layer' };
+let floppyTargetPicture: HTMLCanvasElement | null = null;
+const floppyTarget = () => { if (!floppyTargetPicture) { floppyTargetPicture = document.createElement('canvas'); floppyTargetPicture.width = 8; floppyTargetPicture.height = 8; } return floppyTargetPicture; };
+/**
  * The GitHub card, opened where it lies (lib/mat/githubRiseLayer.ts; Adi, 2026-11-22: "a 3D GitHub thing that literally has
  * progress of this portfolio", "1, squares rise", "i guess daily is better"): the year's squares rise out of it as a day-by-day
  * print, with three flags at the home page's turning points. A click on its count opens the repository. Only when the build
@@ -195,7 +213,7 @@ const GITHUB_FLAGS = [
 /** The opened card's close-up, as the poster close-up knows it (no panel: the print on the mat is it). */
 const GITHUB_LOOK: StagePoster = { id: GITHUB_ID, label: 'GitHub', src: '', x: 0, y: 0, w: 0, h: 0, radius: 0, kind: 'layer' };
 /** A poster's close-up by id: the résumé, the bag, the stack and the GitHub card are not posters of the stage. */
-const lookFor = (id: string): StagePoster | undefined => (id === RESUME_ID ? RESUME_LOOK : id === ZOMATO_ID ? ZOMATO_LOOK : id === SNAPDEAL_ID ? SNAPDEAL_LOOK : id === HANDOUTS_ID ? HANDOUTS_LOOK : id === GITHUB_ID && GITHUB_YEAR ? GITHUB_LOOK : STAGE_POSTERS.find((item) => item.id === id));
+const lookFor = (id: string): StagePoster | undefined => (id === RESUME_ID ? RESUME_LOOK : id === ZOMATO_ID ? ZOMATO_LOOK : id === SNAPDEAL_ID ? SNAPDEAL_LOOK : id === HANDOUTS_ID ? HANDOUTS_LOOK : id === FLOPPY_ID ? FLOPPY_LOOK : id === GITHUB_ID && GITHUB_YEAR ? GITHUB_LOOK : STAGE_POSTERS.find((item) => item.id === id));
 /** What comes out of the bag, in the order it comes out (their pictures are the layer's; these are their names). */
 const BAG_THINGS: Array<{ id: BagItem; label: string }> = [
   { id: 'receipt', label: 'The bill: his role and what he did' },
@@ -379,9 +397,11 @@ async function loadStage(active: FlipBook, windowWidth = 1440, holdGreeting = fa
   // the presentations stack (its layer draws it): an unseen prop the size of the stack and its clip, for clicks and the fly-down
   const snapdealBag = { id: SNAPDEAL_ID, image: snapdealTarget(), ...at(SNAPDEAL_AT.x, SNAPDEAL_AT.y), w: MAILER.w, h: MAILER.h, radius: 0.03, turn: SNAPDEAL_AT.turn, cutout: true, noShadow: true };
   const handouts = { id: HANDOUTS_ID, image: handoutsTarget(), ...at(HANDOUTS_AT.x, HANDOUTS_AT.y), w: 0.74, h: 0.6, radius: 0.01, turn: HANDOUTS_AT.turn, cutout: true, noShadow: true };
+  // the floppy disks (their layer draws them): an unseen prop over the fanned stack, for clicks and the fly-down
+  const floppies = { id: FLOPPY_ID, image: floppyTarget(), ...at(FLOPPY_AT.x, FLOPPY_AT.y), w: FLOPPY_SIZE, h: FLOPPY_SIZE, radius: 0.02, turn: FLOPPY_AT.turn, cutout: true, noShadow: true };
   return {
     greeting: words.greeting,
-    props: [...posters, selfBox, ...clipboards, soundRecord, ...bot, bag, snapdealBag, handouts, ...story, tray, ...pieces].map(withShadowHeight),
+    props: [...posters, selfBox, ...clipboards, soundRecord, ...bot, bag, snapdealBag, handouts, floppies, ...story, tray, ...pieces].map(withShadowHeight),
     frame: { ...at(matStage.ref.w / 2, matStage.ref.h / 2), w: matStage.ref.w / px, h: matStage.ref.h / px },
     turn: here.turn,
     unit: 1 / px,
@@ -523,6 +543,11 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   if (!lightBegun.current) { let open = () => {}; const promise = new Promise<void>((resolve) => { open = resolve; }); lightBegun.current = { promise, open }; }
   const handoutsRef = useRef<{ layer: HandoutsLayer; engine: FlipBookEngine; remove(): void } | null>(null);
   const hoverRingsRef = useRef<{ layer: MatHoverRings; engine: FlipBookEngine; remove(): void } | null>(null);
+  /** The floppy disks (lib/mat/floppies/floppyLayer.ts): one for each engine. */
+  const floppyRef = useRef<{ layer: FloppyLayer; engine: FlipBookEngine; remove(): void } | null>(null);
+  /** the repository the floppy row holds up now, and whether all 10 are spread out */
+  const [floppyAt, setFloppyAt] = useState(0);
+  const [floppySpread, setFloppySpread] = useState(false);
   /** The GitHub card's opened print (lib/mat/githubRiseLayer.ts): one for each engine and card picture. */
   const githubRef = useRef<{ layer: GithubRiseLayer; engine: FlipBookEngine; card: HTMLCanvasElement; remove(): void } | null>(null);
   const [wordsBox, setWordsBox] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
@@ -748,6 +773,25 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     if (debug) (window as unknown as { __handouts?: unknown }).__handouts = { get layer() { return layer; } };
   }, [debug, fallback, reducedMotion, stageSpec, staged]);
   useEffect(() => () => { handoutsRef.current?.remove(); handoutsRef.current = null; }, []);
+
+  // The floppy disks: the same, on their click target beside the GitHub card, built once the room's light begins.
+  useEffect(() => {
+    const engine = engineRef.current;
+    const canvas = canvasRef.current;
+    const target = stageSpec?.props.find((prop) => prop.id === FLOPPY_ID);
+    if (!staged || fallback || !engine || !canvas || !target || floppyRef.current?.engine === engine) return;
+    floppyRef.current?.remove();
+    const layer = createFloppyLayer({
+      x: target.x, y: target.y, turn: (-FLOPPY_AT.turn * Math.PI) / 180, repos: FLOPPY_REPOS, canvas, reduced: reducedMotion,
+      target: target.image as HTMLCanvasElement, after: lightBegun.current!.promise, onHeld: setFloppyAt,
+    });
+    floppyRef.current = { layer, engine, remove: engine.addLayer(layer) };
+    layer.present(modeRef.current === 'wide' || modeRef.current === 'poster' || modeRef.current === 'vault');
+    if (debug) (window as unknown as { __floppies?: unknown }).__floppies = layer;
+  }, [debug, fallback, reducedMotion, stageSpec, staged]);
+  useEffect(() => () => { floppyRef.current?.remove(); floppyRef.current = null; }, []);
+  // (in a book or the record's dive the disks are out of the scene; in another close-up they sink with the mat)
+  useEffect(() => { floppyRef.current?.layer.present(mode === 'wide' || mode === 'poster' || mode === 'vault'); }, [mode, stageSpec]);
 
   // Bot's tablet in its birch stand (lib/mat/botTabletLayer.ts), built in 3D on its empty click target.
   useEffect(() => {
@@ -1040,6 +1084,110 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       canvas.removeEventListener('pointerdown', down, true);
       canvas.removeEventListener('pointerup', up, true);
       canvas.removeEventListener('pointermove', move);
+    };
+  }, [staged]);
+
+  // At the floppy row, once the disks are down: a click on the held disk opens its repository in a new tab, a click on
+  // another brings it up (neither reaches the engine, so neither is a click "Back"); a hand over the disks, the plain
+  // arrow elsewhere. The wheel and a trackpad's swipe step round the fan, or turn the ring when all of them are out.
+  const floppyActs = useRef<{ step(by: number): void; select(index: number): void; open(): void; profile(): void; shuffle(): void; toggleSpread(): void } | null>(null);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const root = rootRef.current;
+    if (!staged || !canvas || !root) return undefined;
+    const layer = () => floppyRef.current?.layer ?? null;
+    const on = () => modeRef.current === 'poster' && lookingRef.current === FLOPPY_ID;
+    const show = () => { setFloppyAt(layer()?.current ?? 0); setFloppySpread(Boolean(layer()?.spreadMode)); };
+    floppyActs.current = {
+      step(by) { layer()?.step(by); show(); },
+      select(index) { layer()?.select(index); show(); },
+      open() {
+        const here = layer();
+        if (!here?.open) return;
+        const repo = FLOPPY_REPOS[here.current];
+        window.open(repo.url, '_blank', 'noopener');
+        trackEvent('mat_repo_opened', { repo: repo.id });
+      },
+      // (the GitHub print behind the disks: its mark and his address open his profile)
+      profile() {
+        if (!layer()?.open) return;
+        window.open(GITHUB_PROFILE.url, '_blank', 'noopener');
+        trackEvent('mat_github_profile_opened');
+      },
+      shuffle() {
+        const here = layer();
+        if (!here?.open) return;
+        const others = FLOPPY_REPOS.map((_, i) => i).filter((i) => i !== here.current);
+        here.select(others[Math.floor(Math.random() * others.length)]); show();
+      },
+      toggleSpread() {
+        const here = layer();
+        if (!here?.open) return;
+        here.spread(!here.spreadMode);
+        show();
+      },
+    };
+    let downOn: number | null = null;
+    let downLink = false;
+    const pick = (event: PointerEvent) => layer()?.pickAt(event.clientX, event.clientY) ?? null;
+    const onLink = (event: PointerEvent) => Boolean(layer()?.linkAt(event.clientX, event.clientY));
+    const down = (event: PointerEvent) => {
+      downOn = on() ? pick(event) : null;
+      downLink = on() && downOn === null && onLink(event);
+      if (downOn !== null || downLink) event.stopImmediatePropagation();
+    };
+    const up = (event: PointerEvent) => {
+      if (on() && downLink) {
+        event.stopImmediatePropagation();
+        if (pick(event) === null && onLink(event)) floppyActs.current?.profile();
+        downLink = false; downOn = null;
+        return;
+      }
+      if (!on() || downOn === null) { downOn = null; return; }
+      event.stopImmediatePropagation();
+      const at = pick(event);
+      const here = layer();
+      if (at === downOn && here) {
+        const repo = FLOPPY_REPOS[at];
+        if (repo) {
+          window.open(repo.url, '_blank', 'noopener');
+          trackEvent('mat_repo_opened', { repo: repo.id });
+        }
+      }
+      downOn = null;
+    };
+    const move = (event: PointerEvent) => {
+      if (!on()) { if (root.dataset.floppyPointer) delete root.dataset.floppyPointer; return; }
+      const hit = pick(event);
+      const link = hit === null && onLink(event);
+      root.dataset.floppyPointer = hit !== null || link ? 'true' : 'false';
+      layer()?.hoverDisk(hit);
+      layer()?.hoverLink(link);
+      // the held disk leans toward the pointer
+      const r = canvas.getBoundingClientRect();
+      layer()?.lean(((event.clientX - r.left) / r.width) * 2 - 1, -(((event.clientY - r.top) / r.height) * 2 - 1));
+    };
+    const leave = () => { layer()?.lean(0, 0); layer()?.hoverDisk(null); layer()?.hoverLink(false); };
+    let wheelSum = 0; let wheelLock = 0;
+    const wheel = (event: WheelEvent) => {
+      if (!on()) return;
+      event.preventDefault(); event.stopImmediatePropagation();
+      const now = performance.now();
+      if (now < wheelLock) return;
+      wheelSum += Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      if (Math.abs(wheelSum) > 40) { floppyActs.current?.step(wheelSum > 0 ? 1 : -1); wheelSum = 0; wheelLock = now + 380; }
+    };
+    canvas.addEventListener('pointerdown', down, true);
+    canvas.addEventListener('pointerup', up, true);
+    canvas.addEventListener('pointermove', move);
+    canvas.addEventListener('pointerleave', leave);
+    canvas.addEventListener('wheel', wheel, { capture: true, passive: false });
+    return () => {
+      canvas.removeEventListener('pointerdown', down, true);
+      canvas.removeEventListener('pointerup', up, true);
+      canvas.removeEventListener('pointermove', move);
+      canvas.removeEventListener('pointerleave', leave);
+      canvas.removeEventListener('wheel', wheel, { capture: true });
     };
   }, [staged]);
 
@@ -1570,6 +1718,8 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       if (id === ZOMATO_ID) bagActs.current.arrive();
       // (the stack's clip comes off and its decks are dealt out as the camera comes down)
       if (id === HANDOUTS_ID) handoutsRef.current?.layer.arrive();
+      // (the disks are dealt out into their row as the camera comes down, a random one held up)
+      if (id === FLOPPY_ID) { floppyRef.current?.layer.arrive(); setFloppyAt(floppyRef.current?.layer.current ?? 0); }
       // (the GitHub card's year rises out of it as the camera comes down)
       if (id === GITHUB_ID) githubRef.current?.layer.arrive();
       // (the courier bag tears open as the camera comes down)
@@ -1626,7 +1776,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       if (modeRef.current === 'book') { openings += 1; setLanded(false); void engine.leave().then(() => { putAway(); up(); }); }
       // (at the bag, everything goes back in and it zips shut before the camera goes up)
       // (at the stack, the decks go back and the clip goes on as the camera goes up)
-      else if (modeRef.current === 'poster') { handoutsRef.current?.layer.leave(); githubRef.current?.layer.leave(); snapdealRef.current?.layer.leave(); void bagActs.current.out().then(() => fly(null)).then(() => { setLooking(null); up(); }); }
+      else if (modeRef.current === 'poster') { handoutsRef.current?.layer.leave(); floppyRef.current?.layer.leave(); githubRef.current?.layer.leave(); snapdealRef.current?.layer.leave(); void bagActs.current.out().then(() => fly(null)).then(() => { setLooking(null); up(); }); }
       // the wide view on a step that names a close-up or a book (Forward to one that cannot be come back to as it was):
       // the address says what is on screen
       if (look || state?.mat === 'book') window.history.replaceState(null, '', window.location.pathname + window.location.hash);
@@ -1782,6 +1932,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
           ? (id === TRAY_ID ? (trayRef.current?.layer.pickAt() ? `book:${trayRef.current.layer.pickAt()}` : TRAY_ID) : id)
           : null;
         hoverRingsRef.current?.layer.hover(activeHover);
+        floppyRef.current?.layer.hover(id === FLOPPY_ID && modeRef.current === 'wide');
         // resting on the résumé: its full page is fetched, so the close-up is sharp when it arrives
         if (id === RESUME_ID || id === 'word:resume') void askResume();
         // resting on a closed booklet for a moment: its pictures are fetched ahead of a click
@@ -1834,6 +1985,13 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
           event.preventDefault();
           if (lookingRef.current === ZOMATO_ID) bagActs.current.back(); else if (lookingRef.current === SNAPDEAL_ID && snapdealRef.current?.layer.reading) snapdealRef.current.layer.read(null); else window.history.back();
         }
+        // the floppy row: the arrows step along it, Enter opens the held disk's repository
+        if (modeRef.current === 'poster' && lookingRef.current === FLOPPY_ID && floppyActs.current) {
+          const onControl = event.target instanceof HTMLElement && /^(BUTTON|A)$/.test(event.target.tagName);
+          if (event.key === 'ArrowRight') { event.preventDefault(); floppyActs.current.step(1); }
+          else if (event.key === 'ArrowLeft') { event.preventDefault(); floppyActs.current.step(-1); }
+          else if (event.key === 'Enter' && !onControl) { event.preventDefault(); floppyActs.current.open(); }
+        }
         // Food Rescue's story, open from the bag: the arrows step through its seven events, Home and End jump to its ends
         const story = modeRef.current === 'poster' && lookingRef.current === ZOMATO_ID && bagRef.current?.layer.opened === 'rescue' ? bagRef.current.layer.rescue : null;
         if (story && !bagUiRef.current.busy) {
@@ -1864,6 +2022,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   /** Down at the Zomato bag. */
   const atBag = staged && mode === 'poster' && looking?.id === ZOMATO_ID;
   const atStack = staged && mode === 'poster' && looking?.id === HANDOUTS_ID;
+  const atFloppies = staged && mode === 'poster' && looking?.id === FLOPPY_ID;
   const atGithub = staged && mode === 'poster' && looking?.id === GITHUB_ID;
   const atSnapdeal = staged && mode === 'poster' && looking?.id === SNAPDEAL_ID;
   const portrait = viewport.w / viewport.h < 0.9;
@@ -1885,7 +2044,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
 
   return (
     <>
-    <main ref={rootRef} className="fb-root" style={style} data-solo={book.solo && !spread ? 'true' : 'false'} data-spread={spread ? 'true' : 'false'} data-reading={reading ? 'true' : 'false'} data-book={book.slug} data-ready={ready ? 'true' : 'false'} data-page={page} data-mode={fallback ? 'flat' : 'webgl'} data-surface={onMat ? 'mat' : 'table'} data-landed={landed ? 'true' : 'false'} data-stage={staged ? mode : undefined} data-lit={staged ? (lit ? 'true' : 'false') : undefined} data-inside={staged ? (filled === book.slug ? 'true' : 'false') : undefined} data-bag={atBag ? 'true' : undefined} data-stack={atStack ? 'true' : undefined} data-github={atGithub ? 'true' : undefined} data-snapdeal={atSnapdeal ? 'true' : undefined}>
+    <main ref={rootRef} className="fb-root" style={style} data-solo={book.solo && !spread ? 'true' : 'false'} data-spread={spread ? 'true' : 'false'} data-reading={reading ? 'true' : 'false'} data-book={book.slug} data-ready={ready ? 'true' : 'false'} data-page={page} data-mode={fallback ? 'flat' : 'webgl'} data-surface={onMat ? 'mat' : 'table'} data-landed={landed ? 'true' : 'false'} data-stage={staged ? mode : undefined} data-lit={staged ? (lit ? 'true' : 'false') : undefined} data-inside={staged ? (filled === book.slug ? 'true' : 'false') : undefined} data-bag={atBag ? 'true' : undefined} data-stack={atStack ? 'true' : undefined} data-floppies={atFloppies ? 'true' : undefined} data-github={atGithub ? 'true' : undefined} data-snapdeal={atSnapdeal ? 'true' : undefined}>
       {/* first paint when coming from the home page: its mat and the closed book, exactly where they were, until the 3D scene takes over */}
       {homeLink && arrival && onMat && !fallback && (
         <div className="fb-held" aria-hidden="true">
@@ -1949,6 +2108,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
           <li><button type="button" tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => ringOn(ZOMATO_ID, event)} onBlur={ringOff} onClick={() => { ringOff(); stageActs.current.prop(ZOMATO_ID); }}>Zomato, Senior Product Analyst: a delivery rider's bag. Opens it and lays out his Zomato work.</button></li>
           <li><button type="button" tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => ringOn(SNAPDEAL_ID, event)} onBlur={ringOff} onClick={() => { ringOff(); stageActs.current.prop(SNAPDEAL_ID); }}>Snapdeal, Data Analyst: a courier bag. Tears open and lays out his Snapdeal work.</button></li>
           <li><button type="button" tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => ringOn(HANDOUTS_ID, event)} onBlur={ringOff} onClick={() => { ringOff(); stageActs.current.prop(HANDOUTS_ID); }}>Presentations: a clipped stack of his printed decks. Deals them out on the mat.</button></li>
+          <li><button type="button" tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => ringOn(FLOPPY_ID, event)} onBlur={ringOff} onClick={() => { ringOff(); stageActs.current.prop(FLOPPY_ID); }}>GitHub: a stack of floppy disks, one for each of his public repositories. Deals them out in a row; each opens on GitHub.</button></li>
           <li><button type="button" tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => { void askResume(); ringOn(RESUME_ID, event); }} onBlur={ringOff} onClick={() => { ringOff(); stageActs.current.prop(RESUME_ID); }}>Résumé, one page. Opens it up close, with a download.</button></li>
           {/* the three design case studies: each lies on the mat as a clipboard */}
           {DESIGN_CARDS.map((card) => (
@@ -2013,6 +2173,30 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
           </ul>
         </aside>
       )}
+      {/* the floppy row: its controls under it, and what the labels say as text and links, unseen */}
+      {staged && atFloppies && (
+        <>
+          <aside className="fb-sr" aria-live="polite">
+            <h2>GitHub repositories, a stack of floppy disks</h2>
+            <p>
+              Printed on the mat behind them: <a href={GITHUB_PROFILE.url} target="_blank" rel="noopener noreferrer" tabIndex={mode === 'poster' ? 0 : -1}>{GITHUB_PROFILE.url.replace('https://', '')}</a>.
+              {' '}{GITHUB_PROFILE.contributionsYear} contributions this year, {GITHUB_PROFILE.mergedPRsTotal} merged pull requests, {GITHUB_PROFILE.reposTotal} repositories.
+            </p>
+            <h3>Merged pull requests</h3>
+            <ul>
+              {PUBLIC_MERGED_PRS.map((pr) => (
+                <li key={pr.number}>#{pr.number} {pr.title}. {pr.additions.toLocaleString('en-US')} lines added, {pr.deletions.toLocaleString('en-US')} removed, in adiind/{pr.repo}.</li>
+              ))}
+            </ul>
+            <h3>Repositories</h3>
+            <ul>
+              {FLOPPY_REPOS.map((repo) => (
+                <li key={repo.id}><a href={repo.url} target="_blank" rel="noopener noreferrer" tabIndex={mode === 'poster' ? 0 : -1}>{repo.name}: {repo.description}{repo.language ? ` ${repo.language.name}.` : ''} Opens it on GitHub.</a></li>
+              ))}
+            </ul>
+          </aside>
+        </>
+      )}
       {/* the opened GitHub card is a picture on the mat: here is what it says, unseen */}
       {staged && atGithub && (
         <aside className="fb-sr" aria-live="polite">
@@ -2021,7 +2205,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
           <a href={GITHUB.href} target="_blank" rel="noopener noreferrer" tabIndex={mode === 'poster' ? 0 : -1}>Open the repository on GitHub</a>
         </aside>
       )}
-      {staged && looking && !atBag && !atStack && !atGithub && (
+      {staged && looking && !atBag && !atStack && !atFloppies && !atGithub && (
         <aside
           className="fb-look"
           data-shown={mode === 'poster' ? 'true' : 'false'}
