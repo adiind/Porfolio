@@ -243,3 +243,27 @@
 
   root.__bx = { state: function () { var h = root.querySelector('.bx-b.is-hot'); return { inn: root.classList.contains('is-in'), set: root.classList.contains('is-set'), webgl: !!prog, rx: root.style.getPropertyValue('--rx'), ry: root.style.getPropertyValue('--ry'), nums: nums.map(function (n) { return n.textContent; }).join(' '), say: sayA.textContent, hot: h ? h.getAttribute('data-b') : '', shot: si, cap: capT.textContent }; } };
 })();
+
+/* The summary's bold line wears his hats in turn, the same list as the 3D card (lib/mat/wordPieces.ts ROLES). */
+(function () {
+  var b = document.querySelector('.bx-sum b');
+  if (!b || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var roles = ['Creative technologist.', 'AI product manager.', 'Product analyst.', 'Product designer.'];
+  var at = 0;
+  b.setAttribute('aria-label', roles.join(' '));
+  b.innerHTML = '<span aria-hidden="true">' + roles[0] + '</span>';
+  setInterval(function () {
+    if (document.hidden) return;
+    var old = b.lastElementChild;
+    at = (at + 1) % roles.length;
+    var next = document.createElement('span');
+    next.setAttribute('aria-hidden', 'true');
+    next.className = 'is-next';
+    next.textContent = roles[at];
+    b.appendChild(next);
+    void next.offsetWidth;
+    next.className = '';
+    old.className = 'is-out';
+    setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); }, 700);
+  }, 3200);
+})();

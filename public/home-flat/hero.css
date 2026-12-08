@@ -22,6 +22,11 @@
 .bx-hi span{display:block;transform:translateY(112%);transition:transform 1.15s var(--ease) .15s}
 .bx-sum{margin:clamp(10px,1.8cqh,18px) 0 0;max-width:34em;font-size:clamp(14px,1.9cqh,17px);line-height:1.45;font-weight:450;color:#2c2e33;opacity:0;transition:opacity .9s ease .5s}
 .bx-sum b{display:block;font-weight:750;font-size:1.25em;letter-spacing:-.02em;color:#0a0b10;margin-bottom:.15em}
+/* the bold line wears his hats in turn (hero.js): the old one rolls up and out, the next rolls in from below */
+.bx-sum b{position:relative;overflow:hidden;line-height:1.25;height:1.25em}
+.bx-sum b span{display:block;transition:transform .62s cubic-bezier(.22,.8,.2,1),opacity .5s ease}
+.bx-sum b span.is-out{position:absolute;left:0;top:0;transform:translateY(-95%);opacity:0;transition-timing-function:cubic-bezier(.5,0,.8,.3),ease}
+.bx-sum b span.is-next{transform:translateY(95%);opacity:0;transition:none}
 .is-in .bx-sum{opacity:1}
 .bx-sum + .bx-say{display:none}
 .bx[data-theme="blueprint"] .bx-sum{color:#e3e9ff}.bx[data-theme="blueprint"] .bx-sum b{color:#fff}

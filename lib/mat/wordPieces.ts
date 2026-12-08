@@ -150,7 +150,7 @@ export function drawGreetingLetters(): WordPiece & { set: GreetingSet } {
 
 /** Who he is, in his own words (his Creative Technologist résumé, 2026-11-24): what he is, then what backs it. */
 export const SUMMARY = {
-  head: 'Creative technologist.',
+  head: 'Creative technologist.',   // (ROLES[0]: the line the card rolls through, below)
   body: 'I build physical and agentic AI prototypes, grounded in human-centered design and backed by five years in product analytics. I run TinkerVerse, my maker brand for 3D printing, IoT and electronics, and teach AI workshops at Northwestern.',
 } as const;
 
@@ -164,7 +164,23 @@ function wrap(s: string, font: string, maxW: number): string[] {
   return lines;
 }
 
-/** The summary on a cream card the width of the facts card: one bold line, then his sentences. */
+/**
+ * The hats he wears, in turn on the card's bold line (Adi, 2026-12-07: "it keeps on changing ... many hats"). The first is
+ * the one drawn when nothing moves (reduced motion, a still capture) and the one HeroOverlay reads out.
+ */
+export const ROLES = ['Creative technologist.', 'AI product manager.', 'Product analyst.', 'Product designer.'] as const;
+
+/** Repaints a summary card's bold line in place: `from` rolling up and out, `to` rolling in from below, at 0..1. */
+type Roll = (from: number, to: number, t: number) => void;
+const rolls = new WeakMap<HTMLCanvasElement, Roll>();
+/** The roll for a card's picture, if that picture is a summary card. */
+export const summaryRoll = (image: unknown): Roll | undefined => (image instanceof HTMLCanvasElement ? rolls.get(image) : undefined);
+
+const easeIn = (t: number) => t * t * t;
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+
+/** The summary on a cream card the width of the facts card: one bold line (one of ROLES), then his sentences. */
 export function drawSummaryCard(big = false): WordPiece {
   const w = 440;
   const pad = 17;
@@ -178,10 +194,27 @@ export function drawSummaryCard(big = false): WordPiece {
   const bodyTop = headBase + lead + 2;
   const h = Math.ceil(bodyTop + (lines.length - 1) * lead + pad * 0.9);
   const [canvas, ctx] = canvasFor(w, h);
-  if (!ctx) return { image: canvas, w, h };
-  paper(ctx, w, h, 8, 17);
-  text(ctx, SUMMARY.head, pad, headBase, headFont, BLACK, -0.3);
-  lines.forEach((line, i) => text(ctx, line, pad, bodyTop + i * lead, font, NAVY));
+  const [base, under] = canvasFor(w, h);
+  if (!ctx || !under) return { image: canvas, w, h };
+  // the card without its bold line, drawn once: each step of a roll lays it down and draws the line over it
+  paper(under, w, h, 8, 17);
+  lines.forEach((line, i) => text(under, line, pad, bodyTop + i * lead, font, NAVY));
+  const top = headBase - headSize * 0.98;
+  const band = headSize * 1.3;
+  const travel = headSize * 0.95;
+  const roll: Roll = (from, to, t) => {
+    ctx.drawImage(base, 0, 0, w, h);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, top, w, band); ctx.clip();
+    // the old word leaves first and quickly; the new one overlaps it, rising in and settling softly
+    const out = easeIn(clamp01(t / 0.55));
+    const inn = easeOut(clamp01((t - 0.2) / 0.8));
+    if (out < 1) { ctx.globalAlpha = 1 - out; text(ctx, ROLES[from], pad, headBase - travel * out, headFont, BLACK, -0.3); }
+    if (inn > 0) { ctx.globalAlpha = inn; text(ctx, ROLES[to], pad, headBase + travel * (1 - inn), headFont, BLACK, -0.3); }
+    ctx.restore();
+  };
+  roll(0, 0, 1);
+  rolls.set(canvas, roll);
   return { image: canvas, w, h };
 }
 

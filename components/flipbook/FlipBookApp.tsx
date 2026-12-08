@@ -26,7 +26,7 @@ import { createBotTabletLayer, type BotTabletLayer } from '../../lib/mat/botTabl
 import { MAILER } from '../../lib/mat/snapdeal/mailerArt';
 import { PAGE as SNAPDEAL_PAGE } from '../../lib/mat/snapdeal/pageWords';
 import { GITHUB, GITHUB_YEAR, RESUME_PAGE, RESUME_PDF } from '../../lib/mat/matPieces';
-import { WORDS_BIG_BELOW, type GreetingSet } from '../../lib/mat/wordPieces';
+import { ROLES, WORDS_BIG_BELOW, summaryRoll, type GreetingSet } from '../../lib/mat/wordPieces';
 import { resumeSheetPicture, wordProps } from '../../lib/mat/wordStage';
 import { DESIGN_CARDS } from '../../lib/mat/designCards';
 import { openCaseStudy, warmCaseStudies } from '../../lib/mat/caseStudyHandoff';
@@ -204,6 +204,10 @@ const floppyTarget = () => { if (!floppyTargetPicture) { floppyTargetPicture = d
  * has the year's history (GITHUB_YEAR); otherwise the card links straight to GitHub.
  */
 const GITHUB_ID = 'piece:github';
+/** The summary card under the greeting, and how long each of its hats is held and takes to roll over. */
+const SAY_ID = 'word:say';
+const ROLE_HOLD_MS = 2600;
+const ROLE_ROLL_MS = 620;
 /** The flags: a day of the print and the home page as it looked then (screenshots built from that day's code). */
 const GITHUB_FLAGS = [
   { date: '2025-12-18', word: 'Dec', picture: '/images/mat/github/home-2025-12-30.jpg' },
@@ -949,6 +953,41 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     if (debug) (window as unknown as { __tray?: unknown }).__tray = layer;
   }, [debug, fallback, reducedMotion, stageSpec, staged]);
   useEffect(() => () => { trayRef.current?.remove(); trayRef.current = null; }, []);
+
+  // The summary card's bold line wears his hats in turn (lib/mat/wordPieces.ts ROLES): one held for a while, then it rolls
+  // up and out as the next rolls in. Only on the lit wide view of a visible page, never with reduced motion; a roll cut
+  // short (the camera goes to a poster) settles on the hat it was leaving.
+  const roleRef = useRef(0);
+  useEffect(() => {
+    const engine = engineRef.current;
+    const card = stageSpec?.props.find((prop) => prop.id === SAY_ID)?.image;
+    const roll = summaryRoll(card);
+    if (!staged || !lit || fallback || reducedMotion || mode !== 'wide' || !engine || !roll || !card) return undefined;
+    const show = () => engine.setPropImage(SAY_ID, card);
+    if (roleRef.current) { roll(roleRef.current, roleRef.current, 1); show(); }
+    let timer = 0;
+    let frame = 0;
+    const next = () => {
+      if (document.hidden) { timer = window.setTimeout(next, ROLE_HOLD_MS); return; }
+      const from = roleRef.current;
+      const to = (from + 1) % ROLES.length;
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / ROLE_ROLL_MS);
+        roll(from, to, t); show();
+        if (t < 1) { frame = requestAnimationFrame(step); return; }
+        frame = 0;
+        roleRef.current = to;
+        timer = window.setTimeout(next, ROLE_HOLD_MS);
+      };
+      frame = requestAnimationFrame(step);
+    };
+    timer = window.setTimeout(next, ROLE_HOLD_MS);
+    return () => {
+      window.clearTimeout(timer);
+      if (frame) { cancelAnimationFrame(frame); roll(roleRef.current, roleRef.current, 1); show(); }
+    };
+  }, [fallback, lit, mode, reducedMotion, stageSpec, staged]);
 
   // The GitHub card's opened print: built once the room is lit and its few pictures are in (the tools' marks and the
   // three flags' screenshots), on the card's own spot. It hides the stage's card while it holds it (an empty picture).
