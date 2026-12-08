@@ -488,17 +488,17 @@ void main() {
     if (dot(off, off) > uReach[i]) continue;
     float clear = uClear[i];
     float sweep = 0.0;
-    for (int j = 0; j < 7; j++) {
-      float t = float(j) / 6.0;
+    for (int j = 0; j < 11; j++) {
+      float t = float(j) / 10.0;
       float h = mix(B.z, B.w, t);
-      float blur = 0.003 + h * 0.13;
+      float blur = 0.012 + h * 0.22;
       sweep = max(sweep, (1.0 - smoothstep(-blur, blur, disk(vL - uDir * h - A.xy, A.z, B.xy, uCut[i]))) * mix(1.0, 0.78, t));
     }
     float lift = clamp(B.z / 0.03, 0.0, 1.0);
-    float halo = 1.0 - smoothstep(-0.006, 0.034 + B.w * 0.5, disk(vL - uDir * (0.01 + B.w * 1.2) - A.xy, A.z, B.xy, uCut[i]));
+    float halo = 1.0 - smoothstep(-0.008, 0.042 + B.w * 0.55, disk(vL - uDir * (0.012 + B.w * 1.15) - A.xy, A.z, B.xy, uCut[i]));
     float d0 = disk(vL - A.xy, A.z, B.xy, uCut[i]);
-    float contact = (1.0 - smoothstep(0.0, 0.006 + B.w * 0.08, d0)) * step(-0.002, d0) * (1.0 - lift);
-    float d = 1.0 - (1.0 - sweep * mix(0.72, 0.72, clear)) * (1.0 - halo * mix(0.42, 0.2, lift) * mix(1.0, 0.8, clear)) * (1.0 - contact * 0.6);
+    float contact = (1.0 - smoothstep(0.0, 0.012 + B.w * 0.1, d0)) * smoothstep(-0.008, 0.002, d0) * (1.0 - lift);
+    float d = 1.0 - (1.0 - sweep * 0.72) * (1.0 - halo * mix(0.42, 0.2, lift) * mix(1.0, 0.8, clear)) * (1.0 - contact * 0.55);
     d *= A.w * clamp(1.0 - B.z * 0.95, 0.5, 1.0);
     if (clear > 0.0) {
       // the magnetic disk inside stops the light: a darker round core (the platter's circle, foreshortened as the
@@ -507,29 +507,24 @@ void main() {
       vec2 pc = rot(vL - uDir * hm - A.xy, A.z);
       float squash = B.y / ${(DISK.H / 2 * CM).toFixed(5)};
       vec2 e = vec2(pc.x, (pc.y + ${(-PLATTER.y * CM).toFixed(5)} * squash) / max(squash, 0.2));
-      float blurC = 0.004 + hm * 0.2;
+      float blurC = 0.008 + hm * 0.24;
       float core = 1.0 - smoothstep(-blurC, blurC, length(e) - ${(PLATTER.r * CM).toFixed(5)});
       d *= mix(0.82, 1.0, core * lift);
       // the light it gathers, inside its shadow
       if (lift > 0.0) {
         float dm = disk(vL - uDir * hm - A.xy, A.z, B.xy, uCut[i]);
-        float bw = 0.004 + hm * 0.055;
-        float fi = float(i);
         vec2 awayFrom = normalize(rot(uDir, A.z));
         // only along the edges farthest from the window, strongest at the corner between them, never an outline
         float farSide = smoothstep(0.25, 0.98, dot(normalize(pc + 1e-5), awayFrom));
-        float uneven = 0.5 + 0.5 * sin(pc.x * 47.0 + fi * 2.0 + 2.0 * sin(pc.y * 31.0)) * sin(pc.y * 41.0 - fi + 1.7 * sin(pc.x * 23.0));
-        float inside = 1.0 - smoothstep(-bw * 2.0, 0.0, dm);
-        float wv = sin(pc.x * 64.0 + 2.6 * sin(pc.y * 43.0 + fi)) * sin(pc.y * 52.0 + 2.2 * sin(pc.x * 35.0 - fi * 1.7));
-        float threads = pow(max(wv, 0.0), 3.0) * inside * (1.0 - core * 0.92);
-        // no bright edge (a drawn outline on the mat): a soft glow in the clear corners past the disk, on the far side
-        float soft = 1.0 - smoothstep(-0.02 - hm * 0.22, 0.004 + hm * 0.1, dm);
-        float glow = soft * (1.0 - core) * farSide * (0.55 + 0.45 * uneven);
-        float c = (glow * 0.17 + threads * 0.1 * (0.35 + 0.65 * farSide)) * lift * A.w * (1.0 - 0.4 * smoothstep(0.12, 0.4, hm));
+        float soft = 1.0 - smoothstep(-0.024 - hm * 0.26, 0.008 + hm * 0.14, dm);
+        float c = soft * (1.0 - core) * farSide * 0.14 * lift * A.w * (1.0 - 0.4 * smoothstep(0.12, 0.4, hm));
         if (c > bright) { bright = c; brightCol = mix(uTint[i] * 1.5 + 0.12, vec3(0.86, 1.0, 1.0), 0.42); }
       }
     }
-    if (d > dark) { dark = d; shade = mix(NAVY, uTint[i] * 0.4 + NAVY * 0.5, mix(0.55, 0.62, lift) * clear); }
+    vec3 thisShade = mix(NAVY, uTint[i] * 0.4 + NAVY * 0.5, mix(0.55, 0.62, lift) * clear);
+    float wMix = smoothstep(dark - 0.04, dark + 0.04, d);
+    shade = mix(shade, thisShade, wMix);
+    dark = max(dark, d);
   }
   float a = dark * (1.0 - bright) + bright;
   if (a * uAlpha < 0.003) discard;

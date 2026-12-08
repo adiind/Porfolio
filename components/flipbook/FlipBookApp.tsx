@@ -896,6 +896,10 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     if (githubProp && GITHUB_YEAR) {
       specs.push({ id: GITHUB_ID, x: githubProp.x, y: githubProp.y, w: githubProp.w, h: githubProp.h, rotZ: rad(githubProp.turn), shape: 'roundRect', radius: githubProp.h / 2 + 0.095, pad: 0.095, text: '350 DAYS OF PORTFOLIO COMMITS  ·  CLICK FOR 3D VIEW  ·  ' });
     }
+    const floppyProp = byId.get(FLOPPY_ID);
+    if (floppyProp) {
+      specs.push({ id: FLOPPY_ID, x: floppyProp.x, y: floppyProp.y, w: floppyProp.w * 0.86, h: floppyProp.h * 0.87, rotZ: rad(floppyProp.turn), shape: 'roundRect', pad: 0.09, text: '10 GITHUB REPOSITORIES  ·  CLICK TO OPEN  ·  ' });
+    }
     const resumeProp = byId.get(RESUME_ID);
     if (resumeProp) {
       specs.push({ id: RESUME_ID, x: resumeProp.x, y: resumeProp.y, w: resumeProp.w, h: resumeProp.h, rotZ: rad(resumeProp.turn), shape: 'roundRect', pad: 0.105, text: '2026 PRODUCT & DESIGN RÉSUMÉ  ·  CLICK TO READ  ·  ' });
