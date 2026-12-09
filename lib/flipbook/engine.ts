@@ -421,6 +421,8 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
   const lastSunLean = new Vector2(NaN, NaN);
   let lastSunT = -1;
   let sunDirty = true;
+  let renderDirty = true;
+  let lastRealMotion = true;
   /** The book lies on the sunlit mat (set per book). */
   let onMat = false;
   let sunClock = opts.arrival?.sun ?? 40;
@@ -428,7 +430,8 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
   let shadowSlant = SHADOW_SLANT;
   /** Something has been drawn (before that there is nothing a resize could wipe). */
   let drawnOnce = false;
-  const draw = () => {
+  const draw = (force = true) => {
+    let sunUpdated = false;
     if (onMat) {
       // Soft window light drifts gently; redraw the offscreen sun texture at ~30 Hz (or immediately on pointer lean/resize)
       const moved = sunLean.distanceToSquared(lastSunLean) > 1e-6;
@@ -441,8 +444,11 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
         lastSunT = sunClock;
         lastSunLean.copy(sunLean);
         sunDirty = false;
+        sunUpdated = true;
       }
     }
+    if (!force && !sunUpdated && !renderDirty && !captureReq && drawnOnce) return;
+    renderDirty = false;
     // (setRoomLight: the room's light held down for this draw only, then the opening's own level is put back)
     const opening = dawnUniform.value;
     dawnUniform.value = opening * roomLight;
@@ -1505,11 +1511,12 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
       const spin = focus === item.prop ? diveAng : 0;
       item.mesh.rotation.z = (-(item.prop.turn ?? 0) * Math.PI) / 180 - spin;
     });
+    let ambientSunOnly = false;
     if (onMat) {
       // with motion turned down the window light holds still instead of drifting under a page that is still drawing
       if (!opts.reducedMotion) sunClock += dt;
       sunLean.lerp(sunLeanTarget, Math.min(1, dt * 2.4));
-      if (!opts.reducedMotion) moving = true;
+      if (!opts.reducedMotion) ambientSunOnly = true;
     }
 
     stage.lerp(stageTarget, Math.min(1, dt * 5));
@@ -1699,7 +1706,8 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
     if (windowPending && settled && !slide && dt > 0 && !gradual) {
       if (fillWindow()) moving = true;
     }
-    return moving;
+    lastRealMotion = moving;
+    return moving || ambientSunOnly;
   };
 
   /* ---------- loop ---------- */
@@ -1714,15 +1722,16 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
     const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 1 / 60;
     lastTime = now;
     const moving = update(dt);
-    draw();
+    draw(lastRealMotion);
     if (moving) schedule(); else lastTime = 0;
   };
   const schedule = () => { if (!raf && !disposed) raf = requestAnimationFrame(frame); };
-  function invalidate() { schedule(); }
+  function invalidate() { renderDirty = true; schedule(); }
 
   const renderNow = () => {
+    renderDirty = true;
     update(0);
-    draw();
+    draw(true);
   };
 
   /* ---------- navigation ---------- */

@@ -19,8 +19,8 @@
 /* Words: a greeting, then one proof at a time. */
 .bx-text{position:absolute;z-index:2;left:var(--pad);top:50%;transform:translateY(-50%);width:29.5cqw}
 .bx-hi{margin:0;font-weight:600;font-size:min(5.4cqw,12cqh);line-height:1;letter-spacing:-.045em;overflow:hidden;padding-bottom:.14em}
-.bx-hi span{display:block;transform:translateY(112%);transition:transform 1.15s var(--ease) .15s}
-.bx-sum{margin:clamp(10px,1.8cqh,18px) 0 0;max-width:34em;font-size:clamp(14px,1.9cqh,17px);line-height:1.45;font-weight:450;color:#2c2e33;opacity:0;transition:opacity .9s ease .5s}
+.bx-hi span{display:block;transform:translateY(112%);transition:transform .55s var(--ease) .04s}
+.bx-sum{margin:clamp(10px,1.8cqh,18px) 0 0;max-width:34em;font-size:clamp(14px,1.9cqh,17px);line-height:1.45;font-weight:450;color:#2c2e33;opacity:0;transition:opacity .45s ease .12s}
 .bx-sum b{display:block;font-weight:750;font-size:1.25em;letter-spacing:-.02em;color:#0a0b10;margin-bottom:.15em}
 /* the bold line wears his hats in turn (hero.js): the old one rolls up and out, the next rolls in from below */
 .bx-sum b{position:relative;overflow:hidden;line-height:1.25;height:1.25em}
@@ -29,20 +29,20 @@
 .bx-sum b span.is-next{transform:translateY(95%);opacity:0;transition:none}
 .is-in .bx-sum{opacity:1}
 .bx-sum + .bx-say{display:none}
-.bx[data-theme="blueprint"] .bx-sum{color:#e3e9ff}.bx[data-theme="blueprint"] .bx-sum b{color:#fff}
 .bx[data-theme] .bx-sum{color:var(--fg2)}.bx[data-theme] .bx-sum b{color:var(--fg,#0a0b10)}
-.bx-say{position:relative;margin:clamp(8px,1.6cqh,16px) 0 0;height:2.5em;font-size:min(2.35cqw,5.2cqh);line-height:1.2;font-weight:500;letter-spacing:-.025em;color:#6f727a;overflow:hidden;opacity:0;transition:opacity .9s ease .6s}
+.bx[data-theme="blueprint"] .bx-sum{background:#faf7f0;color:#1b2240;padding:13px 15px;border-radius:12px;box-shadow:calc(var(--sdx,1)*-1.5px) calc(var(--sdy,1)*2px) 2px rgba(var(--sc,2,10,44),.38),calc(var(--sdx,1)*-14px) calc(var(--sdy,1)*18px) 22px -6px rgba(var(--sc,2,10,44),.48)}.bx[data-theme="blueprint"] .bx-sum b{color:#0c122e}
+.bx-say{position:relative;margin:clamp(8px,1.6cqh,16px) 0 0;height:2.5em;font-size:min(2.35cqw,5.2cqh);line-height:1.2;font-weight:500;letter-spacing:-.025em;color:#6f727a;overflow:hidden;opacity:0;transition:opacity .45s ease .16s}
 .bx-say span{position:absolute;left:0;top:0;right:0;transition:transform .8s var(--ease),opacity .6s ease}
 .bx-say .is-out{transform:translateY(-70%);opacity:0}
 .bx-say .is-wait{transform:translateY(70%);opacity:0;transition:none}
 .bx-facts{margin:clamp(14px,2.8cqh,28px) 0 0;padding:0;list-style:none}
-.bx-facts li{position:relative;display:grid;grid-template-columns:4.8em 1fr;padding:clamp(7px,1.25cqh,11px) 0;font-size:clamp(12.5px,1.75cqh,15px);opacity:0;transform:translateY(8px);transition:opacity .8s var(--ease),transform .9s var(--ease)}
-.bx-facts li::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgba(19,20,22,.14);transform:scaleX(0);transform-origin:left;transition:transform 1.1s var(--ease)}
-.bx-facts li:nth-child(1),.bx-facts li:nth-child(1)::before{transition-delay:.8s}
-.bx-facts li:nth-child(2),.bx-facts li:nth-child(2)::before{transition-delay:.9s}
-.bx-facts li:nth-child(3),.bx-facts li:nth-child(3)::before{transition-delay:1s}
+.bx-facts li{position:relative;display:grid;grid-template-columns:4.8em 1fr;padding:clamp(7px,1.25cqh,11px) 0;font-size:clamp(12.5px,1.75cqh,15px);opacity:0;transform:translateY(8px);transition:opacity .42s var(--ease),transform .48s var(--ease)}
+.bx-facts li::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgba(19,20,22,.14);transform:scaleX(0);transform-origin:left;transition:transform .55s var(--ease)}
+.bx-facts li:nth-child(1),.bx-facts li:nth-child(1)::before{transition-delay:.18s}
+.bx-facts li:nth-child(2),.bx-facts li:nth-child(2)::before{transition-delay:.23s}
+.bx-facts li:nth-child(3),.bx-facts li:nth-child(3)::before{transition-delay:.28s}
 .bx-facts i{font-style:normal;color:#767982}
-.bx-cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:clamp(14px,2.8cqh,28px);opacity:0;transform:translateY(10px);transition:opacity .9s var(--ease) 1.15s,transform 1s var(--ease) 1.15s}
+.bx-cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:clamp(14px,2.8cqh,28px);opacity:0;transform:translateY(10px);transition:opacity .42s var(--ease) .32s,transform .48s var(--ease) .32s}
 .bx-btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 24px;border-radius:999px;background:#131416;color:#f4f3ef;font-weight:500;translate:var(--bx,0px) var(--by,0px);transition:background .15s,translate .35s var(--ease)}
 .bx-btn:hover{background:#000}
 .bx-btn svg{transition:transform .3s var(--ease)}
@@ -969,7 +969,7 @@ html,body{background:#080b1a}
       print beside his photo that opens his own Bambu page.
    2. The shelf: a small label under every object, and each book shows its cover when you point at it. */
 /* GitHub, small, in the top bar: the real commit history of this site */
-.bx-gh{display:flex;align-items:center;gap:.9em;height:38px;padding:0 14px 0 12px;border-radius:99px;background:#f6f4ee;color:#18204f;font-size:12.5px;white-space:nowrap;box-shadow:0 1px 0 #d9d3c3,0 8px 14px -8px rgba(4,10,60,.6);opacity:0;transition:opacity .9s ease 1.2s,transform .3s}
+.bx-gh{display:flex;align-items:center;gap:.9em;height:38px;padding:0 14px 0 12px;border-radius:99px;background:#f6f4ee;color:#18204f;font-size:12.5px;white-space:nowrap;box-shadow:0 1px 0 #d9d3c3,0 8px 14px -8px rgba(4,10,60,.6);opacity:0;transition:opacity .4s ease .15s,transform .3s}
 .is-in .bx-gh{opacity:1}
 .bx-gh:hover{transform:translateY(-2px)}
 .bx-gh svg{flex:0 0 auto;width:18px;height:18px}

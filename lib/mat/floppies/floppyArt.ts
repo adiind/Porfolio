@@ -146,7 +146,7 @@ export function drawFaceMap(): HTMLCanvasElement {
 /* ---------- what is inside, seen through the frost ---------- */
 
 /** pixels a centimetre of the inside map */
-const INSIDE_PX = 72;
+const INSIDE_PX = 56;
 /** the platter's middle (cm, from the shell's middle) and its radius; the hub's radius */
 export const PLATTER = { x: 0, y: -0.25, r: 4.3, hub: 1.22 } as const;
 
@@ -237,9 +237,9 @@ export function drawInsideMore(): HTMLCanvasElement {
     g.save(); g.beginPath(); g.arc(X(px), Y(py), S(pr + 0.06), 0, Math.PI * 2); g.clip();
     g.fillStyle = 'rgb(96,96,96)'; g.fillRect(0, 0, wpx, hpx);
     g.lineCap = 'round';
-    for (let i = 0; i < 2600; i++) {
-      const x = rnd() * wpx, y = rnd() * hpx, l = 5 + rnd() * 16, a = rnd() * Math.PI;
-      g.strokeStyle = `rgba(${rnd() < 0.6 ? '255,255,255' : '0,0,0'},${0.1 + rnd() * 0.2})`; g.lineWidth = 0.7 + rnd() * 0.9;
+    for (let i = 0; i < 480; i++) {
+      const x = rnd() * wpx, y = rnd() * hpx, l = 6 + rnd() * 16, a = rnd() * Math.PI;
+      g.strokeStyle = `rgba(${rnd() < 0.6 ? '255,255,255' : '0,0,0'},${0.11 + rnd() * 0.2})`; g.lineWidth = 1.0 + rnd() * 1.1;
       g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + (rnd() - 0.5) * 7, y + Math.sin(a) * l * 0.5 + (rnd() - 0.5) * 7, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
     }
     g.restore();

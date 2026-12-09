@@ -465,7 +465,7 @@ export function createLockboxLayer(opts: { x: number; y: number; /** radians, co
   // (44 px a centimetre, a 1144 px lid: at 90 the build took 0.18 s of solid work just before the room lights, and the
   // light came up a third of a second later; the box is at most about 770 px wide on screen, in the dark of its play)
   const lidSteps = (mark: HTMLImageElement, logo: HTMLImageElement) => lidTopSteps({ px: 44, side: S.W, markCm: S.mark, markCy: S.markCy, lockCm: S.bezelOut, wordCm: S.word, wordCy: S.wordCy, mark, logo });
-  const drawSmall = () => ({ felt: drawFelt(512), boss: drawBossFace(512, FACE_R), bezel: drawBezel(512, S.bezelOut) });
+  const drawSmall = () => ({ felt: drawFelt(256), boss: drawBossFace(256, FACE_R), bezel: drawBezel(256, S.bezelOut) });
   /** every picture the box wears, to send to the graphics card one a frame before it is shown */
   const pictures: Texture[] = [];
 

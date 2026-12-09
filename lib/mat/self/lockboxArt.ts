@@ -10,9 +10,9 @@
  * Sizes are in centimetres here; `px` is canvas pixels per centimetre.
  */
 
-const make = (w: number, h: number) => {
+const make = (w: number, h: number, readback = false) => {
   const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
-  return { c, g: c.getContext('2d', { willReadFrequently: true })! };
+  return { c, g: readback ? c.getContext('2d', { willReadFrequently: true })! : c.getContext('2d')! };
 };
 /** a fixed sequence, so the wear lands in the same places on every load */
 const seeded = (seed: number) => { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; };
@@ -37,7 +37,7 @@ export const LOCK_MINT = '#1be0a6';
 
 /** Self's mark as a mask (white where its two brackets are), `size` px square. The green dot is left out: the lock sits there. */
 function markMask(mark: HTMLImageElement, size: number): HTMLCanvasElement {
-  const { c, g } = make(size, size);
+  const { c, g } = make(size, size, true);
   g.drawImage(mark, 0, 0, size, size);
   const im = g.getImageData(0, 0, size, size); const d = im.data;
   for (let i = 0; i < d.length; i += 4) {
@@ -54,8 +54,8 @@ function markMask(mark: HTMLImageElement, size: number): HTMLCanvasElement {
  * in `ink`, `heightPx` tall from the top of its tallest letter to the foot of its lowest.
  */
 export function selfWord(logo: HTMLImageElement, heightPx: number, ink: string): HTMLCanvasElement {
-  const lw = logo.naturalWidth || 192; const lh = logo.naturalHeight || 72; const k = 8;
-  const { c: big, g: bg } = make(lw * k, lh * k);
+  const lw = logo.naturalWidth || 192; const lh = logo.naturalHeight || 72; const k = 4;
+  const { c: big, g: bg } = make(lw * k, lh * k, true);
   bg.drawImage(logo, 0, 0, lw * k, lh * k);
   const d = bg.getImageData(0, 0, lw * k, lh * k).data;
   // the lettering starts right of the mark (which ends at 72 of the file's 192 units)
@@ -175,14 +175,20 @@ export function drawFelt(size: number): HTMLCanvasElement {
   const { c, g } = make(size, size);
   g.fillStyle = FELT; g.fillRect(0, 0, size, size);
   g.lineCap = 'round';
-  for (let i = 0; i < size * 9; i++) {
-    const x = rand() * size; const y = rand() * size; const len = 3 + rand() * 9; const a = rand() * Math.PI * 2;
+  const count = Math.min(size * 3, 900);
+  for (let i = 0; i < count; i++) {
+    const x = rand() * size; const y = rand() * size; const len = 3 + rand() * 8; const a = rand() * Math.PI * 2;
     const light = rand() < 0.55;
-    g.strokeStyle = light ? `rgba(130,170,155,${0.07 + rand() * 0.11})` : `rgba(0,0,0,${0.1 + rand() * 0.12})`;
-    g.lineWidth = 0.5 + rand() * 0.7;
-    for (const [ox, oy] of [[0, 0], [size, 0], [-size, 0], [0, size], [0, -size]]) {
-      g.beginPath(); g.moveTo(x + ox, y + oy); g.quadraticCurveTo(x + ox + Math.cos(a + 0.6) * len * 0.5, y + oy + Math.sin(a + 0.6) * len * 0.5, x + ox + Math.cos(a) * len, y + oy + Math.sin(a) * len); g.stroke();
-    }
+    g.strokeStyle = light ? `rgba(130,170,155,${0.08 + rand() * 0.12})` : `rgba(0,0,0,${0.11 + rand() * 0.12})`;
+    g.lineWidth = 0.6 + rand() * 0.7;
+    const mx = Math.cos(a + 0.6) * len * 0.5; const my = Math.sin(a + 0.6) * len * 0.5;
+    const ex = Math.cos(a) * len; const ey = Math.sin(a) * len;
+    const strokeAt = (ox: number, oy: number) => {
+      g.beginPath(); g.moveTo(x + ox, y + oy); g.quadraticCurveTo(x + ox + mx, y + oy + my, x + ox + ex, y + oy + ey); g.stroke();
+    };
+    strokeAt(0, 0);
+    if (x < len) strokeAt(size, 0); else if (x > size - len) strokeAt(-size, 0);
+    if (y < len) strokeAt(0, size); else if (y > size - len) strokeAt(0, -size);
   }
   return c;
 }
@@ -193,13 +199,13 @@ export function drawBossFace(size: number, r: number): HTMLCanvasElement {
   const { c, g } = make(size, size);
   const P = size / (2 * r); const cx = size / 2;
   g.fillStyle = GRAPHITE; g.fillRect(0, 0, size, size);
-  for (let i = 0; i < 320; i++) {
-    const rr = rand() * r * P; g.strokeStyle = rand() < 0.5 ? `rgba(255,255,255,${0.012 + rand() * 0.02})` : `rgba(0,0,0,${0.03 + rand() * 0.03})`;
-    g.lineWidth = 0.6 + rand(); g.beginPath(); g.arc(cx, cx, rr, 0, Math.PI * 2); g.stroke();
+  for (let i = 0; i < 160; i++) {
+    const rr = rand() * r * P; g.strokeStyle = rand() < 0.5 ? `rgba(255,255,255,${0.014 + rand() * 0.022})` : `rgba(0,0,0,${0.035 + rand() * 0.035})`;
+    g.lineWidth = 0.7 + rand() * 0.9; g.beginPath(); g.arc(cx, cx, rr, 0, Math.PI * 2); g.stroke();
   }
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 20; i++) {
     const a = rand() * Math.PI * 2; const rr = (0.3 + rand() * 0.65) * r * P; const len = (0.1 + rand() * 0.4) * P;
-    g.strokeStyle = `rgba(255,255,255,${0.03 + rand() * 0.04})`; g.lineWidth = 0.6;
+    g.strokeStyle = `rgba(255,255,255,${0.03 + rand() * 0.04})`; g.lineWidth = 0.7;
     g.beginPath(); g.arc(cx, cx, rr, a, a + len / rr); g.stroke();
   }
   return c;
@@ -211,9 +217,9 @@ export function drawBezel(size: number, r: number): HTMLCanvasElement {
   const { c, g } = make(size, size);
   const P = size / (2 * r); const cx = size / 2;
   g.fillStyle = STEEL; g.fillRect(0, 0, size, size);
-  for (let i = 0; i < 520; i++) {
-    const rr = rand() * r * P; g.strokeStyle = rand() < 0.5 ? `rgba(255,255,255,${0.03 + rand() * 0.05})` : `rgba(40,44,42,${0.03 + rand() * 0.05})`;
-    g.lineWidth = 0.5 + rand() * 0.8; g.beginPath(); g.arc(cx, cx, rr, 0, Math.PI * 2); g.stroke();
+  for (let i = 0; i < 180; i++) {
+    const rr = rand() * r * P; g.strokeStyle = rand() < 0.5 ? `rgba(255,255,255,${0.035 + rand() * 0.055})` : `rgba(40,44,42,${0.035 + rand() * 0.055})`;
+    g.lineWidth = 0.7 + rand() * 0.9; g.beginPath(); g.arc(cx, cx, rr, 0, Math.PI * 2); g.stroke();
   }
   return c;
 }
