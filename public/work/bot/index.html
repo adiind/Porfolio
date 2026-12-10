@@ -140,12 +140,26 @@
   #log .m.dots{background:#fbf6ea}#log .m.dots i{background:#5a6078}
   #log .note{text-shadow:0 1px 2px rgba(2,10,44,.5)}
   #log{gap:10px}
+  #chat #log{pointer-events:none}#chat #log>*{pointer-events:auto}
+  #log>:first-child{margin-top:auto}
 
   /* public page: Close back to the mat, and on phones the standee's two buttons as real buttons under the scene */
   #live[hidden]{display:none!important}
-  /* the way out: the site's one Back pill, dark, top left, as on the 3D home and the case studies (components/BackPill.tsx) */
-  #close{position:fixed;top:18px;left:22px;right:auto;z-index:50;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#0b0e16;color:#fff;font:600 14px/1 "Geist",system-ui,sans-serif;white-space:nowrap;text-decoration:none;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 8px 18px -10px rgba(0,0,0,.6);transition:transform .15s ease}#close:hover{transform:translateY(-1px)}#close:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #0b0e16}#close .short{display:none}@media (max-width:639px){#close{top:12px;left:16px}#close .long{display:none}#close .short{display:inline}}
-  #mctl{display:none}
+  #close{position:fixed;top:16px;right:16px;z-index:9;border:0;border-radius:999px;background:#fbf6ea;color:#18204f;font:600 14px "Geist",system-ui,sans-serif;padding:9px 16px;cursor:pointer;text-decoration:none;box-shadow:-5px 8px 14px -4px rgba(2,10,44,.55)}
+  #chat{top:64px}
+  #mctl{display:none!important}
+  #open{position:fixed;left:16px;bottom:16px;z-index:9;border-radius:999px;background:#0a0b10;color:#fff;font:600 14px "Geist",system-ui,sans-serif;padding:11px 18px;text-decoration:none;box-shadow:-5px 8px 14px -4px rgba(2,10,44,.55)}
+  #open:hover{background:#1c1f2b}
+  @font-face{font-family:"Instrument Serif";src:url(/fonts/studio/instrument-serif-latin-400-normal.woff2) format("woff2");font-weight:400}
+  @font-face{font-family:"Instrument Serif";src:url(/fonts/studio/instrument-serif-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic}
+  @font-face{font-family:"Geist Mono";src:url(/fonts/studio/geist-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 900}
+  #site{position:fixed;z-index:7;overflow:hidden;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .25s;background:#1b1b1b}
+  #site.on{opacity:1;pointer-events:auto}
+  #site iframe{position:absolute;left:0;top:0;width:1440px;border:0;transform-origin:0 0;background:#1b1b1b}
+  #back{position:fixed;top:16px;left:16px;z-index:9;border:0;border-radius:999px;background:#fbf6ea;color:#18204f;font:600 14px "Geist",system-ui,sans-serif;padding:9px 16px;cursor:pointer;box-shadow:-5px 8px 14px -4px rgba(2,10,44,.55);display:none}
+  body.insite #back{display:block}body.insite #chat,body.insite #tag,body.insite #lead{opacity:0;pointer-events:none!important}body.insite #chat *{pointer-events:none!important}
+  #chat{transition:opacity .3s}
+  @font-face{font-family:"Bricolage Grotesque";src:url(/fonts/flipbook/Bricolage-800.woff2) format("woff2");font-weight:800;font-display:swap}
   @media (max-width:700px){
     #mctl{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:8;gap:8px}
     #mctl button{border:0;border-radius:999px;font:600 15px "Geist",system-ui,sans-serif;padding:13px 18px;cursor:pointer;box-shadow:-5px 8px 14px -4px rgba(2,10,44,.55)}
@@ -157,7 +171,7 @@
 { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/jsm/" } }
 </script>
 </head>
-<body>
+<body class="split t-bot">
 <!-- A soft copy of this scene, on screen from the first paint until the 3D draws its first frame (Adi, 2026-12-04: the page
      was plain blue for 1 to 2 s after the click). Tiny pictures of the page's own first frame, at three screen shapes, placed
      by the same camera rules as fit() below so the 3D lands exactly on top of them. -->
@@ -165,9 +179,9 @@
 <script>
 (() => {
   // d: wide screens, t: tall screens over 700 px, p: phones upright, l: small phones on their side (their own layout)
-  const SOFT = {d:{w:2560,h:900,tw:288,src:'data:image/webp;base64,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'},t:{w:1000,h:1180,tw:100,src:'data:image/webp;base64,UklGRjwFAABXRUJQVlA4IDAFAAAQHgCdASpkAHYAPp1InEulpCKlJTjruLATiWMAyMyFlWfVfi7rZmVv7XUoNMz3oB7lqBgMBqo0WNLo00GIqhAAiT/+1qyNTO5ZDTW9SPQe2FEbukAZ3F+Y4HcX17o0caYhgjNH5vvMNaflFAPZuP5LDQmch4PXQaDVUrrH+hwpjIafiHB7AhEaxko3nJZxZ+tmKJ8ZRx2PKf79h9r8nTCdEwPTVJRAksP+B6DBNkIQZqh/qan/sClsX/i1XdYDUxGXejLSm+eMkWtBMHvUYS1LB543bZd2EP4g+2r59Q5MZ+/BsAqhI+s2POm+abvU8xvMy1u33YFIcAAA/uviGbflmWhd2crSIXqoX/8cDKUxMPU20z/2OI7Uz1e678u9EbFTOzz1U4pS2zuqwHNPhwpXjvWdD6aIBgS6cCWdckvCOtjTMSlDYT3t7dcy0vcSfgtUtquGsE4LbZKH9Ls4vksVKraWMcAAWKsktTA0CCaLG0YkwTuWT08RyQXdbThW+cM8XtOkZyYwziq+PqUBjI9MFzsTfV2GuFC4s/ic1sA0MkmsgiCjI2XzvnSqvpqxQZRui+K75kdwfyZJ4JN7PobEPpOG+TcuDUS/nrUpiR1ztcC8F3KqqegxypqHJ2i1Nx//sHyKy1Xi/nsr7iCvs+lCr6o1JfKLeZ9oNpP/Y1eg4iPSOlRXUaYoiLKF9GBYeQSZb+6PaVzOeCYG37LubdhFIeh9i+rLLt/aYO+V5+Nx9bziXNhD2DRF/H7x1Ar9w1+/Gy35se5iN17Ifz7VLLajES4RgqvRvpmnI9qso2kvei41OY8l+o6/bBoitQ1ydCg37hdsap1GRJsrUg6xbNWpiEZDA/DNNLweNhRtf2fgk+Pv5vUNi9J68ZqgpMzxUa6BDu83FjVYKUeonOerNYTEHM0ccTfCIQzERVbyDLFdu+2/iPg/dkM0ye5jN33kfVNU2UHbF8+/fKE/1arYpbzhNanuwbSmjAwglTkvH+z5cPiKcjWXLgi4RQGgLNzp0WYxMQAuqCSnYjOnmLzLEI1WORubelIgB98GBwrM6/sZ+XorGkaHrO6DHQ0mTQj6vwJO30X6cdRLvJZ61CqJRWfjcclRyqpq7Tob/j47VEij+TuJjP9lxXudyoJM0ac9jvZO0Nr7Swp5YMbieXAPwbGbRAmgDXSHmIvwaweeRPxmTxDngpFTrmyauT4UhUaP7A7nfWQetpC4NeLcDmfv3Ay8GEQtzWhozEAPWehnIAnkt9MERQ2hyOOrAjryEy/Gz8HyStICdrikGYJs0cFVv2cCvNhQT9Mnrqrdejw66AEZvRjaA4pxLyGcHiX8vLtxhdOgIDLjDyRh0wP9dWdfBPgHAL0hLfXOgLuSIdTy5ecUtioeVQTqHjnj9f75eHgjI/wVHwJLJmhpQQT3JIT4CYSu865Pz6NGoyA4tAG8heRaMRJ8jw7q2ZJMmhq0BIiQ3AYBrWwn6O385FzhlBa2NNzWCXsxpaxBTaiF/Y1UyATL7RewFkl6gMYh1yGc1bgcUtqjleS79zMAmtu98AbCrQkZ2vz/HV0QVmSyQKysFWKeoIgvGnHrFL5Mi6XYeSTtyrrCD1xUVv2wykVtBdUvC9tM5q071KfX9+VP6YU4y12SuGmX4PFq8l/CBe0LbJNSpoxj3D06kmxAA1gx5vuC4qxKhiWtDpxPiCoL3LIKNEt6VvlmUO/fdkNrgUlS2Ec8yMTPXcxicwttV23sMt5EGcggGlJQN7/jzcVgAwWPaoAAAA=='},p:{w:700,h:844,tw:96,src:'data:image/webp;base64,UklGRsQEAABXRUJQVlA4ILgEAAAwHACdASpgAHQAPp1Km0ulpCIhp1LrALATiUTywn56xPuXY9IBh5z1nQB5QHQgdbtvNSfY52HU3TWtCBh3+0GQzvopBRkGgLZQ3V0QPkGc81KEAXmQN5pAiohYUkH17b4kYkBZLi9gco/ahnP3ijeQIy+1Ddrtc4sV7VmfC7LL++G40TDimv797sS3KgyxtgjzySeESc0YLgJ1gPldkB5pnw4nu8VMsscq5OoeohzjXAd2Fl/+32TCOAA2VV5MSXeHNcwLzT6xhy2v9pPiDc3e/gficb2ql2aHEv6JhDrifsj3uTcdTINQuUAA/qnArvbMtrw15xQvjzydqqm3sv8s/9lvlF2ufFodvPYHmqUBA+PfHRwQogpmljgTeJL6PY/BODLZY55Jao7xQ2oN1AYK101HHcTvySDnW+tAvlvDfBNqsONvRejDiYX5VboEVh2u5EFyH5ih46JcyFcwkBnPVlkv0PVvrk0xDHjjYQLkHKl8PImook/dpvzu5HM7fvjV10uuNKfhK08hsLWYVrGsG83VCueIen4+GvRmkiuFKukJXYIexxmMD8lgl18Qm8nQPXMZuShx8eTztc3OsUOgA7BuI7mM3Hiz/DfUBG2uUgOw+r4LTecVKdqIWIP+8PRhHijInE4RMKvgTBItZG18CuNbxmj0KrsxAbV3cdm+TXgaVEmDbVHEFmdRhvF6EYXEwpgdj9kq2WXsa76kpRvUQhFCfOyYTF1r+5IJOfPR0uJ3HXqzmjR9zpbSvt2f8tgtDWTg2NKW18/bs2CfgN/rXMvRWf4F0TQlbAE8Y7h6mt0tdk+1DVG/PYA/DBzuqj+b9p7X0iewO8THHOdJW3/9XwWwsXse1PGO0B5QL84/+iqddSwRn0v5VgyrDkL+8WHekk07dpy+QUT9TYkfyubQZETcpS50J1HEk5HKdHhTyZeVGfORhZx6NhEzFTwRgztsKRwzhJ63iE7gzsg20vF1/s/QJNo12TrfPbbzep9SEIaGuYIhUpkLy0sDCgfuEl9WOcC2uJEFS5/2ZRQkdQLK7j++zsxYTRtVZ1xDf6dHy88hbahpYtn7mQrK/yYr/myJn8V1LrXmDumQglDN59stC9JJsb7meauFpzxgf2Mp/S1OMrzvwPiP8S4dUmiCtzomy5wpgLDlMLP/f94a0Uu3qg/uiFboZE1bEF8hVmT4oi2ncjB7aPjxtDeBxzv5fH78K88Qv5cyNmWrvnwFDlhAGViuLpnb/MEf2ThHqJERwEijkePNMEzsBuwtKLyqETDYuhllU8L9sJlecPgqoY6A/iPYV/KegIMCbKY3nXGKgNugFbic31UzdC68embQcQWbyCmavoTF8422bqCcAIDl0dTYvzLlXI6Cq+5/ubi6k6DNlafApp25uVPFwdePkOgNnicI3JNfVV7BaM82rpQHX8YNwUFoK0SmQWLE4hBAaiMRJrDdpd4EK2/NRK9cpWsshBbSTodiK2Ho0mZjtjd0H/1z/r/F/2rf7CONCkvMM5YmO8O31XqU3gZszaxIHNhR22Q5W2yRJPTHZr2jsFDLoe9gJlSslMqD3qDQJZwUbKgLt0iYyX30ic6TnlWVt6NBeT3JfkAAAA=='},l:{w:700,h:324,tw:150,src:'data:image/webp;base64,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'}};
+  const SOFT = {d:{w:2560,h:900,tw:288,src:'data:image/webp;base64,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'},t:{w:1000,h:1180,tw:100,src:'data:image/webp;base64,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'},p:{w:700,h:844,tw:96,src:'data:image/webp;base64,UklGRrQFAABXRUJQVlA4IKgFAADQHgCdASpgAHQAPrVSoU0nJCKiKLiZmOAWiWQAyQh3UQfPc0r0Rjd8uvxfq4/KW9O8x/7Res36P/9dvqW85f49hICiNFbS6M8/3gU2g/5+y4MNOQzJp95fZdWuf36AVCtDkQ7hE/joL94F6VxFqQ4QbukHfZFJ8/+5d9sSFgUwxHrbnyA67ak3nfVcXPv1HKTqH0zn/40Mf7W3xsNJzJ+ltGc1WqUFnDzLhuwOILMUqIxTxJPo8Fc7C0XmSic+MZQxc+KymZpfWi1NvWiIHYYuXL2aiB0CRnQfCytqmDe8PtXa33/4zeBW78V1y0R0tusfAEbq0Qqz35Y3//WO+KAA/sygougc7FEi1VDIfmPOcPrJxIBySGig5CjdsU2rVS9znJmhR3BPv/43jbvJzPugWZIjbC7Hd/+AsMYrLwg72mW//YYbe2RiF0pWbmAi56j1o4JEvZrfOtnSymzbS9fQ0KhS11yvmAZD/e2u+m61qEJStIVE5n1agYoVKRTpDmHKFcN0i7z7+Ilz5YZAldxqHo3wRf+4elQYK2D9stlh+w32rGQJVLedDt70gWf7RW6ZXi+L2+fRBX/NCmSzYYmQO9zFR9Su0mFRv142tZFuT0KDOQSpkk5rnhZ2t9xuVYG2M7Oywdo+Z/t4mq8XkWya42CkBqjJ5VvO5FIwDd9o1l6KdJnfRkpHiKKvf87g+Ca12V80LenawBkyJ1XlARRMjpNDJdqqeWehwUyuudBYBC9Fs1O91Yl4dyc03dJi+KpQJmXNUNCtlFLOFbyf6C0XWtIm+p75dWxIxIkDa9/dVRrX2CFzDSpHxtIYKNmar/A1JGiMbjCZ4SpXNcm5PxO4/lRGngGihbM5kez3RdmwQW4XeP3MvbFUhM+IltlLkhX+N6JJNrUbWy7VPH1gh2wLyEZeNfFIIBc12Uv7UDeDjUS5zayQOH/7DKMQO6EuMxDkARMRHrc5hBMxwB0VxeKL78GeQCH2sgVVKKW7MPfLAgDfQtzA3y1Y2TOFcaSiubUg+3ZH7EC3Nl1XDxHKIFvuAptblbZnBuzc2yIQBU+yifs8LzLT0GFf9PrWmXWMDb/bUe+3aHOsz0HGW52QeUd+Qz0bAKIlwJKnNXAS4NmsCASDCOqZ0wYi+I0USKSlivQ5ZeShS6UjzL7oQFGf6/9iEha170+V8AdIktlIKqgI/7eP2tRSwdO+etF5TIdBEHpavzhCf2rJgE95PSij/jyYvSGhNw88uMBFG33qBYOlR0OPwLnrNkrbfpRobH0PF6VoWHVGaP1X2qxxMonUCq9EN9ehM2U2l0+JIsIEWKA3F66c9euXFPbsCry4rYoBN5YH86fvKWpaeFuT4pl4sukl/uMZIZGwbWviG9K3T+ftk9u/k1XR2xspx+bZTpSQdQz76KBHNATfbGplCPKCvyh3ry3mdVwgkHUBNK3Q0MfhRRsDs34Bz9shPgCs0V8HyLFzTd27M1j+wy3tO15hXsQF4qRh4SDHl4Qm0ZLOvP2gI+XJAbDDpVOzBQnP7cmt73SFrClgaLl3TAKrjkLWA+jsxDHUblX3VLbek1Q6bZA1SURP0hn8xB3m4QrHM83B8f591+fWgQ5tkRpdvHFDUNF/CLQnRZm9H/E5/mtLUNWw903gtKiNl9iWiRCst1evDmPPDEHq9HdVwO4XKBVN7wywIc9SDRt4F0hX5uGSe8B5QchAkbXvoNUwysVYPDIWHsMskHSe8cJK7r7h2yQ1Ph0M9hTnGkIdmkEXznxZBkKAL7tfuVCnAibQ/m5rN5AFtIEo3fp2Z69wwzxhsjcTVGsFfT51P2w4hTSGjCNVOuXDyFvy4EWOgvSQb8F3OEeambfQ8my9yxHw72Iy4iWLN6K7JlTpUN9iyTISJbCal5Jl5uZY36X9aYoG/gzgQccjYGl2D/xo+cgAAA=='},l:{w:700,h:324,tw:150,src:'data:image/webp;base64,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'}};
   const el = document.getElementById('soft');
-  const pad = (w) => (w > 700 ? Math.min(380, w * .34) + 16 : 0); // the chat panel's width, as in fit()
+  const pad = () => 0; // the view is no longer shifted for the chat
   const lift = (w) => (w > 700 ? .02 : .2);                        // the view's upward shift, as in fit()
   const place = () => {
     if (!el.isConnected) return removeEventListener('resize', place);
@@ -182,18 +196,168 @@
 })();
 </script>
 
+<style>
+  /* Split (Adi 2026-12-09): the rack, in 3D, on the left. On the right, the Bot's search: find a part, its drawer lights.
+     Talk to bot sits under the search and opens the chat. One switch (a radio group) swaps the search for the studio's live printer page. */
+  body:not(.talking) #chat{display:none}
+  body.split{--L:55vw;background:#1b62d4}
+  body.split canvas{position:fixed;left:0;top:0}
+  body.split #soft,body.split #open,body.split #mctl,body.split #hint,body.split #back,body.split #live,body.split #lead,body.split #tag{display:none!important}
+  body.split #close{position:fixed;left:22px;top:18px;right:auto;bottom:auto;z-index:9;border-radius:999px;background:#0a0b10;color:#fbf6ea;font:600 15px "Geist",system-ui,sans-serif;padding:10px 18px;text-decoration:none;box-shadow:-5px 8px 14px -4px rgba(2,10,44,.55)}
+  body.split #close:focus-visible{outline:2px solid #ffb066;outline-offset:3px}
+  #side{display:none}
+  body.split #side{position:fixed;left:var(--L);right:0;top:0;bottom:0;z-index:6;padding:14px;display:flex;flex-direction:column;background:#efe9de}
+  #side .win{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:#faf6ef;box-shadow:0 22px 50px -22px rgba(30,25,10,.4),0 0 0 1px rgba(30,25,10,.1)}
+  #sbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding:12px 14px;background:#f3eee4;border-bottom:1px solid #e4ded2}
+  #tabs{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:#e2dbcb}
+  #tabs:before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:#18204f;box-shadow:0 2px 6px rgba(2,10,44,.35);transition:transform .34s cubic-bezier(.2,.8,.2,1)}
+  body.t-status #tabs:before{transform:translateX(100%)}
+  #tabs button{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;border:0;background:none;border-radius:999px;padding:9px 20px 9px 14px;font:600 16px "Geist",system-ui,sans-serif;color:#18204f;cursor:pointer;white-space:nowrap;transition:color .2s}
+  #tabs button i{position:relative;flex:none;box-sizing:border-box;width:15px;height:15px;border-radius:50%;border:2px solid currentColor}
+  #tabs button[aria-checked=true]{color:#fbf6ea}
+  #tabs button[aria-checked=true] i:after{content:"";position:absolute;inset:2px;border-radius:50%;background:currentColor}
+  #tabs button:focus-visible{outline:2px solid #ffb066;outline-offset:-4px}
+  #sopen{font:500 16px "Geist",system-ui,sans-serif;color:#5a564e;text-decoration:none;white-space:nowrap;padding:0 6px}#sopen:hover{color:#18204f;text-decoration:underline}#sopen[hidden]{display:none}#sopen .sm{display:none}
+  #spane{flex:1;position:relative;overflow:hidden}
+  body.split #site{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;opacity:1;pointer-events:auto;border-radius:0;display:none;background:#faf6ef}
+  body.split.t-status #site{display:block}
+
+  /* the search */
+  #pick{display:none;position:absolute;left:0;top:0;right:0;bottom:0;flex-direction:column;background:#faf6ef;color:#1d2230;font-family:"Geist",system-ui,sans-serif}
+  body.split.t-bot:not(.talking) #pick{display:flex}
+  #pick .sec{flex:none;padding:22px 22px 12px}
+  #pick h2{margin:0 0 14px;font:800 32px/1.05 "Bricolage Grotesque","Geist",system-ui,sans-serif;letter-spacing:-.02em;color:#18204f}
+  #pick .srch{display:flex;align-items:center;gap:12px;height:58px;border:2px solid #18204f;border-radius:16px;background:#fff;padding:0 16px;transition:box-shadow .2s}
+  #pick .srch svg{flex:none;color:#18204f}
+  #pick .srch input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;font:500 18px "Geist",system-ui,sans-serif;color:#1d2230}
+  #pick .srch input::placeholder{color:#8b8678}
+  #pick .srch:focus-within{box-shadow:0 0 0 4px rgba(255,160,70,.5)}
+  #pick .res{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:2px;padding:0 12px 10px;scrollbar-width:thin}
+  #pick .res button{flex:none;display:flex;align-items:center;gap:14px;border:0;border-radius:14px;background:none;padding:9px 10px;text-align:left;font:550 17px/1.25 "Geist",system-ui,sans-serif;color:#1d2230;cursor:pointer;transition:background .2s}
+  #pick .res button:hover,#pick .res button:focus-visible{background:#f0eadc;outline:0}
+  #pick .res b{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#ebe4d4;color:#18204f;font:700 18px "Geist",system-ui,sans-serif;transition:background .3s,box-shadow .5s}
+  #pick .res span{flex:1;min-width:0}
+  #pick .res small{display:block;margin-top:1px;font-size:16px;font-weight:450;color:#6b665a}
+  #pick .res button.on{background:#fff1da}
+  #pick .res button.on b{background:#ff9d3f;color:#2b1500;box-shadow:0 0 0 4px rgba(255,157,63,.25),0 0 20px rgba(255,157,63,.75)}
+  #pick .res button.on small{color:#8a4a0c}
+  #pick .none{margin:0;padding:6px 22px;font-size:17px;color:#6b665a}#pick .none[hidden]{display:none}
+  #pick .foot{flex:none;display:flex;padding:12px 22px 16px;border-top:1px solid #e4ded2}
+  #pick .cta{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 12px;border:1.5px solid #18204f;border-radius:999px;background:none;color:#18204f;font:600 16px "Geist",system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+  #pick .cta:hover,#pick .cta:focus-visible{background:#18204f;color:#fbf6ea;outline:0}
+  #pick .cta .bf{position:relative;width:27px;height:22px;border-radius:8px;background:#18204f;transition:background .2s}#pick .cta .bf:before,#pick .cta .bf:after{content:"";position:absolute;top:7px;width:5px;height:7px;border-radius:50%;background:#fbf6ea}#pick .cta .bf:before{left:7px}#pick .cta .bf:after{right:7px}
+  #pick .cta:hover .bf,#pick .cta:focus-visible .bf{background:#fbf6ea}#pick .cta:hover .bf:before,#pick .cta:hover .bf:after,#pick .cta:focus-visible .bf:before,#pick .cta:focus-visible .bf:after{background:#18204f}
+
+  /* the chat, once Talk to bot is pressed */
+  body.split #chat{display:none!important;position:absolute;left:0;top:0;right:0;bottom:0;width:auto;height:auto;border-radius:0;background:#faf6ef;color:#262d28;pointer-events:auto;box-shadow:none}
+  body.split.t-bot.talking #chat{display:flex!important}
+  body.split #chat .sh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid #e4ded2}
+  #toSearch{border:1.5px solid #18204f;border-radius:999px;background:none;color:#18204f;font:600 16px "Geist",system-ui,sans-serif;padding:8px 15px;cursor:pointer}#toSearch:hover,#toSearch:focus-visible{background:#18204f;color:#fbf6ea;outline:0}
+  #chat .sh .bw{font:650 24px "Geist",system-ui,sans-serif;letter-spacing:-.07em;color:#18204f;padding-right:6px}
+  body.split #chat #dock{display:flex;padding:12px 16px 16px;border-top:1px solid #e4ded2}
+  body.split #log{flex:1;overflow:auto;padding:18px 18px 6px;display:flex;flex-direction:column;gap:10px;-webkit-mask-image:none;mask-image:none}
+  body.split #log .m,body.split #log .m.bot{background:#fff;border:1px solid #e4ded2;border-radius:16px;padding:11px 15px;max-width:86%;color:#262d28;text-shadow:none;font-size:17px;font-weight:450;align-self:flex-start;box-shadow:0 1px 2px rgba(24,32,79,.08)!important}
+  body.split #log .m.me,body.split #log .m.me.student{background:#18204f;border-color:#18204f;color:#fbf6ea;align-self:flex-end;text-align:left}
+  body.split #log .note{color:#7a7468}body.split #log .lit{color:#c2621c;text-shadow:none}body.split #log .m.dots i{background:#262d28}
+  body.split #chat #dock .chips{flex-wrap:wrap;overflow:visible;width:auto}
+  body.split #chat #dock .chips button{background:#fff;border:1px solid #e0d8c8;box-shadow:none;color:#18204f;font-size:16px}
+  body.split #chat #dock .ask{background:#fff;border:1px solid #d8d0c0;box-shadow:none}
+  body.split #chat #dock .ask input{font-size:17px}
+  @media (max-width:900px){
+    body.split{--L:0px}
+    body.split #close{left:12px;top:12px;padding:9px 15px}body.split #close span{display:none}
+    body.split #side{top:44vh;padding:8px}
+    #sbar{padding:8px;gap:8px}
+    #tabs button{font-size:16px;padding:8px 12px 8px 9px;gap:6px}#tabs button i{width:13px;height:13px}
+    #sopen .lg{display:none}#sopen .sm{display:inline}
+    #pick .res{padding:0 6px 6px}#pick .res button{padding:7px 8px}#pick .res b{width:42px;height:42px}
+    body.split #chat #dock .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}body.split #chat #dock .chips::-webkit-scrollbar{display:none}body.split #chat #dock .chips button{flex:none}
+    body.split #chat .sh{padding:8px}body.split #log{padding:12px 12px 4px}body.split #chat #dock{padding:8px 10px 10px}
+  }
+
+  /* the right panel, Adi 2026-12-09: top = the studio site's rack (2 parts) + the list (1 part), then a big search, Talk to bot centred, the 7 printer lights */
+  #pick{overflow:auto;justify-content:flex-start;gap:14px;padding:18px 20px 18px}
+  #pick .mock{flex:none;display:flex;flex-direction:column;gap:8px;min-width:0}
+  #pick .grid{height:clamp(200px,calc(100vh - 520px),400px);display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr);gap:6px;padding:8px;border-radius:20px;background:#1b1a17;box-shadow:inset 0 0 0 4px #2a2823,0 10px 24px -12px rgba(0,0,0,.45)}
+  #pick .grid button{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;overflow:hidden;border:0;border-radius:9px;background:#f6efdf;padding:12px 7px 9px;text-align:left;cursor:pointer;color:#1d2230;font:550 13px/1.15 "Geist",system-ui,sans-serif;transition:opacity .25s,background .25s,box-shadow .35s,transform .25s}
+  #pick .grid button:before{content:"";position:absolute;left:50%;top:5px;width:34%;height:3px;border-radius:3px;background:#2f2d28;transform:translateX(-50%)}
+  #pick .grid button:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--c)}
+  #pick .grid button small{display:block;font:500 12px "Geist",system-ui,sans-serif;color:#8a8578;margin-bottom:2px}
+  #pick .grid button span{display:none}#pick .grid button span.sh{display:-webkit-box;hyphens:manual;word-break:normal;overflow-wrap:normal;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  #pick .grid button:hover,#pick .grid button:focus-visible{background:#fff;outline:0;transform:translateY(-1px)}
+  #pick .grid button.dim{background:#e6dfcf;color:#a8a294}#pick .grid button.dim:after{opacity:.3}#pick .grid button.dim small{color:#bdb7a9}
+  #pick .grid button.on{background:#ffd9a6;box-shadow:0 0 0 2px #ff9d3f,0 0 22px rgba(255,157,63,.9)}
+  #pick .key{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font:450 13px "Geist",system-ui,sans-serif;color:#5e594e}#pick .key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  #pick .sec{flex:none;padding:0}
+  #pick .srch{height:68px;border-radius:30px;border-width:2px;padding:0 24px;gap:14px;box-shadow:0 8px 22px -14px rgba(24,32,79,.5)}
+  #pick .srch input{font-size:20px}
+  #pick .lst{position:relative;flex:1 1 0;min-height:112px;border-radius:20px;background:#f1ebdd;overflow:hidden}
+  #pick .lst .res{position:absolute;inset:0;overflow:auto;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-content:start;gap:2px 6px}
+  #pick .lst .res button{gap:10px;padding:7px 8px;font-size:15px}#pick .lst .res b{width:38px;height:38px;font-size:15px;border-radius:10px}#pick .lst .res small{font-size:13px}
+  #pick .lst .none{position:absolute;inset:0;display:grid;place-items:center}#pick .lst .none[hidden]{display:none}
+  #pick .foot{flex:none;flex-direction:column;align-items:center;gap:12px;padding:2px 0 0;border-top:0}
+  #pick .cta{height:58px;padding:0 28px 0 18px;gap:12px;font-size:19px;border-width:2px}
+  #pick .cta .bf{width:32px;height:26px;border-radius:9px}#pick .cta .bf:before,#pick .cta .bf:after{top:8px;width:6px;height:8px}
+  #pick .prn{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:8px 14px;border-radius:18px;color:#4a4639;font:500 16px "Geist",system-ui,sans-serif;cursor:pointer}
+  #pick .prn:hover,#pick .prn:focus-visible{background:#efe7d6;outline:0;color:#18204f}
+  #pick .prn .dots{display:flex;gap:10px}
+  #pick .prn .pi{width:34px;height:34px;display:block}#pick .prn .pi .lamp{fill:var(--c);filter:drop-shadow(0 0 3px var(--c))}
+  #pick .prn .pi.pulse .lamp{animation:prnP 1.6s ease-in-out infinite}@keyframes prnP{50%{opacity:.4}}
+  @media (max-width:900px){
+    #pick{gap:10px;padding:10px 10px 14px}
+    #pick .sec{order:-1}#pick .srch{height:58px;border-radius:24px}#pick .srch input{font-size:17px}
+    #pick .grid{height:236px;gap:4px;padding:6px;border-radius:16px}
+    #pick .grid button{padding:9px 4px 6px;font-size:10.5px;border-radius:7px}#pick .grid button small{font-size:10px}#pick .grid button:before{top:3px;height:2px}
+    #pick .key{display:none}
+    #pick .lst{display:none;flex:none;min-height:0;max-height:300px}#pick.q .lst{display:block}#pick .lst .res{position:static;max-height:300px}#pick.q .mock{display:none} /* on a phone the list replaces the rack picture while you type */
+    #pick .lst .res{grid-template-columns:1fr}
+    #pick .cta{height:52px;font-size:17px}
+    #pick .prn{font-size:15px}#pick .prn .dots{gap:6px}#pick .prn .pi{width:30px;height:30px}
+  }
+
+  /* the switch lives on the left, above the rack, with what each side does (Adi 2026-12-09) */
+  #intro{display:none}
+  body.split.t-bot #sbar{display:none}
+  body.split #intro{position:fixed;left:22px;top:70px;width:calc(var(--L) - 44px);z-index:8;display:block;color:#fbf6ea}
+  #intro h1{margin:0;font:700 30px/1.1 "Geist",system-ui,sans-serif;letter-spacing:-.02em}
+  #intro p{margin:6px 0 14px;max-width:60ch;font:450 17px/1.45 "Geist",system-ui,sans-serif;color:rgba(251,246,234,.92);text-shadow:0 1px 8px rgba(2,10,44,.35)}
+  body.split #intro #tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;background:rgba(251,246,234,.95);box-shadow:-5px 8px 18px -6px rgba(2,10,44,.5);border-radius:18px;padding:5px}
+  body.split #intro #tabs:before{border-radius:14px;top:5px;bottom:5px;left:5px;width:calc(50% - 5px)}
+  body.split #intro #tabs button{justify-content:flex-start;text-align:left;border-radius:14px;padding:11px 14px;gap:12px;white-space:normal}
+  body.split #intro #tabs button span{display:flex;flex-direction:column;gap:2px}
+  body.split #intro #tabs button b{font:650 17px "Geist",system-ui,sans-serif}
+  body.split #intro #tabs button small{font:450 14px/1.3 "Geist",system-ui,sans-serif;opacity:.8}
+  @media (max-width:900px){
+    body.split #intro{left:10px;right:10px;width:auto;top:52px}
+    #intro h1{display:none}#intro p{display:none}
+    body.split #intro #tabs button{padding:8px 10px}body.split #intro #tabs button small{display:none}body.split #intro #tabs button b{font-size:15px}
+  }
+</style>
+<section id="pick" aria-label="Find a part">
+  <div class="mock" role="group" aria-label="The parts rack, as the studio site shows it"><div class="grid"></div><div class="key"><span><i style="background:#ff1f6b"></i>Inputs &amp; sensing</span><span><i style="background:#1ad1e5"></i>Actuators &amp; outputs</span><span><i style="background:#6a1cf2"></i>Control &amp; prototyping</span></div></div>
+  <div class="sec"><label class="srch"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="pq" type="search" placeholder="Stepper, LED, drawer 22" aria-label="Search the rack" autocomplete="off"></label></div>
+  <div class="lst"><div class="res"></div><p class="none" hidden>No drawer in this rack matches that.</p></div>
+  <div class="foot"><button class="cta" id="talkGo" type="button"><span class="bf" aria-hidden="true"></span>Talk to bot</button>
+    <button class="prn" id="toPrinters" type="button"><span class="dots" aria-hidden="true"></span><span class="pt">or check out the printers →</span></button></div>
+</section>
 <svg id="lead"><path fill="none" stroke="#fbf8f2" stroke-width="1.5" stroke-dasharray="3 4" opacity=".9"/><circle r="4" fill="#fbf8f2"/><path class="t2" fill="none" stroke="#fbf8f2" stroke-width="1.5" stroke-dasharray="3 4"/><circle class="t2" r="4" fill="#ffb066"/></svg>
-<div id="tag" class="ov"><span></span></div>
-<a id="close" href="/" aria-label="Back to the mat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span class="long">Back to the mat</span><span class="short">Back</span></a>
+<div id="tag" class="ov" style="opacity:0"><small>Lit now</small><span></span></div>
+<a id="close" href="/" aria-label="Back to the mat">← Back<span> to the mat</span></a>
+<section id="intro"><h1>Bot</h1><p>A parts rack for the EDI makerspace. Every drawer has its own light: ask Bot for a part and its drawer lights up. The same screen shows the studio’s 3D printers.</p><div id="tabs" role="radiogroup" aria-label="View"><button type="button" role="radio" data-t="bot" aria-checked="true"><i></i><span><b>Find a part</b><small>Search it, and its drawer lights up</small></span></button><button type="button" role="radio" data-t="status" aria-checked="false" tabindex="-1"><i></i><span><b>Check the printers</b><small>The studio’s seven 3D printers, live</small></span></button></div></section>
+<button id="back" type="button">← Back to the studio</button>
+<div id="site"><iframe title="EDI Studio, live" allow="autoplay" referrerpolicy="no-referrer"></iframe></div>
+<main id="side"><div class="win"><div id="sbar"><a id="sopen" href="https://studio.adidesign.org" target="_blank" rel="noopener" hidden><span class="lg">studio.adidesign.org</span><span class="sm">Open</span> ↗</a></div><div id="spane"></div></div></main>
 <div id="mctl"><button id="mplay" type="button">▶ Play the demo · 10 s</button><button id="msnd" type="button" aria-pressed="true">Sound on</button></div>
-<aside id="chat" aria-label="Chat with Bot">
+<aside id="chat" class="open" aria-label="Chat with the Bot">
+  <header class="sh"><button id="toSearch" type="button">← Back to search</button><span class="bw">bot</span></header>
   <div id="log" role="log" aria-live="polite"></div>
-  <button id="live" type="button" hidden>Ask Bot yourself <small>experimental</small></button>
+  <button id="live" type="button" hidden>Ask Bot <small>sample answers</small></button>
   <form id="dock" autocomplete="off">
     <div class="chips"></div>
-    <div class="ask"><input id="q" placeholder="Tell Bot what you’re building…" aria-label="Talk to Bot"><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div class="ask"><input id="q" placeholder="Ask the studio…" aria-label="Talk to the Bot"><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   </form>
 </aside>
+<a id="open" href="https://studio.adidesign.org" target="_blank" rel="noopener">Open the live studio ↗</a>
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -263,14 +427,27 @@ const M = {
   tvGlass: new THREE.MeshPhysicalMaterial({ color: '#000', roughness: .08, metalness: 0, clearcoat: 1, transparent: true, opacity: .14, envMapIntensity: .8 }),
 };
 
-// Clear polypropylene bins: calibrated translucent physical material (avoids 48-mesh transmission full-scene extra pass).
-// FrontSide on the solid-walled bin geometry prevents double-sided milky fog while preserving crisp Fresnel edge reflections.
-function clearPlastic({ tint = '#6c7a8c', emissive = '#000000', emissiveIntensity = 0, rough = .14, opacity = .22, clearcoat = .85 } = {}) {
-  return new THREE.MeshPhysicalMaterial({ color: tint, transparent: true, opacity, depthWrite: false, roughness: rough, ior: 1.49, metalness: 0,
-    specularIntensity: 1, clearcoat, clearcoatRoughness: .08, envMapIntensity: 1.15, side: THREE.FrontSide, emissive, emissiveIntensity });
+// Frosted white polypropylene: matte, nearly opaque, no clearcoat and no transmission pass. Where you look along a wall
+// (edges, lips, corners) the plastic reads denser and whiter, and a lit drawer glows a little stronger there.
+function frostedPP() {
+  const m = new THREE.MeshStandardMaterial({ color: '#e6e8e4', roughness: .8, metalness: 0, transparent: true, opacity: .68, side: THREE.DoubleSide, envMapIntensity: .45, emissive: '#ffffff', emissiveIntensity: 0 });
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPP;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vPP = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPP;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  diffuseColor.rgb *= mix(.8, 1.0, smoothstep(0.0, .75, vPP.y)) * mix(.9, 1.0, smoothstep(0.0, 1.3, vPP.z)); // the floor crease and the back corner sit a little darker
+  float ppK = exp(-distance(vPP, vec3(0.0, ${LED_Y.toFixed(2)}, .1)) * PP_FALL); // the light falls off with distance from this drawer's own pixel
+  diffuseColor.rgb *= mix(vec3(1.0), vec3(1.0, .58, .22), clamp(emissive.r, 0.0, 1.0) * smoothstep(.02, .55, ppK)); // lit plastic takes the LED's colour near the pixel and stays white at the lip`)
+      .replace('#include <emissivemap_fragment>', `  vec3 ppRim = totalEmissiveRadiance * vec3(1.0, .52, .10); // the rolled rim and the edges pipe a little of the light round the whole drawer
+  totalEmissiveRadiance *= mix(vec3(1.0, .455, .0), vec3(1.0, .76, .42), smoothstep(.45, .95, ppK)) * (PP_FAR + PP_HOT * ppK);`)
+      .replace('#include <opaque_fragment>', `float ppF = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.0);
+  diffuseColor.a = mix(diffuseColor.a, 1.0, ppF * .92);
+  outgoingLight += totalEmissiveRadiance * ppF * .8 + ppRim * ppF * ppF * .55;
+#include <opaque_fragment>`).replace('#include <common>', '#include <common>\n#define PP_FALL .7\n#define PP_FAR .14\n#define PP_HOT 4.2');
+  };
+  return m;
 }
-const BIN_MAT = clearPlastic({ tint: '#687586', rough: .12, opacity: .18, clearcoat: .85 });
-const BIN_RIM = clearPlastic({ tint: '#aeb9c7', rough: .18, opacity: .44, clearcoat: .9 });
+const RACK_YAW = .22, CAM = { look: [-3, 20.5, 0], d: 146, side: 0, up: .7, out: .714 };
 
 // ---------------- the portfolio's cutting mat ----------------
 // the DPI board's mat shader, verbatim (window light, leaf shade, mat edge, dotted desk). Scene units are inches:
@@ -335,7 +512,7 @@ ground.rotation.x = -Math.PI / 2; scene.add(ground);
 const plyFace = tex(1024, 1024, (g, w, h) => {
   g.fillStyle = '#e9d5b2'; g.fillRect(0, 0, w, h);
   const r = rng(71);
-  for (let i = 0; i < 140; i++) { const y = r() * h, a = .03 + r() * .06; g.strokeStyle = `rgba(150,105,55,${a})`; g.lineWidth = 1 + r() * 4; g.beginPath();
+  for (let i = 0; i < 140; i++) { const y = r() * h, a = .06 + r() * .1; g.strokeStyle = `rgba(140,95,48,${a})`; g.lineWidth = 1 + r() * 4; g.beginPath();
     for (let x = 0; x <= w; x += 24) g.lineTo(x, y + Math.sin(x / (120 + r() * 60) + i) * (3 + r() * 6)); g.stroke(); }
   grain(g, w, h, 12000, .035, 72);
 }, { repeat: [1, 1] });
@@ -347,16 +524,16 @@ const BOARD_X = -4, BOARD_Z = -24;
 
 // ---------------- the rack: Uline H-1908C ----------------
 // 8 in total depth over a 19 in panel -> the panel leans back about 23 degrees
-const PANEL_W = 36, PANEL_H = 19, T = .06, TILT = THREE.MathUtils.degToRad(20);
-const rack = new THREE.Group(); rack.position.set(-4, 0, -9); scene.add(rack);
+const PANEL_W = 36, PANEL_H = 21.6, T = .06, TILT = THREE.MathUtils.degToRad(20);
+const rack = new THREE.Group(); rack.position.set(-24, 0, 14); rack.rotation.y = .1; rack.scale.setScalar(1.9); scene.add(rack); // the rack is the main thing (Adi 2026-12-07)
 const panel = new THREE.Group(); panel.rotation.x = -TILT; rack.add(panel);   // local: x right, y up the face, z out of the face
 
-const LOUVER_ROWS = 12, LOUVER_PITCH = 1.45, LOUVER_LEN = 1.55, LOUVER_GAP = 2.18;
+const LOUVER_ROWS = 14, LOUVER_PITCH = 1.45, LOUVER_LEN = 1.55, LOUVER_GAP = 2.18;
 const louverRowY = (i) => 1.0 + i * LOUVER_PITCH;
 const louverXs = []; for (let x = -PANEL_W / 2 + 1.35; x <= PANEL_W / 2 - 1.3; x += LOUVER_GAP) louverXs.push(x);
 
 // the slots are real holes (alpha), so whatever glows behind the panel shows through them
-const slotAlpha = tex(2048, 1081, (g, w, h) => {
+const slotAlpha = tex(2048, Math.round(2048 * PANEL_H / PANEL_W), (g, w, h) => {
   g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
   const ppi = w / PANEL_W; g.fillStyle = '#000';
   for (let i = 0; i < LOUVER_ROWS; i++) for (const x of louverXs) {
@@ -365,12 +542,17 @@ const slotAlpha = tex(2048, 1081, (g, w, h) => {
   }
 }, { srgb: false, clamp: true });
 const sheetMat = new THREE.MeshStandardMaterial({ map: coatGrey, color: '#d9d6cf', roughness: .62, metalness: .06, bumpMap: coatBump, bumpScale: .5, alphaMap: slotAlpha, alphaTest: .5, side: THREE.DoubleSide, envMapIntensity: .8 });
-const sheet = new THREE.Mesh(new THREE.PlaneGeometry(PANEL_W, PANEL_H), sheetMat);
+const sheetGeo = (() => { const r = 1.2, w = PANEL_W / 2, h = PANEL_H / 2, sh = new THREE.Shape(); sh.moveTo(-w + r, -h); sh.lineTo(w - r, -h); sh.quadraticCurveTo(w, -h, w, -h + r); sh.lineTo(w, h - r); sh.quadraticCurveTo(w, h, w - r, h); sh.lineTo(-w + r, h); sh.quadraticCurveTo(-w, h, -w, h - r); sh.lineTo(-w, -h + r); sh.quadraticCurveTo(-w, -h, -w + r, -h);
+  const g = new THREE.ShapeGeometry(sh, 16), P = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, P.getX(i) / PANEL_W + .5, P.getY(i) / PANEL_H + .5); U.needsUpdate = true; return g; })();
+const sheet = new THREE.Mesh(sheetGeo, sheetMat);
 sheet.position.set(0, PANEL_H / 2, 0); sheet.castShadow = sheet.receiveShadow = true;
 sheet.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaMap: slotAlpha, alphaTest: .5 });
 panel.add(sheet);
-for (const y of [PANEL_H - .03, .03]) { const f = new THREE.Mesh(new RoundedBoxGeometry(PANEL_W, T * 2.2, .55, 3, .07), M.steel); f.position.set(0, y, -.275); f.castShadow = true; panel.add(f); }
-for (const x of [-PANEL_W / 2 + .03, PANEL_W / 2 - .03]) { const f = new THREE.Mesh(new RoundedBoxGeometry(T * 2.2, PANEL_H, .55, 3, .07), M.steel); f.position.set(x, PANEL_H / 2, -.275); f.castShadow = true; panel.add(f); }
+{ const back = new THREE.Mesh(roundPlane(PANEL_W - .3, PANEL_H - .3, 1.1), new THREE.MeshStandardMaterial({ color: '#2a2c2e', roughness: .92, envMapIntensity: .1 })); back.position.set(0, PANEL_H / 2, -.16); panel.add(back); } // a dark matte backing, so the slots read as slots and not as the mat showing through
+{ // the rolled edge round the sheet: one soft tube following its rounded corners (Adi 2026-12-09: "why do these have such harsh edges")
+  const r = 1.2, w = PANEL_W / 2, h = PANEL_H / 2, pts = [], c = [[w - r, h - r, 0], [-w + r, h - r, Math.PI / 2], [-w + r, -h + r, Math.PI], [w - r, -h + r, Math.PI * 1.5]];
+  for (const [cx, cy, a0] of c) for (let i = 0; i <= 8; i++) { const a = a0 + i / 8 * Math.PI / 2; pts.push(new THREE.Vector3(cx + Math.cos(a) * r, cy + Math.sin(a) * r + h, -.12)); }
+  const f = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true, 'centripetal'), 160, .22, 12, true), M.steel); f.castShadow = true; panel.add(f); }
 
 // louver lips: the punched steel bent out over each slot, same colour as the panel
 const louverGeo = new THREE.CylinderGeometry(.15, .15, LOUVER_LEN, 18, 1, true, 0, Math.PI);
@@ -397,48 +579,53 @@ for (const sx of [-PANEL_W / 2 - .12, PANEL_W / 2 + .02]) {
   for (const z of [TOPZ + .7, .4]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .16, 6), M.steelDark); b.position.set(tx, .14, z); rack.add(b); }
 }
 
-// ---------------- bins: hopper bins, 5.5 x 4 x 3 ----------------
-const BIN_W = 4, BIN_D = 5.5, BIN_H = 3, W = .065;
-function binGeometry() {
-  const prof = new THREE.Shape();
-  prof.moveTo(0, 0); prof.lineTo(BIN_D - .15, 0); prof.quadraticCurveTo(BIN_D, 0, BIN_D, .15);
-  prof.lineTo(BIN_D, 1.35); prof.lineTo(BIN_D - .25, 1.5); prof.lineTo(1.55, BIN_H); prof.lineTo(0, BIN_H); prof.closePath();
-  const sideG = new THREE.ExtrudeGeometry(prof, { depth: W, bevelEnabled: true, bevelThickness: .012, bevelSize: .012, bevelSegments: 1, curveSegments: 6 });
-  const L = sideG.clone(); L.rotateY(-Math.PI / 2); L.translate(-BIN_W / 2 + W, 0, 0);
-  const R = sideG.clone(); R.rotateY(-Math.PI / 2); R.translate(BIN_W / 2, 0, 0);
-  const bottom = new RoundedBoxGeometry(BIN_W, W, BIN_D, 2, .03); bottom.translate(0, W / 2, BIN_D / 2);
-  const backW = new RoundedBoxGeometry(BIN_W, BIN_H, W, 1, .03); backW.translate(0, BIN_H / 2, W / 2);
-  const front = new RoundedBoxGeometry(BIN_W, 1.4, W, 1, .03); front.translate(0, .7, BIN_D - W / 2);
-  const ribs = [];
-  for (const z of [1.6, 3.4]) for (const sx of [-1, 1]) { const rb = new RoundedBoxGeometry(.06, 1.2, .18, 1, .02); rb.translate(sx * (BIN_W / 2 + .02), .75, z); ribs.push(rb); }
-  return mergeGeometries([L, R, bottom, backW, front, ...ribs].map(clean));
-}
+// ---------------- bins: stacking hopper bins in frosted white polypropylene, 5.6 x 4 x 3 ----------------
+// One moulded shell: a U section (rounded floor corners) drawn from the back wall to the front, where the floor curves up
+// into the leaning front wall and meets the sloped sides at a rolled lip. No flat-box joins, so no harsh edge anywhere.
+const BIN_W = 4, BIN_D = 6.1, BIN_H = 3, W = .065, LIP_H = 1.55, LIP_RUN = .1, CHIN_H = .5, CHIN_RUN = .95, WALL_A = Math.atan(LIP_RUN / (LIP_H - CHIN_H)), LED_Y = 2.15;
+const LABEL = { y: 1.04, z: BIN_D - LIP_RUN * .5 };
 function clean(g) { g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); return g; }
-function rimGeometry() {
-  const parts = [];
-  const edge = (a, b, r = .045) => parts.push(new THREE.TubeGeometry(new THREE.LineCurve3(a, b), 1, r, 8, false));
-  for (const sx of [-1, 1]) {
-    const x = sx * (BIN_W / 2 - W / 2);
-    edge(new THREE.Vector3(x, BIN_H, 0), new THREE.Vector3(x, BIN_H, 1.55));
-    edge(new THREE.Vector3(x, BIN_H, 1.55), new THREE.Vector3(x, 1.5, BIN_D - .25));
-    edge(new THREE.Vector3(x, 1.5, BIN_D - .25), new THREE.Vector3(x, 1.35, BIN_D));
-  }
-  edge(new THREE.Vector3(-BIN_W / 2, 1.38, BIN_D + .02), new THREE.Vector3(BIN_W / 2, 1.38, BIN_D + .02), .06);
-  edge(new THREE.Vector3(-BIN_W / 2, BIN_H, 0), new THREE.Vector3(BIN_W / 2, BIN_H, 0), .05);
-  const lf = new RoundedBoxGeometry(3.1, 1.02, .05, 2, .025); lf.translate(0, .68, BIN_D + .03); parts.push(lf);
-  const hk = new RoundedBoxGeometry(2.6, .5, .1, 1, .03); hk.translate(0, BIN_H - .1, -.28); parts.push(hk);
-  const hk2 = new RoundedBoxGeometry(2.6, .1, .32, 1, .03); hk2.translate(0, BIN_H + .12, -.13); parts.push(hk2);
-  return mergeGeometries(parts.map(clean));
+function binGeometry() {
+  const HW = BIN_W / 2, R = .44, RP = .32, ARC = 8, NPT = 2 * (ARC + 1) + 2;
+  const smax = (a, b, e) => .5 * (a + b + Math.sqrt((a - b) ** 2 + e * e)), smin = (a, b, e) => .5 * (a + b - Math.sqrt((a - b) ** 2 + e * e));
+  const topAt = z => smin(BIN_H, BIN_H - (z - 1.35) * (BIN_H - LIP_H) / (BIN_D - 1.35), .3);          // full height at the back, then the hopper slope down to the lip
+  const floorAt = z => smax(0, smax((z - (BIN_D - LIP_RUN - CHIN_RUN)) * CHIN_H / CHIN_RUN, CHIN_H + (z - (BIN_D - LIP_RUN)) * (LIP_H - CHIN_H) / LIP_RUN, .12), .3);                          // flat floor, filleted up into the leaning front wall
+  const halfAt = z => z > BIN_D - RP ? HW - RP + Math.sqrt(Math.max(0, RP * RP - (z - (BIN_D - RP)) ** 2)) : HW; // the front corners are round from above too
+  const zs = []; for (let i = 0; i < 20; i++) zs.push((BIN_D - 1.1) * i / 20); for (let i = 0; i <= 36; i++) zs.push(BIN_D - 1.1 + 1.1 * i / 36);
+  const pos = [], idx = [], tops = [[], []];
+  zs.forEach((z, s) => { const h = topAt(z), y0 = Math.min(floorAt(z), h), hw = halfAt(z), r = Math.max(0, Math.min(R, h - y0)), ring = [[-hw, h]];
+    for (let i = 0; i <= ARC; i++) { const a = Math.PI + i / ARC * Math.PI / 2; ring.push([-hw + r + Math.cos(a) * r, y0 + r + Math.sin(a) * r]); }
+    for (let i = 0; i <= ARC; i++) { const a = Math.PI * 1.5 + i / ARC * Math.PI / 2; ring.push([hw - r + Math.cos(a) * r, y0 + r + Math.sin(a) * r]); }
+    ring.push([hw, h]);
+    const draft = y => 1 - .05 * (1 - y / BIN_H);                                                       // moulded draft: a touch narrower at the floor
+    for (const [x, y] of ring) pos.push(x * draft(y), y, z);
+    tops[0].push(new THREE.Vector3(-hw * draft(h), h, z)); tops[1].push(new THREE.Vector3(hw * draft(h), h, z));
+    if (s < zs.length - 1) for (let i = 0; i < NPT - 1; i++) { const a = s * NPT + i, c = a + NPT; idx.push(a, c, a + 1, a + 1, c, c + 1); } });
+  const n0 = pos.length / 3; for (let i = 0; i < NPT; i++) pos.push(pos[i * 3], pos[i * 3 + 1], 0); for (let i = 1; i < NPT - 1; i++) idx.push(n0, n0 + i + 1, n0 + i); // the back wall
+  const shell = new THREE.BufferGeometry(); shell.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); shell.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0), 2)); shell.setIndex(idx); shell.computeVertexNormals();
+  // the rolled rim: one soft bead round the whole mouth, on the wall's own top edge
+  const rimPath = new THREE.CatmullRomCurve3([...tops[0].filter((p, i) => i % 2 === 0 || i > 20), ...tops[1].filter((p, i) => i % 2 === 0 || i > 20).reverse()], true, 'centripetal');
+  const rim = new THREE.TubeGeometry(rimPath, 300, .075, 8, true);
+  const hwF = halfAt(BIN_D), lip = new THREE.CapsuleGeometry(.11, hwF * 2 - .1, 6, 14); lip.rotateZ(Math.PI / 2); lip.translate(0, topAt(BIN_D) - .02, BIN_D + .01);
+  const hang = new RoundedBoxGeometry(BIN_W - .7, .5, .46, 4, .09); hang.translate(0, BIN_H - .42, -.25);       // the hanger that hooks over a louver, behind the back wall
+  const frame = new RoundedBoxGeometry(3.3, 1.0, .06, 4, .028); frame.rotateX(WALL_A); frame.translate(0, LABEL.y - Math.sin(WALL_A) * .015, LABEL.z + Math.cos(WALL_A) * .015); // the label window on the front lip
+  const g = mergeGeometries([shell, rim, lip, hang, frame].map(clean)), P = g.attributes.position, U = g.attributes.uv;
+  for (let i = 0; i < P.count; i++) U.setXY(i, .5, THREE.MathUtils.clamp(P.getZ(i) / BIN_D, .01, .99)); // v runs back to front: the glow map fades along it
+  return g;
 }
-const binGeo = binGeometry(), rimGeo = rimGeometry();
+const binGeo = binGeometry();
 
-function labelTex(name, sub, n) {
-  return tex(640, 200, (g, w, h) => {
-    g.fillStyle = '#fbfaf7'; g.fillRect(0, 0, w, h); grain(g, w, h, 3000, .035, n + 1);
-    g.fillStyle = '#121212'; g.font = '700 64px Geist, Inter, "Helvetica Neue", Arial'; g.textBaseline = 'alphabetic';
-    g.fillText(name, 30, 100, w - 110);
-    g.fillStyle = '#4a4741'; g.font = '500 34px Geist, Inter, "Helvetica Neue", Arial'; g.fillText(sub, 30, 160, w - 110);
-    g.fillStyle = '#121212'; g.font = '700 34px Geist, Inter, Arial'; g.textAlign = 'right'; g.fillText(String(n).padStart(2, '0'), w - 24, 100);
+function labelTex(name, sub, n) { // the drawer number, and the part's name as large as the label allows (two lines when it helps)
+  return tex(912, 256, (g, w, h) => { const FF = 'Geist, Inter, "Helvetica Neue", Arial';
+    g.fillStyle = '#fbfaf5'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#18204f'; g.beginPath(); g.roundRect(14, 14, 190, h - 28, 26); g.fill();
+    g.fillStyle = '#fbf6ea'; g.font = `700 150px ${FF}`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(String(n).padStart(2, '0'), 109, h / 2 + 9, 170);
+    const CUT = { Photoresistors: 5, Microswitch: 5, Pushbuttons: 4, Potentiometer: 8, Breadboard: 5 }; // one long word breaks where it is built, so it can be set large
+    const words = name.split(' '); let lines = CUT[name] ? [name.slice(0, CUT[name]) + '-', name.slice(CUT[name])] : [name];
+    if (words.length > 1) { let best = 1e9; for (let i = 1; i < words.length; i++) { const a = words.slice(0, i).join(' '), b = words.slice(i).join(' '), m = Math.max(a.length, b.length); if (m < best) { best = m; lines = [a, b]; } } }
+    g.textAlign = 'left'; g.fillStyle = '#101114'; const maxW = w - 226 - 14; let fs = lines.length === 1 ? 136 : 116;
+    for (; fs > 44; fs -= 4) { g.font = `800 ${fs}px ${FF}`; if (Math.max(...lines.map(l => g.measureText(l).width)) <= maxW) break; }
+    const lh = fs * 1.04, y0 = h / 2 - (lines.length - 1) * lh / 2 + 6; lines.forEach((l, i) => g.fillText(l, 226, y0 + i * lh));
   }, { clamp: true });
 }
 
@@ -455,6 +642,7 @@ const P = {
   yellow: new THREE.MeshStandardMaterial({ color: '#f0c22e', roughness: .5 }),
   silver: new THREE.MeshStandardMaterial({ color: '#c7c9cb', roughness: .32, metalness: .85 }),
   white: new THREE.MeshStandardMaterial({ color: '#f3f1ea', roughness: .6 }),
+  glass: new THREE.MeshStandardMaterial({ color: '#3f7f6c', roughness: .25, transparent: true, opacity: .78 }),
   black: new THREE.MeshStandardMaterial({ color: '#1e1e20', roughness: .55 }),
   red: new THREE.MeshStandardMaterial({ color: '#c7322c', roughness: .45 }),
   orange: new THREE.MeshStandardMaterial({ color: '#e0791f', roughness: .45 }),
@@ -508,42 +696,65 @@ function coil(colors, R = .55) {
 }
 function leds() {
   const g = new THREE.Group(); const r = rng(77);
-  for (let i = 0; i < 14; i++) { const c = [P.red, P.yellow, P.white, P.blueCap][i % 4]; const d = new THREE.Mesh(new THREE.CapsuleGeometry(.09, .14, 4, 10), c); d.position.set((r() - .5) * 1.1, .1 + r() * .15, r() * 1.4); d.rotation.set(r() * 3, r() * 3, Math.PI / 2); g.add(d); }
+  const leg = new THREE.CylinderGeometry(.012, .012, .5, 4), dome = new THREE.CapsuleGeometry(.1, .16, 4, 10);
+  for (let i = 0; i < 40; i++) { const c = [P.red, P.yellow, P.white, P.blueCap, P.orange][i % 5]; const d = new THREE.Group(); d.add(new THREE.Mesh(dome, c)); // a loose pile of LEDs, each with its two legs
+    for (const x of [-.04, .04]) { const l = new THREE.Mesh(leg, P.silver); l.position.set(x, -.32, 0); d.add(l); }
+    d.position.set((r() - .5) * 2.4, .12 + r() * .3, (r() - .5) * 2.6); d.rotation.set(Math.PI / 2 + (r() - .5) * 1.2, r() * 6, (r() - .5) * 1.2); g.add(d); }
   return g;
 }
-const many = (fn, n, seed) => () => { const g = new THREE.Group(); const r = rng(seed); for (let i = 0; i < n; i++) { const p = fn(i); p.position.set((r() - .5) * 1.1, 0, r() * 1.4); p.rotation.y = r() * 3; g.add(p); } return g; };
-const PARTS = [
-  ['Pico 2 W', 'Microcontroller', () => board(P.pcbGreen, 1.6, .65, 1)],
-  ['Breadboard', 'Full size', () => { const g = new THREE.Group(); const b = new THREE.Mesh(new RoundedBoxGeometry(3.2, .35, 1.5, 1, .05), P.white); b.position.y = .18; g.add(b); return g; }],
-  ['SG92R servo', 'Turns to an angle', () => servo(P.servoBlue)],
-  ['MG90D servo', 'Metal gears', () => servo(P.servoBlack)],
-  ['TT gearmotor', '1:48 · 3–6 V', gearmotor],
-  ['Micro gearmotor', 'Pololu 30:1', () => { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .95, 16), P.silver); c.rotation.z = Math.PI / 2; c.position.y = .2; g.add(c); const gb = new THREE.Mesh(new THREE.BoxGeometry(.45, .4, .4), P.gold); gb.position.set(.6, .2, 0); g.add(gb); return g; }],
-  ['Stepper 28BYJ', 'Moves in steps', stepper],
-  ['TB6612FNG', 'Motor driver', () => board(P.pcbPurple, 1.1, .7, 1)],
-  ['DRV8833', 'Motor driver', () => board(P.pcbPurple, .9, .6, 1)],
-  ['ULN2003', 'Stepper driver', () => board(P.pcbGreen, 1.4, 1.1, 1)],
-  ['PCA9685', '16 servo driver', () => board(P.pcbBlue, 2.2, .9, 1)],
-  ['4×AA holder', 'With switch', () => { const g = new THREE.Group(); const b = new THREE.Mesh(new RoundedBoxGeometry(2.4, .65, 1.35, 2, .08), P.black); b.position.y = .33; g.add(b); return g; }],
-  ['5 V 4 A supply', 'Bench power', () => { const g = new THREE.Group(); const b = new THREE.Mesh(new RoundedBoxGeometry(1.9, .8, 1.2, 2, .12), P.black); b.position.y = .4; g.add(b); g.add(coil(['black'], .5)); return g; }],
+const many = (fn, n, seed) => () => { // a handful of one small part, each in its own slot of a grid so none sits inside another
+  const g = new THREE.Group(), r = rng(seed), ps = [], bx = new THREE.Box3(), sz = new THREE.Vector3();
+  for (let i = 0; i < n; i++) ps.push(fn(i));
+  ps[0].updateMatrixWorld(true); bx.setFromObject(ps[0]).getSize(sz); const px = sz.x + .1, pz = sz.z + .1;
+  let cols = 1, best = 1e9; for (let c = 1; c <= n; c++) { const m = Math.max(c * px / 3.1, Math.ceil(n / c) * pz / 3.9); if (m < best) { best = m; cols = c; } }
+  const rows = Math.ceil(n / cols);
+  ps.forEach((p, i) => { const row = Math.floor(i / cols), inRow = row === rows - 1 ? n - row * cols : cols;
+    p.position.set((i % cols - (inRow - 1) / 2) * px + (r() - .5) * .04, 0, (row - (rows - 1) / 2) * pz + (r() - .5) * .04); p.rotation.y = (r() - .5) * .24; g.add(p); });
+  return g; };
+const disc = (mat, r = .3, h = .08) => { const g = new THREE.Group(); const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 20), mat); d.position.y = h / 2; g.add(d); return g; };
+const PARTS = [   // drawers 19..42, top-left to bottom-right, as the live rack shows them
+  ['MAX98357A', 'Speaker amp', () => board(P.pcbPurple, .8, .7, 1)],
+  ['Piezo buzzer', 'Passive', many(() => disc(P.black, .42, .32), 4, 3)],
+  ['LEDs 5 mm', 'Diffused, assorted', leds],
+  ['Geared stepper', '5 V · 28BYJ-48', stepper],
+  ['Mini solenoid', '5 V push-pull', many(() => { const g = new THREE.Group(); const b = new THREE.Mesh(new RoundedBoxGeometry(.7, .5, .55, 1, .05), P.silver); b.position.y = .25; g.add(b); const pl = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .6, 10), P.silver); pl.rotation.z = Math.PI / 2; pl.position.set(.5, .25, 0); g.add(pl); return g; }, 3, 5)],
+  ['Vibration motor', 'Coin', many(() => { const g = disc(P.silver, .26, .09); for (const [m, z] of [[P.red, -.07], [P.blueCap, .07]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .55, 6), m); w.rotation.z = Math.PI / 2; w.position.set(.5, .05, z); g.add(w); } return g; }, 12, 8)],
   ['US-100', 'Distance sensor', () => { const g = board(P.pcbBlue, 1.8, .8, 0); for (const x of [-.45, .45]) { const e = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .5, 24), P.silver); e.position.set(x, .3, 0); g.add(e); } return g; }],
-  ['Jumper wires', 'M–M · M–F', () => coil(['red', 'black', 'yellow', 'orange', 'blueCap'])],
-  ['Resistors', 'Assorted', () => coil(['brown', 'orange'], .45)],
-  ['LEDs 5 mm', 'Assorted', leds],
-  ['Buttons', 'Tactile', many(i => { const g = new THREE.Group(); const b = new THREE.Mesh(new RoundedBoxGeometry(.4, .2, .4, 1, .04), P.black); b.position.y = .1; const k = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .12, 10), [P.red, P.yellow, P.blueCap][i % 3]); k.position.y = .25; g.add(b, k); return g; }, 9, 5)],
-  ['Potentiometer', '10 kΩ', many(() => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, .3, 20), P.blueCap); b.position.y = .15; const k = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .5, 12), P.silver); k.position.y = .5; g.add(b, k); return g; }, 5, 8)],
-  ['Piezo buzzer', 'Passive', many(() => { const b = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .32, 24), P.black); b.position.y = .16; const g = new THREE.Group(); g.add(b); return g; }, 4, 3)],
-  ['Header pins', '2.54 mm', many(() => { const g = new THREE.Group(); const s = new THREE.Mesh(new THREE.BoxGeometry(2.2, .1, .1), P.black); s.position.y = .05; g.add(s); return g; }, 5, 6)],
-  ['DHT11', 'Temp + humidity', () => { const g = board(P.pcbBlue, .9, .6, 0); const s = new THREE.Mesh(new RoundedBoxGeometry(.5, .25, .6, 1, .04), P.blueCap); s.position.y = .18; g.add(s); return g; }],
-  ['MPU-6050', 'Tilt + motion', () => board(P.pcbBlue, .8, .6, 1)],
-  ['Mic MAX4466', 'Sound level', () => { const g = board(P.pcbPurple, .8, .5, 0); const m = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .3, 18), P.silver); m.position.set(.2, .2, 0); g.add(m); return g; }],
+  ['AHT20', 'Temp + humidity', () => board(P.pcbBlue, .7, .6, 1)],
+  ['MAX4466', 'Microphone', () => { const g = board(P.pcbPurple, .8, .5, 0); const m = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .3, 18), P.silver); m.position.set(.2, .2, 0); g.add(m); return g; }],
+  ['MPR121', '12-key touch', () => board(P.pcbBlue, 1.1, .8, 1)],
+  ['TT gearmotor', '1:48 · 3–6 V', gearmotor],
+  ['DC motor', '130 size', many(() => { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.CylinderGeometry(.38, .38, .9, 18), P.silver); c.rotation.z = Math.PI / 2; c.position.y = .38; g.add(c); const sh = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .4, 8), P.silver); sh.rotation.z = Math.PI / 2; sh.position.set(.6, .38, 0); g.add(sh); return g; }, 2, 9)],
+  ['Reed contact', 'Magnetic', many(() => { const g = new THREE.Group(); const t = new THREE.Mesh(new THREE.CapsuleGeometry(.1, .62, 4, 12), P.glass); t.rotation.z = Math.PI / 2; t.position.y = .11; const l = new THREE.Mesh(new THREE.CylinderGeometry(.028, .028, 1.7, 6), P.black); l.rotation.z = Math.PI / 2; l.position.y = .11; g.add(l, t); return g; }, 5, 11)],
+  ['Microswitch', 'Roller lever', many(() => { const g = new THREE.Group(); const b = new THREE.Mesh(new RoundedBoxGeometry(.8, .4, .3, 1, .04), P.black); b.position.y = .2; g.add(b); const l = new THREE.Mesh(new THREE.BoxGeometry(.9, .04, .2), P.silver); l.position.set(.1, .45, 0); l.rotation.z = .15; g.add(l); return g; }, 4, 12)],
+  ['Force sensor', 'FSR · 0.5 in', many(() => { const g = disc(P.black, .3, .03); const t = new THREE.Mesh(new THREE.BoxGeometry(1.1, .02, .14), P.gold); t.position.set(.75, .02, 0); g.add(t); return g; }, 4, 13)],
+  ['Photoresistors', 'Light level', many(() => disc(P.orange, .14, .06), 8, 14)],
+  ['Joystick', 'Two-axis', () => { const g = board(P.pcbBlue, 1, 1, 0); const s = new THREE.Mesh(new THREE.CylinderGeometry(.08, .1, .6, 10), P.black); s.position.y = .35; g.add(s); const k = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .2, 18), P.black); k.position.y = .7; g.add(k); return g; }],
+  ['Rotary encoder', 'With push', many(() => { const g = disc(P.silver, .3, .25); const k = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .5, 12), P.silver); k.position.y = .4; g.add(k); return g; }, 3, 15)],
+  ['Pico 2 W', 'Microcontroller', () => board(P.pcbGreen, 1.6, .65, 1)],
+  ['Breadboard', 'Full size', () => { const g = new THREE.Group(); const b = new THREE.Mesh(new RoundedBoxGeometry(3.2, .35, 1.5, 1, .05), P.white); b.position.y = .18; g.add(b);
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 1.4), new THREE.MeshStandardMaterial({ roughness: .7, map: tex(512, 232, (c, w, h) => { c.fillStyle = '#f3f1ea'; c.fillRect(0, 0, w, h); // the tie-point holes, the centre channel and the two pairs of power rails
+      c.fillStyle = '#d9d6cc'; c.fillRect(0, h / 2 - 5, w, 10);
+      for (const [y, col] of [[12, '#c7322c'], [38, '#2a55c4'], [h - 38, '#c7322c'], [h - 12, '#2a55c4']]) { c.fillStyle = col; c.fillRect(14, y - 1.5, w - 28, 3); }
+      c.fillStyle = '#34373d'; for (let x = 16; x < w - 10; x += 8) { for (const y of [20, 30, h - 30, h - 20]) if (Math.floor((x - 16) / 8) % 6 !== 5) c.fillRect(x, y - 2, 4, 4); for (let i = 0; i < 5; i++) { c.fillRect(x, 58 + i * 9, 4, 4); c.fillRect(x, h - 62 - i * 9 + 0, 4, 4); } } }, { clamp: true }) }));
+    top.rotation.x = -Math.PI / 2; top.position.y = .362; g.add(top);
+    [[-1.2, -.35, -.4, .35, 'red'], [-.6, -.5, .3, -.1, 'yellow'], [.2, .45, 1.1, .45, 'blueCap'], [.5, -.45, 1.3, .2, 'black'], [-1.4, .3, -.9, .55, 'orange']].forEach(([x0, z0, x1, z1, c]) => { // jumper wires arching over the holes
+      const m = new THREE.Vector3((x0 + x1) / 2, .62, (z0 + z1) / 2), cu = new THREE.CatmullRomCurve3([new THREE.Vector3(x0, .36, z0), new THREE.Vector3(x0, .5, z0), m, new THREE.Vector3(x1, .5, z1), new THREE.Vector3(x1, .36, z1)]);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(cu, 24, .035, 6), P[c])); });
+    for (const [x, z, c] of [[-.2, .1, 'red'], [.05, .1, 'yellow']]) { const d = new THREE.Mesh(new THREE.CapsuleGeometry(.09, .14, 4, 10), P[c]); d.position.set(x, .5, z); g.add(d); }
+    return g; }],
+  ['Alligator clips', 'Insulated leads', () => coil(['red', 'black', 'yellow', 'blueCap'])],
+  ['Pushbuttons', '6 mm tactile', many(i => { const g = new THREE.Group(); const b = new THREE.Mesh(new RoundedBoxGeometry(.4, .2, .4, 1, .04), P.black); b.position.y = .1; g.add(b); const k = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .12, 10), P.black); k.position.y = .24; g.add(k); return g; }, 6, 16)],
+  ['Tactile switches', '25 styles', many(i => { const g = new THREE.Group(); const b = new THREE.Mesh(new RoundedBoxGeometry(.4, .2, .4, 1, .04), P.black); b.position.y = .1; const k = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .12, 10), [P.red, P.yellow, P.blueCap, P.white][i % 4]); k.position.y = .24; g.add(b, k); return g; }, 7, 17)],
+  ['Potentiometer', '10 kΩ linear', many(() => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, .3, 20), P.blueCap); b.position.y = .15; const k = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .5, 12), P.silver); k.position.y = .5; g.add(b, k); return g; }, 3, 6)],
 ];
 
 const aoTex = tex(128, 128, (g) => { const gr = g.createRadialGradient(64, 54, 6, 64, 64, 64); gr.addColorStop(0, 'rgba(24,22,20,.54)'); gr.addColorStop(.7, 'rgba(24,22,20,.2)'); gr.addColorStop(1, 'rgba(24,22,20,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }, { clamp: true });
 const aoMat = new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false });
 const aoGeo = new THREE.PlaneGeometry(5.4, 4.6);
 const COLS = 6, ROWS = 4, PITCH_X = 6;
-const ROW_H = [2, 5, 8, 11].map(i => louverRowY(i) + .1);     // each bin's hanger sits on one louver row; bare panel shows under the bottom row
+const BIN_Z = .4; // the drawer hangs this far proud of the sheet, clear of the louver lips
+const ROW_H = [4, 7, 10, 13].map(i => louverRowY(i) + .1);     // each bin's hanger sits on one louver row; bare panel shows under the bottom row
 const rand = rng(42);
 const bins = [];
 for (let row = 0; row < ROWS; row++) for (let col = 0; col < COLS; col++) {
@@ -551,43 +762,56 @@ for (let row = 0; row < ROWS; row++) for (let col = 0; col < COLS; col++) {
   const [name, sub, make] = PARTS[n];
   const x = (col - (COLS - 1) / 2) * PITCH_X;
   const h = ROW_H[row] - BIN_H;
-  const bin = new THREE.Group(); bin.position.set(x, h, .2); panel.add(bin);   // bins tilt back with the panel, as on the real rack
-  const body = new THREE.Mesh(binGeo, BIN_MAT); body.renderOrder = 2; bin.add(body);
-  const rim = new THREE.Mesh(rimGeo, BIN_RIM); rim.renderOrder = 3; bin.add(rim);
-  const label = new THREE.Mesh(new THREE.PlaneGeometry(2.9, .86), new THREE.MeshStandardMaterial({ map: labelTex(name, sub, n + 1), roughness: .7 }));
-  label.position.set(0, .68, BIN_D + .065); bin.add(label);
-  const count = ['Buttons', 'Potentiometer', 'Piezo buzzer', 'Header pins', 'LEDs 5 mm', 'Breadboard'].includes(name) || name.includes('holder') || name.includes('supply') ? 2 : 4 + Math.floor(rand() * 4);
+  const bin = new THREE.Group(); bin.position.set(x, h, BIN_Z); panel.add(bin);   // bins tilt back with the panel, as on the real rack
+  const mat = frostedPP(); // one material per drawer, so a drawer's glow is its own
+  const body = new THREE.Mesh(binGeo, mat); body.renderOrder = 2; body.castShadow = body.receiveShadow = true; bin.add(body);
+  const label = new THREE.Mesh(roundPlane(3.14, .88, .07), new THREE.MeshStandardMaterial({ map: labelTex(name, sub, n + 19), roughness: .85, envMapIntensity: .2 }));
+  label.position.set(0, LABEL.y - Math.sin(WALL_A) * .06, LABEL.z + Math.cos(WALL_A) * .06); label.rotation.x = WALL_A; label.renderOrder = 5; bin.add(label);
+  const count = ['MPR121', 'AHT20', 'MAX98357A', 'MAX4466'].includes(name) ? 6 : ['Potentiometer', 'Piezo buzzer', 'LEDs 5 mm', 'Breadboard', 'Pushbuttons', 'Tactile switches', 'Photoresistors', 'Vibration motor', 'Reed contact', 'Microswitch', 'Force sensor', 'Mini solenoid', 'Rotary encoder', 'DC motor'].includes(name) ? 1 : name === 'Alligator clips' ? 2 : 3 + Math.floor(rand() * 3);
+  let slot = null;
   for (let k = 0; k < count; k++) {
     const p = make();
-    p.position.set((rand() - .5) * 2.1, W + k * .05, .9 + rand() * 2.6);
-    p.rotation.set((rand() - .5) * .25, rand() * Math.PI * 2, (rand() - .5) * .25);
+    const big = ['Breadboard', 'TT gearmotor', 'US-100', 'Alligator clips', 'Joystick', 'Geared stepper', 'MPR121', 'AHT20', 'MAX98357A', 'MAX4466'].includes(name); p.scale.setScalar(big ? 1.12 : 1.45); // the small parts are shown a little over size, so a drawer never looks empty from here
+    if (k === 0) { p.updateMatrixWorld(true); const sz = new THREE.Box3().setFromObject(p).getSize(new THREE.Vector3()); // several of one part: each gets its own slot, as many as fit side by side
+      slot = { px: sz.x + .14, pz: sz.z + .14 }; slot.cols = Math.max(1, Math.min(count, Math.floor(3.1 / slot.px))); slot.n = Math.min(count, slot.cols * Math.max(1, Math.floor(3.9 / slot.pz))); slot.rows = Math.ceil(slot.n / slot.cols); }
+    if (k >= slot.n) break;
+    { const row = Math.floor(k / slot.cols), inRow = row === slot.rows - 1 ? slot.n - row * slot.cols : slot.cols;
+      p.position.set((k % slot.cols - (inRow - 1) / 2) * slot.px, .03, 2.45 + (row - (slot.rows - 1) / 2) * slot.pz); p.rotation.set(0, (rand() - .5) * .14, 0); }
+    if (name === 'Breadboard') { p.scale.setScalar(.92); p.position.set(0, .1, 2.4); p.rotation.set(0, .07, 0); } // a full-size breadboard only fits lying across the drawer
     p.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    { // keep the whole part inside the drawer's walls: measure it, shrink it if it is wider than the drawer, then slide it in
+      const bx = new THREE.Box3(), IN = { x: 1.55, z0: .5, z1: 4.4 };
+      p.updateMatrixWorld(true); bx.setFromObject(p);
+      const f = Math.min(1, 2 * IN.x / (bx.max.x - bx.min.x), (IN.z1 - IN.z0) / (bx.max.z - bx.min.z));
+      if (f < 1) { p.scale.multiplyScalar(f); p.updateMatrixWorld(true); bx.setFromObject(p); }
+      p.position.x += Math.max(0, -IN.x - bx.min.x) - Math.max(0, bx.max.x - IN.x);
+      p.position.z += Math.max(0, IN.z0 - bx.min.z) - Math.max(0, bx.max.z - IN.z1);
+      p.position.y += Math.max(0, .04 - bx.min.y);
+    }
     bin.add(p);
   }
   const ao = new THREE.Mesh(aoGeo, aoMat); ao.position.set(x, h + 1.4, .02); panel.add(ao);
-  bins.push({ n, name, sub, bin, x, h, row, col, z: 0 });
+  bins.push({ n, name, sub, bin, x, h, row, col, z: 0, mat, body });
 }
 
-// The bin the Bot sends you to. Its LED is behind the panel: the glow comes through the slots and fills the clear bin from the back.
-const lit = bins.find(b => b.name === 'SG92R servo');
-const diffuser = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 5), new THREE.MeshBasicMaterial({ map: aoTex, color: new THREE.Color('#ff9a3c').multiplyScalar(26), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
-const hotTex = tex(256, 256, (g) => { const gr = g.createRadialGradient(128, 128, 4, 128, 128, 126); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }, { clamp: true });
-diffuser.material.map = hotTex;
-panel.add(diffuser);
-const ledPix = new THREE.PointLight('#ff9a3c', 110, 7, 2); panel.add(ledPix);
-const ledBack = new THREE.PointLight('#ff9a3c', 90, 9, 2); panel.add(ledBack);
-const wash = new THREE.Mesh(new THREE.PlaneGeometry(7, 5), new THREE.MeshBasicMaterial({ map: hotTex, color: '#ff8f35', transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending }));
-wash.scale.set(1.15, 1.15, 1); panel.add(wash);
-// unlit pixels: dark dots behind each bin, seen faintly through the slots
-for (const b of bins) { const d = new THREE.Mesh(new RoundedBoxGeometry(.7, .34, .24, 2, .08), M.tvShell); d.position.set(b.x, b.h + 1.5, -.4); panel.add(d); b.dot = d; }
-function aimLed(b) { diffuser.position.set(b.x, b.h + 1.5, -.45); ledPix.position.set(b.x, b.h + 1.5, .15); ledBack.position.set(b.x, b.h + 1.5, -.6); wash.position.set(b.x, b.h + 1.6, .03); for (const o of bins) o.dot.visible = o !== b; }
+// The drawer the Bot sends you to. Each drawer has one addressable pixel at its back wall; lit, it fills the frosted drawer with warm light.
+const LED_C = new THREE.Color('#ff9124'), PP_COLD = new THREE.Color('#e6e8e4'), PP_WARM = new THREE.Color('#ffc07a'); // warmer amber (Adi 2026-12-09)
+const GLOW = { body: 1.6, dot: [80, 42, 12], pix: 16, fill: 16 };
+const LIFT = { up: .85, rest: -.3, out: 2.6, pitch: .16 };
+const hotTex = tex(256, 256, (g) => { const gr = g.createRadialGradient(128, 128, 4, 128, 128, 126); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }, { clamp: true }); // (the hidden printer ropes still use this)
+const ledPix = new THREE.PointLight(LED_C, 0, 9, 2); panel.add(ledPix);
+const ledBack = new THREE.PointLight(LED_C, 0, 12, 2); /* reaches the steel and the drawers beside it */ panel.add(ledBack);
+const binNo0 = b => String(b.n + 19);
+const ledGeo = new THREE.SphereGeometry(.13, 16, 10); ledGeo.scale(1, 1, .55);
+for (const b of bins) { b.dotMat = new THREE.MeshBasicMaterial({ color: '#c8c9c5' }); b.dot = new THREE.Mesh(ledGeo, b.dotMat); b.dot.position.set(0, LED_Y, -.14); b.bin.add(b.dot); b.rip = b.p = b.g = b.hz = 0; } // the pixel sits behind the back wall and shows through the plastic
+function aimLed(b) { b.bin.add(ledPix, ledBack); ledPix.position.set(0, 1.7, 1.0); ledBack.position.set(0, BIN_H + 1.1, .7); /* the second one sits just above the drawer's mouth: it warms the steel and the louvers round it, not the plastic */ }
 
 // ---------------- slim wall-mounted TV with the Bot ----------------
 const TV_W = 13.6, TV_H = TV_W * 9 / 16, TV_D = .35, LEAN = THREE.MathUtils.degToRad(16);
 // a small birch side table behind the rack, so the screen sits above the bins (Adi 2026-11-27: "on something ... above it")
 const TABLE_H = 21, TABLE_Z = -23;
 const table = new THREE.Group(); table.position.set(BOARD_X, 0, TABLE_Z); scene.add(table);
-const top = new THREE.Mesh(new RoundedBoxGeometry(22, .9, 11, 3, .3), plyM); top.position.y = TABLE_H - .45; top.castShadow = top.receiveShadow = true; table.add(top);
+const top = new THREE.Mesh(new RoundedBoxGeometry(22, .9, 11, 4, .44), plyM); top.position.y = TABLE_H - .45; top.castShadow = top.receiveShadow = true; table.add(top);
 // closed sides: a solid birch cabinet, nothing to see beneath it (Adi: "i should not be able to see beneath it")
 const body = new THREE.Mesh(new RoundedBoxGeometry(21.4, TABLE_H - .9, 10.4, 3, .3), plyM); body.position.y = (TABLE_H - .9) / 2; body.castShadow = body.receiveShadow = true; table.add(body);
 const stand = new THREE.Group(); stand.position.set(BOARD_X, TABLE_H, TABLE_Z + 1.5); scene.add(stand);
@@ -610,10 +834,540 @@ const piCase = new THREE.Mesh(new RoundedBoxGeometry(3.7, 1.2, 2.6, 3, .25), new
 const piLid = new THREE.Mesh(new RoundedBoxGeometry(3.5, .12, 2.4, 2, .1), new THREE.MeshStandardMaterial({ color: '#f4f2ee', roughness: .45 })); piLid.position.y = 1.24; pi.add(piLid);
 const cablePts = [new THREE.Vector3(BOARD_X + 22, .4, -14.8), new THREE.Vector3(BOARD_X + 16, .25, -18), new THREE.Vector3(BOARD_X + 10.9, .5, TABLE_Z + 3), new THREE.Vector3(BOARD_X + 10.9, TABLE_H - 2, TABLE_Z + 3), new THREE.Vector3(BOARD_X + 10.3, TABLE_H + .5, TABLE_Z - 1), new THREE.Vector3(BOARD_X + 6, TABLE_H + 1.2, TABLE_Z - .6)];
 const cableM = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cablePts), 80, .14, 10), new THREE.MeshStandardMaterial({ color: '#1a1a1c', roughness: .6 })); cableM.castShadow = true; scene.add(cableM);
+// the Bot sits beside the studio's file box, not in front of it
+const BOT_SHIFT = new THREE.Vector3(44, 0, -16); for (const o of [table, stand, pi, cableM]) o.position.add(BOT_SHIFT);
+
+// ================= the studio around the Bot: seven printers, each with its LED rope, and last week's numbers =================
+// Everything here is read from studio.adidesign.org (relayed by ./server.mjs), with a snapshot in ./data for when the studio is unreachable.
+await Promise.all([document.fonts.load('800 92px "Bricolage Grotesque"'), document.fonts.load('600 40px Geist')]).catch(() => {});
+const PRINTERS = [];
+const BAY = { R: 50, W: 13.5, H: 13.5 * 1080 / 1680, ROPE: 11, PIX: 70 };
+const GF = '"Geist","Inter",sans-serif';
+const NAME_FONT = '"Bricolage Grotesque","Geist",sans-serif';
+const STATE_WORD = { printing: 'Printing', error: 'Needs a look', finished: 'Done, on the bed', offline: 'Offline', idle: 'Idle', paused: 'Paused' };
+const stateWord = p => p.state === 'printing' && p.percent != null ? `Printing · ${Math.round(p.percent)}%` : p.state === 'error' && p.percent != null ? `Needs a look · stopped at ${Math.round(p.percent)}%` : STATE_WORD[p.state] || p.state;
+const ropeShell = new THREE.MeshStandardMaterial({ color: '#f4f1ea', roughness: .35, transparent: true, opacity: .55, depthWrite: false });
+const pixGeo = new THREE.SphereGeometry(.2, 8, 6);
+function footTex(p) {
+  return tex(1024, 200, (g, w, h) => {
+    g.drawImage(plyFace.image, 0, 0, w, h);
+    g.fillStyle = '#18204f'; g.font = `800 104px ${NAME_FONT}`; g.textBaseline = 'alphabetic'; g.fillText(p.name, 34, 104, 980);
+    const nw = g.measureText(p.name).width;
+    g.font = `600 44px ${GF}`; g.fillStyle = 'rgba(24,32,79,.62)'; g.fillText(p.model, 34 + nw + 18, 104);
+    g.font = `600 44px ${GF}`; g.fillStyle = p.state === 'error' ? '#b3261e' : p.state === 'finished' ? '#2f6b3f' : p.state === 'offline' ? '#6b6f80' : '#18204f';
+    g.font = `600 52px ${GF}`; g.fillText(stateWord(p), 34, 176, 980);
+  });
+}
+function screenCanvas() { const c = document.createElement('canvas'); c.width = 840; c.height = 540; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; return { c, g: c.getContext('2d'), t }; }
+function drawStill(pr) {
+  const { c, g } = pr.scr, im = pr.still;
+  g.fillStyle = '#0b0c0f'; g.fillRect(0, 0, c.width, c.height);
+  if (im?.naturalWidth) { const s = Math.max(c.width / im.naturalWidth, c.height / im.naturalHeight); g.drawImage(im, (c.width - im.naturalWidth * s) / 2, (c.height - im.naturalHeight * s) / 2, im.naturalWidth * s, im.naturalHeight * s); }
+  if (pr.p.state === 'offline') { g.fillStyle = 'rgba(10,12,18,.62)'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#e9e6df'; g.font = `600 34px ${GF}`; g.fillText('Last picture before it went offline', 32, c.height - 36); }
+  pr.scr.t.needsUpdate = true;
+}
+const studio = new THREE.Group(); scene.add(studio);
+// the print floor: one long birch bench behind the Bot, a bay per printer
+// two birch printer counters in a V behind the Bot: four printers on its left, three on its right
+const BENCH = { H: 11, D: 9 }; BAY.STEP = 18;
+const COUNTERS = [{ x: -50, z: -40, ry: .6, n: 4 }, { x: 40, z: -38, ry: -.6, n: 3 }].map(c => {
+  const grp = new THREE.Group(); grp.position.set(c.x, 0, c.z); grp.rotation.y = c.ry; studio.add(grp);
+  const L = c.n * BAY.STEP + 3;
+  const top = new THREE.Mesh(new RoundedBoxGeometry(L, .9, BENCH.D + .6, 4, .44), plyM); top.position.set(0, BENCH.H - .45, 0); grp.add(top);
+  const body = new THREE.Mesh(new RoundedBoxGeometry(L - .6, BENCH.H - .9, BENCH.D, 3, .3), plyM); body.position.set(0, (BENCH.H - .9) / 2, 0); grp.add(body);
+  for (const m of [top, body]) m.castShadow = m.receiveShadow = true;
+  return { ...c, grp };
+});
+const bayHome = i => i < 4 ? [COUNTERS[0], (i - 1.5) * BAY.STEP] : [COUNTERS[1], (i - 5) * BAY.STEP];
+function buildBay(p, i, n) {
+  const [ctr, lx] = bayHome(i); const g = new THREE.Group(); g.position.set(lx - 1, BENCH.H, -.5); ctr.grp.add(g);
+  const foot = new THREE.Mesh(new RoundedBoxGeometry(BAY.W + 3.6, 2, 6, 3, .5), plyM); foot.position.set(1, 1, 0); foot.castShadow = foot.receiveShadow = true; g.add(foot);
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(BAY.W + 3.2, (BAY.W + 3.2) * 200 / 1024 * .78), new THREE.MeshStandardMaterial({ roughness: .78 }));
+  label.position.set(1, 1, 3.02); g.add(label);
+  const lean = THREE.MathUtils.degToRad(14);
+  const scrG = new THREE.Group(); scrG.position.set(0, 2.2 + BAY.H / 2 * Math.cos(lean), -.6 - BAY.H / 2 * Math.sin(lean)); scrG.rotation.x = -lean; g.add(scrG);
+  const shell = new THREE.Mesh(new RoundedBoxGeometry(BAY.W + .7, BAY.H + .7, .35, 4, .25), M.tvShell); shell.castShadow = true; scrG.add(shell);
+  const scr = screenCanvas();
+  const face = new THREE.Mesh(roundPlane(BAY.W, BAY.H, .3), new THREE.MeshBasicMaterial({ map: scr.t, toneMapped: false })); face.position.z = .18; scrG.add(face);
+  const glass = new THREE.Mesh(roundPlane(BAY.W + .2, BAY.H + .2, .4), M.tvGlass); glass.position.z = .2; scrG.add(glass);
+  const back = new THREE.Mesh(new RoundedBoxGeometry(BAY.W - 2, 2.6, .6, 2, .2), plyM); back.position.set(0, 2.6, -2.2); back.rotation.x = -lean; back.castShadow = true; g.add(back);
+  // the rope: a soft white tube standing at the bay's right; 70 pixels inside (the live renderer's status and accent zones)
+  const rope = new THREE.Group(); rope.position.set(BAY.W / 2 + 2.3, 2.4, -.8); g.add(rope);
+  const tube = new THREE.Mesh(new THREE.CapsuleGeometry(.5, BAY.ROPE, 6, 14), ropeShell); tube.position.y = BAY.ROPE / 2 + .3; tube.renderOrder = 4; rope.add(tube);
+  const pix = new THREE.InstancedMesh(pixGeo, new THREE.MeshBasicMaterial({ toneMapped: false }), BAY.PIX);
+  const m4 = new THREE.Matrix4(); for (let k = 0; k < BAY.PIX; k++) { m4.makeTranslation(0, .3 + (k + .5) * BAY.ROPE / BAY.PIX, 0); pix.setMatrixAt(k, m4); pix.setColorAt(k, new THREE.Color(0, 0, 0)); }
+  rope.add(pix);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(4.2, BAY.ROPE + 3), new THREE.MeshBasicMaterial({ map: hotTex, color: '#000', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  glow.position.set(0, BAY.ROPE / 2 + .3, -.05); rope.add(glow);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(.5, .6, .9, 16), plyM); cap.position.y = .45 - .2; rope.add(cap);
+  const pr = { p, g, scr, face, label, pix, glow, tube, rope, still: null, video: null, playing: false, wantVideo: false, i };
+  pr.still = new Image(); pr.still.onload = () => drawStill(pr); pr.still.src = `data/cam-${p.alias}.jpg`;
+  label.material.map = footTex(p); label.material.needsUpdate = true;
+  PRINTERS.push(pr);
+}
+const FLEET0 = await (location.port ? fetch('/live/fleet').then(r => r.json()) : Promise.reject()).catch(() => fetch('data/fleet.json').then(r => r.json())).catch(() => ({ printers: [] }));
+// ---- the studio website, as the thing it already looks like: a stepped file sorter of coloured card folders ----
+// The site (studio.adidesign.org) draws every printer as a folder with a name tab and a status tab, stacked under the blue
+// "EDI Studio" folder, with the Print floor / Parts / Leaderboard tabs on top. Here they are real, equal card folders standing in a
+// birch step sorter (each slot a step higher than the one in front), so every band and tab shows, as on the site.
+// Colours, fonts and words are the site's own (edi.js: Gt, Ci, Wo, zo; Instrument Serif + Geist Mono from its /type folder).
+const SF = { serif: '"Instrument Serif",Georgia,serif', mono: '"Geist Mono",ui-monospace,monospace' };
+await Promise.all(['400 40px "Instrument Serif"', 'italic 400 40px "Instrument Serif"', '500 20px "Geist Mono"'].map(f => document.fonts.load(f).catch(() => {})));
+const ROWC = [['#d63a2f', '#fbf3e6'], ['#2f7a62', '#fbf3e6'], ['#f4de4c', '#161616'], ['#5a2273', '#fbf3e6'], ['#f29bbb', '#161616'], ['#1e8f9c', '#fbf3e6'], ['#ec6b2b', '#161616']];
+const TOPC = [['Print floor', '#2c4bd8', '#fbf3e6'], ['Parts', '#efe6d3', '#161616'], ['Leaderboard', '#ffc53d', '#161616']];
+const FB = { W: 52, FH: 21, band: 4, th: 3.4, lean: 0, gap: 1.15, hero: 14, T: .07, PXU: 40, bow: .22, rest: .018, FZ: .34, CH: 21 - .35 };
+const BX = { D: 4, G: 6.5, PY: 12, RISE: 25, OPEN: 13 }; // each box: depth D, gap G behind it (its camera print stands there), print rest height, how far it rises, how far the boxes behind slide back
+const N = 7, UP = new THREE.Vector3(0, Math.cos(FB.lean), -Math.sin(FB.lean));
+const fileBox = new THREE.Group(); fileBox.position.set(74, 0, -70); fileBox.rotation.y = -.42; fileBox.scale.setScalar(.62); studio.add(fileBox); // the website's printers: secondary, behind; they open up once the conversation starts
+// slot k (0 = the front folder): its foot rises one band per slot, plus the hero's height for the three top folders
+const lift = k => k * FB.band + (k >= N ? FB.hero - FB.band : 0) - (k > N ? (k - N) * FB.band : 0);
+const slotPos = k => new THREE.Vector3(0, 1, 6 - k * (BX.D + BX.G)).addScaledVector(UP, lift(k));
+if (Q.has('sorter')) { // the old sorter (folders): a birch floor, a riser under every slot, and two stepped ends
+  const fl = new THREE.Mesh(new RoundedBoxGeometry(FB.W + 3.4, 1, 26, 4, .48), plyM); fl.position.set(0, .5, -3); fl.castShadow = fl.receiveShadow = true; fileBox.add(fl);
+  const prof = [[9, 0], [9, 4.2]];
+  for (let k = 0; k < N + 3; k++) { const p = slotPos(k), y = p.y, z0 = p.z + .35, z1 = k === N + 2 ? -16 : slotPos(k + 1).z + .35;
+    if (k > 0) { const r = new THREE.Mesh(new RoundedBoxGeometry(FB.W + 1.4, y, Math.max(.6, z0 - z1 + .9), 4, .29), plyM); r.position.set(0, y / 2, (z0 + z1) / 2 - .2); r.castShadow = r.receiveShadow = true; fileBox.add(r); }
+    prof.push([z0 + 1.2, y + 3.6], [z1 + 1.2, y + 3.6]); }
+  prof.push([-16, 0]);
+  const sh = new THREE.Shape(); prof.forEach(([z, y], i) => i ? sh.lineTo(-z, y) : sh.moveTo(-z, y));
+  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .9, bevelEnabled: true, bevelThickness: .15, bevelSize: .15, bevelSegments: 2 }), plyM);
+    e.rotation.y = Math.PI / 2; e.position.x = sx * (FB.W / 2 + 1.25) - .45; e.castShadow = e.receiveShadow = true; fileBox.add(e); }
+}
+function segTo(s, x1, y1, step = 1.6) { const p = s.currentPoint, n = Math.max(1, Math.ceil(Math.hypot(x1 - p.x, y1 - p.y) / step)); const x0 = p.x, y0 = p.y; for (let i = 1; i <= n; i++) s.lineTo(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n); }
+// a real folder is never dead flat: the card bows a little across its width (full of paper), most at the middle, least at the fold
+function bowGeo(geo, W, sign = 1) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), k = 1 - (2 * x / W) ** 2; p.setZ(i, p.getZ(i) + sign * FB.bow * k * Math.min(1, Math.max(0, y) / 6)); } p.needsUpdate = true; geo.computeVertexNormals(); return geo; }
+function folderShape(W, H, tabs) {
+  const rc = 1.6, s = new THREE.Shape(); s.moveTo(-W / 2 + rc, 0); segTo(s, W / 2 - rc, 0); s.quadraticCurveTo(W / 2, 0, W / 2, rc); segTo(s, W / 2, H - rc);
+  const rightTab = tabs.some(tb => tb.x1 > W / 2 - rc); if (rightTab) segTo(s, W / 2, H); else s.quadraticCurveTo(W / 2, H, W / 2 - rc, H);
+  for (const tb of [...tabs].sort((a, b) => b.x0 - a.x0)) { const sl = FB.th * .42, r = .5;
+    segTo(s, tb.x1 + .001, H); s.quadraticCurveTo(tb.x1 - sl * .35, H, tb.x1 - sl * .5, H + tb.h * .5); s.quadraticCurveTo(tb.x1 - sl * .65, H + tb.h, tb.x1 - sl - r, H + tb.h);
+    s.lineTo(tb.x0 + sl + r, H + tb.h); s.quadraticCurveTo(tb.x0 + sl * .65, H + tb.h, tb.x0 + sl * .5, H + tb.h * .5); s.quadraticCurveTo(tb.x0 + sl * .35, H, tb.x0 - .001, H); }
+  const leftTab = tabs.some(tb => tb.x0 < -W / 2 + rc); if (leftTab) { segTo(s, -W / 2, H); } else { segTo(s, -W / 2 + rc, H); s.quadraticCurveTo(-W / 2, H, -W / 2, H - rc); }
+  segTo(s, -W / 2, rc); s.quadraticCurveTo(-W / 2, 0, -W / 2 + rc, 0); return s;
+}
+function fgrain0(g, w, h) { fgrain(g, w, h, .03); }
+function fgrain(g, w, h, a = .05) { for (let i = 0; i < w * h / 90; i++) { g.fillStyle = Math.random() < .5 ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${a})`; g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1); } }
+// one folder: extruded card, printed face (canvas covers the whole sheet and its tabs); paint() reprints it when the studio changes
+// card stock: short machine-direction fibres and soft mottle, as a bump map shared by every folder
+const cardFibre = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), r = rng(19); g.fillStyle = '#808080'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 40; i++) { const x = r() * 512, y = r() * 512, rr = 40 + r() * 60, gr = g.createRadialGradient(x, y, 0, x, y, rr); const l = r() < .5; gr.addColorStop(0, l ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
+  for (let i = 0; i < 9000; i++) { const x = r() * 512, y = r() * 512, L = 3 + r() * 7, a = (r() - .5) * .4; g.strokeStyle = r() < .5 ? `rgba(255,255,255,${.06 + r() * .08})` : `rgba(0,0,0,${.06 + r() * .08})`; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+const cardFibreUV = cardFibre.clone(); cardFibreUV.repeat.set(26, 10); cardFibreUV.needsUpdate = true; // for faces with 0..1 uvs
+const cardMat = o => new THREE.MeshStandardMaterial({ roughness: .95, metalness: 0, envMapIntensity: .2, bumpMap: cardFibre, bumpScale: .9, ...o });
+function folderMesh(tabs, draw) {
+  const W = FB.W, H = FB.FH, top = H + FB.th * 1.2, PX = FB.PXU;
+  const c = document.createElement('canvas'); c.width = Math.round(W * PX); c.height = Math.round(top * PX);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  t.repeat.set(1 / W, 1 / top); t.offset.set(.5, 0);
+  const paint = () => { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); draw(g, c.width, c.height, PX, x => (x + W / 2) * PX, y => c.height - y * PX); t.needsUpdate = true; };
+  paint();
+  const geo = bowGeo(new THREE.ExtrudeGeometry(folderShape(W, H, tabs), { depth: FB.T, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 3, curveSegments: 12 }), W, 1);
+  const m = new THREE.Mesh(geo, cardMat({ map: t })); m.castShadow = m.receiveShadow = true; m.userData.paint = paint; return m;
+}
+const spaced = s => s.split('').join(String.fromCharCode(8202));
+const stateTone = p => ['error', 'stopped', 'paused'].includes(p.state) ? ['#a51822', 'ERROR'] : p.state === 'printing' || p.state === 'preparing' ? ['#111', 'PRINTING'] : p.state === 'finished' ? ['#111', 'COLLECT'] : p.state === 'offline' ? ['#111', 'OFFLINE'] : ['#111', 'FREE'];
+const bandWord = p => p.state === 'error' ? (p.percent != null ? ['ERROR AT', `${Math.round(p.percent)}%`] : ['CHECK PRINTER', '']) : p.state === 'printing' ? ['PRINTING', `${Math.round(p.percent || 0)}%`] : p.state === 'finished' ? ['DONE · ON THE BED', ''] : p.state === 'offline' ? ['NOT REPORTING', ''] : ['FREE', ''];
+// the site's own big words for each state (edi.js zo)
+const headWord = p => p.state === 'error' ? ['Needs a look', p.percent != null ? `The printer reported an error at ${Math.round(p.percent)}%.` : 'Check the printer for the reported error.']
+  : p.state === 'printing' ? ['Printing', `${Math.round(p.percent || 0)}% through.`] : p.state === 'finished' ? ['Done', 'The print is waiting on the bed.']
+  : p.state === 'offline' ? ['Offline', 'Not reporting right now.'] : ['Free', 'Ready for the next print.'];
+
+const tint = (hex, k) => '#' + new THREE.Color(hex).lerp(new THREE.Color('#fbf3e6'), k).getHexString();
+// A real folder: the tabbed back leaf stands behind (the folderMesh); this is the FRONT cover, cut lower than the tab
+// so the mouth of the folder shows with paper tops in it. It is hinged at the fold and swings open toward you.
+function makeLeaf(g, bg, draw, outMap) {
+  const W = FB.W, CH = FB.CH, PX = FB.PXU, c = document.createElement('canvas'); c.width = Math.round(W * PX); c.height = Math.round(CH * PX);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
+  const paint = () => { const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); fgrain(x, c.width, c.height, .035);
+    draw(x, c.width, c.height, PX, xx => (xx + W / 2) * PX, yy => c.height - yy * PX);
+    const cr = x.createLinearGradient(0, c.height - 1.6 * PX, 0, c.height); cr.addColorStop(0, 'rgba(0,0,0,0)'); cr.addColorStop(1, 'rgba(0,0,0,.32)'); x.fillStyle = cr; x.fillRect(0, c.height - 1.6 * PX, c.width, 1.6 * PX); x.fillStyle = 'rgba(0,0,0,.4)'; x.fillRect(0, c.height - .12 * PX, c.width, .12 * PX); t.needsUpdate = true; };
+  paint();
+  const leaf = new THREE.Group(); leaf.position.z = FB.FZ; leaf.rotation.x = FB.rest; g.add(leaf);
+  // the cover: plain card, finely divided so it bends evenly with the sheet printed inside it; its outside carries the folder's own print (uv in folder units, like the back leaf)
+  const cg = new THREE.BoxGeometry(W, CH, FB.T, 26, 10, 1); cg.translate(0, CH / 2, FB.T / 2);
+  { const P = cg.attributes.position, U = cg.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, P.getX(i), P.getY(i)); U.needsUpdate = true; } bowGeo(cg, W, 1);
+  const body = new THREE.Mesh(cg, cardMat(outMap ? { map: outMap } : { color: bg })); body.castShadow = body.receiveShadow = true; leaf.add(body);
+  // its inside face: what you read once it is open on the mat
+  const ig = new THREE.PlaneGeometry(W - .1, CH - .1, 24, 6); ig.rotateX(Math.PI); ig.translate(0, CH / 2, 0); bowGeo(ig, W, 1);
+  const inner = new THREE.Mesh(ig, cardMat({ map: t, bumpMap: cardFibreUV })); inner.position.z = -.012; leaf.add(inner);
+  // the fold: a rounded crease joining the cover to the back leaf
+  const r = (FB.FZ + FB.T) / 2, fold = new THREE.Mesh(new THREE.CylinderGeometry(r, r, W, 14, 1, true, Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ color: bg, roughness: .92, side: THREE.DoubleSide }));
+  fold.rotation.z = Math.PI / 2; fold.position.set(0, .02, r); fold.castShadow = true; g.add(fold);
+  // what is filed inside: sheets standing in the pocket, their tops showing above the cover
+  const papers = new THREE.Group(); g.add(papers);
+  // loose sheets, each a different width and height, so their tops step like real filed paper
+  const R = Math.random; [[.75 + R() * .25, .13, '#f6f2ea', -3 + R() * 2, 30 + R() * 10], [1.05 + R() * .3, .2, '#fbfaf6', 1 + R() * 3, 22 + R() * 12], [.9 + R() * .35, .27, '#efe9dc', -1 + R() * 4, 38 + R() * 8]].forEach(([up, z, col, dx, pw], q) => {
+    const pg = new THREE.PlaneGeometry(pw, FB.FH - 1, 20, 4); pg.translate(dx, (FB.FH - 1) / 2 + up, 0); bowGeo(pg, W, 1);
+    const sh = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ color: col, roughness: .88, side: THREE.DoubleSide })); sh.position.z = z; sh.rotation.set(FB.rest * .5, 0, [-.008, .006, -.005][q]); sh.castShadow = true; papers.add(sh); });
+  leaf.userData = { paint, fold, papers }; return leaf;
+}
+{ // the rack's header board: printed card on a birch strip, clipped across the top of the panel
+  const LW = PANEL_W - 2, LH = 5.4, c = document.createElement('canvas'), PX = 48; c.width = LW * PX; c.height = LH * PX; const x = c.getContext('2d');
+  x.fillStyle = '#f7f1e4'; x.fillRect(0, 0, c.width, c.height); fgrain0(x, c.width, c.height);
+  x.fillStyle = '#1d1c1a'; x.textBaseline = 'alphabetic'; x.font = `400 ${2.3 * PX}px ${SF.serif}`; x.textAlign = 'center'; x.fillText('Addressable electronics rack', c.width / 2, 2.55 * PX, (LW - 2.4) * PX);
+  x.font = `italic 400 ${2.0 * PX}px ${SF.serif}`; x.globalAlpha = .82; x.fillText('with material management', c.width / 2, 4.65 * PX, (LW - 2.4) * PX); x.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
+  const hb = new THREE.Group(); hb.position.set(0, PANEL_H + LH / 2 + .38, .35); panel.add(hb);
+  const strip = new THREE.Mesh(new RoundedBoxGeometry(LW + 1, LH + 1, .5, 4, .24), plyM); strip.position.z = -.3; strip.castShadow = true; hb.add(strip);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(LW, LH), new THREE.MeshStandardMaterial({ map: t, roughness: .9, envMapIntensity: .2 })); face.position.z = -.04; hb.add(face);
+  for (const sx of [-1, 1]) { const post = new THREE.Mesh(new RoundedBoxGeometry(1, 2.4, .5, 4, .24), plyM); post.position.set(sx * (LW / 2 - 3), -LH / 2 - 1.2, -.78); hb.add(post); } }
+const FOLDERS = [];
+// a box behind each printed face: card over board, its foot on the mat, so the row steps up like stacked boxes
+function boxBody(g, bg, k) { const ext = 1 + lift(k), H = FB.FH, D = BX.D;
+  const b = new THREE.Mesh(new RoundedBoxGeometry(FB.W - .2, H + ext, D, 5, 1.4), cardMat({ color: new THREE.Color(bg).multiplyScalar(.9) })); b.position.set(0, (H - ext) / 2, -D / 2 - .02); b.castShadow = b.receiveShadow = true; g.add(b);
+  const lid = new THREE.Mesh(new RoundedBoxGeometry(FB.W + .3, .5, D + .5, 4, .24), cardMat({ color: bg })); lid.position.set(0, H - .2, -D / 2 - .02); lid.castShadow = true; g.add(lid); g.userData.slot = k; g.userData.home = g.position.clone(); }
+const nameTab = { x0: -FB.W / 2 + 2.5, x1: -FB.W / 2 + 18 }, flagTab = { x0: -FB.W / 2 + 17.4, x1: -FB.W / 2 + 27.5 };
+function buildFolder(p0, i) {
+  const [bg, ink] = ROWC[i % 7], k = N - 1 - i, H = FB.FH, vis = FB.band;
+  const tabs = [{ x0: nameTab.x0, x1: FB.W / 2 - 1.2, h: FB.th }]; const TY = H + FB.th / 2; // one long label tab: name, state, bar all on this folder's own tab
+  let pr;
+  const mesh = folderMesh(tabs, (g, w, h, PX, X, Y) => {
+    const p = pr?.p || p0, [fc, fw] = stateTone(p), [w1, w2] = bandWord(p), [hw, hs] = headWord(p);
+    g.fillStyle = bg; g.fillRect(0, 0, w, h); fgrain(g, w, h, .045);
+    g.fillStyle = fc; g.beginPath(); g.roundRect(X(flagTab.x0 + .8), Y(TY + FB.th * .3), X(flagTab.x1 - .8) - X(flagTab.x0 + .8), FB.th * .6 * PX, .4 * PX); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(X(flagTab.x0 + 2.2), Y(TY), .3 * PX, 0, 7); g.fill();
+    g.font = `600 ${.9 * PX}px ${SF.mono}`; g.textBaseline = 'middle'; g.fillText(spaced(fw), X(flagTab.x0 + 3.1), Y(TY));
+    g.fillStyle = ink; g.font = `400 ${2.9 * PX}px ${SF.serif}`; g.textBaseline = 'alphabetic'; g.fillText(p.name, X(nameTab.x0 + 2.4), Y(H + .7), 11 * PX);
+    const nw = Math.min(g.measureText(p.name).width, 11 * PX); g.font = `600 ${.7 * PX}px ${SF.mono}`; g.globalAlpha = .75; g.fillText(p.model, X(nameTab.x0 + 2.4) + nw + .35 * PX, Y(H + 2.1)); g.globalAlpha = 1;
+    // the band (what shows in the sorter): the state words, set as the site sets them; the bar itself is the real rope
+    g.font = `600 ${.9 * PX}px ${SF.mono}`; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillStyle = ink;
+    if (!w2 && !/NOT REPORTING|FREE/.test(w1)) g.fillText(spaced(w1), X(FB.W / 2 - 13.5), Y(TY));
+    if (w2) { g.font = `400 ${2.5 * PX}px ${SF.serif}`; g.fillText(w2, X(FB.W / 2 - 13), Y(TY - .1)); }
+    g.textAlign = 'left';
+    g.fillStyle = '#111'; g.beginPath(); g.roundRect(X(FB.W / 2 - 12.3), Y(TY + .85), 11 * PX, 1.7 * PX, .85 * PX); g.fill();
+    // below the band: what you read once it is out of the sorter (the site's open row)
+    g.fillStyle = ink; g.textBaseline = 'alphabetic'; g.font = `400 ${4.6 * PX}px ${SF.serif}`; g.fillText(hw, X(-FB.W / 2 + 3), Y(H - vis - 6.2));
+    g.font = `400 ${1.5 * PX}px ${SF.serif}`; g.globalAlpha = .85; g.fillText(hs, X(-FB.W / 2 + 3), Y(H - vis - 8.6), 22 * PX); g.globalAlpha = 1;
+    // light and shade over the print: worn edges, a soft crease where the folder bends
+    const cr = g.createLinearGradient(0, Y(1.6), 0, Y(0)); cr.addColorStop(0, 'rgba(0,0,0,0)'); cr.addColorStop(1, 'rgba(0,0,0,.32)'); g.fillStyle = cr; g.fillRect(0, Y(1.6), w, 1.6 * PX); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(0, Y(.12), w, .12 * PX);
+  });
+  const g = new THREE.Group(); g.position.copy(slotPos(k)); g.position.x += [.5, -.35, .2, -.6, .4, -.15, .3][i % 7]; g.userData.rz = [-.006, .008, -.004, .009, -.007, .005, -.003][i % 7]; g.rotation.set(-FB.lean, 0, g.userData.rz); fileBox.add(g); g.add(mesh); boxBody(g, bg, k);
+  const leaf = makeLeaf(g, bg, (x, w, h, PX, X, Y) => { const p = pr?.p || p0, H = FB.CH;
+    // a cream spec slip clipped inside the folder: dark ink on paper, readable on every folder colour
+    const rows = [['LAYER', p.layer != null && p.total_layer ? `${p.layer} / ${p.total_layer}` : '—'], ['NOZZLE', p.nozzle != null ? `${Math.round(p.nozzle)}°C` : '—'], ['BED', p.bed != null ? `${Math.round(p.bed)}°C` : '—'], ['MODEL', p.model]].filter(r => r[1] !== '—');
+    const sx = -FB.W / 2 + 3, sw = 18, st = H - 2.6, sh = 5.2 + rows.length * 2.1;
+    x.save(); x.translate(X(sx + sw / 2), Y(st - sh / 2)); x.rotate(.012); x.shadowColor = 'rgba(0,0,0,.28)'; x.shadowBlur = .7 * PX; x.shadowOffsetY = .18 * PX;
+    x.fillStyle = '#f7f1e4'; x.fillRect(-sw / 2 * PX, -sh / 2 * PX, sw * PX, sh * PX); x.restore();
+    x.fillStyle = '#161616'; x.textBaseline = 'alphabetic'; x.font = `400 ${2.3 * PX}px ${SF.serif}`; x.fillText(p.name, X(sx + 1.2), Y(st - 2.7), (sw - 2.4) * PX);
+    x.globalAlpha = .2; x.fillRect(X(sx + 1.2), Y(st - 3.7), (sw - 2.4) * PX, 2); x.globalAlpha = 1;
+    let yy = st - 5.6; for (const [a, b] of rows) { x.font = `600 ${.95 * PX}px ${SF.mono}`; x.globalAlpha = .85; x.fillText(spaced(a), X(sx + 1.2), Y(yy)); x.globalAlpha = 1; x.font = `700 ${1.25 * PX}px ${SF.mono}`; x.fillText(b, X(sx + 7.5), Y(yy)); yy -= 2.1; }
+  }, mesh.material.map);
+  // the progress bar is the printer's own LED rope: a frosted tube clipped across the band, its pixels playing the real light frames
+  const RL = 9, rope = new THREE.Group(); rope.position.set(FB.W / 2 - 11.4, H + FB.th / 2, FB.T + .5); rope.rotation.z = -Math.PI / 2; g.add(rope);
+  const tube = new THREE.Mesh(new THREE.CapsuleGeometry(.45, RL, 6, 14), new THREE.MeshStandardMaterial({ color: '#f4f1ea', roughness: .3, transparent: true, opacity: .16, depthWrite: false })); tube.position.y = RL / 2; tube.renderOrder = 4; rope.add(tube);
+  const NP = 45, pix = new THREE.InstancedMesh(new THREE.SphereGeometry(.3, 8, 6), new THREE.MeshBasicMaterial({ toneMapped: false }), NP);
+  const m4 = new THREE.Matrix4(); for (let j = 0; j < NP; j++) { m4.makeTranslation(0, (j + .5) * RL / NP, 0); pix.setMatrixAt(j, m4); pix.setColorAt(j, new THREE.Color(0, 0, 0)); } rope.add(pix);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.4, RL + 1.2), new THREE.MeshBasicMaterial({ map: hotTex, color: '#000', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); glow.position.set(0, RL / 2, -.35); rope.add(glow);
+  for (const yy of [.5, RL - .5]) { const clip = new THREE.Mesh(new RoundedBoxGeometry(1.4, .5, 1, 2, .15), M.tvShell); clip.position.set(0, yy, -.3); rope.add(clip); }
+  // the camera print that comes out of the folder once it is open: photo paper, white border, the live picture or its last time-lapse
+  const photo = new THREE.Group(); photo.visible = false; g.add(photo);
+  const PW = 24, PH = PW * 540 / 840, CAP = 2.6;
+  { const paper = new THREE.Mesh(new RoundedBoxGeometry(PW + 1.6, PH + 1.6 + CAP, .12, 2, .05), new THREE.MeshStandardMaterial({ color: '#f7f4ee', roughness: .62 })); paper.position.y = -CAP / 2; paper.castShadow = true; photo.add(paper);
+    const tl = p0.timelapses?.[0], word = tl ? `LAST TIME-LAPSE · ${(tl.print_seconds / 3600).toFixed(1)} H PRINT` : 'LIVE CAMERA';
+    const ct = tex(1200, 110, (x, w, h) => { x.fillStyle = '#f7f4ee'; x.fillRect(0, 0, w, h); x.fillStyle = '#2a2722'; x.font = `600 46px ${SF.mono}`; x.textBaseline = 'middle';
+      if (!tl) { x.fillStyle = '#ff3b2f'; x.beginPath(); x.arc(28, h / 2, 13, 0, 7); x.fill(); x.fillStyle = '#2a2722'; } x.fillText(spaced(word), tl ? 10 : 56, h / 2); }, { clamp: true });
+    const cap = new THREE.Mesh(new THREE.PlaneGeometry(PW, PW * 110 / 1200), new THREE.MeshStandardMaterial({ map: ct, roughness: .62 })); cap.position.set(0, -PH / 2 - CAP / 2 - .1, .07); photo.add(cap); }
+  const scr = screenCanvas(), face = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshStandardMaterial({ map: scr.t, roughness: .38, metalness: 0 })); face.position.z = .07; photo.add(face);
+  const shC = document.createElement('canvas'); shC.width = 30 * FB.PXU; shC.height = 12 * FB.PXU; const shT = new THREE.CanvasTexture(shC); shT.colorSpace = THREE.SRGBColorSpace; shT.anisotropy = ANISO;
+  const paintSheet = () => { const x = shC.getContext('2d'), PX = FB.PXU, p = pr?.p || p0, [hw, hs] = headWord(p); x.fillStyle = '#f7f1e4'; x.fillRect(0, 0, shC.width, shC.height); fgrain(x, shC.width, shC.height, .03);
+    x.fillStyle = '#2a2825'; x.textBaseline = 'alphabetic'; x.font = `600 ${.95 * PX}px ${SF.mono}`; x.globalAlpha = .7; x.fillText(spaced(`${p.name.toUpperCase()} · ${p.model}`), 1.6 * PX, 2.4 * PX); x.globalAlpha = 1;
+    x.font = `400 ${4.4 * PX}px ${SF.serif}`; x.fillText(hw, 1.5 * PX, 7.2 * PX, 27 * PX); x.font = `400 ${1.7 * PX}px ${SF.serif}`; x.fillText(hs, 1.6 * PX, 9.8 * PX, 27 * PX); shT.needsUpdate = true; };
+  paintSheet(); { const op = mesh.userData.paint; mesh.userData.paint = () => { op(); paintSheet(); }; }
+  { const sg = new THREE.PlaneGeometry(30, 12, 20, 6); sg.translate(-FB.W / 2 + 18, 11, 0); bowGeo(sg, FB.W, 1);
+    const sheet = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: shT, roughness: .9, envMapIntensity: .18 })); sheet.position.z = FB.T + .06; sheet.rotation.z = .006; sheet.castShadow = sheet.receiveShadow = true; g.add(sheet);
+    const under = new THREE.Mesh(sg.clone(), new THREE.MeshStandardMaterial({ color: '#efe8d8', roughness: .9 })); under.position.set(.35, -.25, FB.T + .04); under.rotation.z = -.008; g.add(under); }
+  pr = { gain: 1.7, glowGain: .8, leaf, p: p0, g, scr, face, pix, glow, tube, rope, n: NP, still: null, video: null, playing: false, wantVideo: false, i, k, mesh, photo, home: g.position.clone() };
+  pr.still = new Image(); pr.still.onload = () => drawStill(pr); pr.still.src = `data/cam-${p0.alias}.jpg`;
+  leaf.visible = leaf.userData.fold.visible = leaf.userData.papers.visible = false; photo.visible = true; photo.position.set(0, BX.PY, -BX.D - BX.G / 2); pr.ge = pr.gt = 0;
+  PRINTERS.push(pr); FOLDERS.push(pr);
+}
+const fleetLine = ps => { const c = { print: 0, look: 0, ready: 0, free: 0, off: 0 };
+  for (const p of ps) p.state === 'printing' || p.state === 'preparing' ? c.print++ : ['error', 'stopped', 'paused'].includes(p.state) ? c.look++ : p.state === 'finished' ? c.ready++ : p.state === 'offline' ? c.off++ : c.free++;
+  return [[c.print, 'printing'], [c.look, 'need a look'], [c.ready, 'ready to collect'], [c.free, 'free'], [c.off, 'offline']].filter(x => x[0]).map(([n, w]) => `${n} ${w}`); };
+const TOPS = {};
+const WEEK0 = await fetch(location.port ? '/live/standings' : 'data/standings.json').then(r => r.json()).catch(() => fetch('data/standings.json').then(r => r.json())).catch(() => null);
+const weekStats0 = w => { const P = w.printers.map(p => p.week); const sum = k => P.reduce((s, x) => s + (x[k] || 0), 0);
+  const picks = P.filter(x => x.pickups && x.pickup_avg_min != null), wait = picks.reduce((s, x) => s + x.pickups * x.pickup_avg_min, 0) / Math.max(1, picks.reduce((s, x) => s + x.pickups, 0));
+  return { hours: Math.round(sum('printing_h')), done: sum('finished'), wait: (wait / 60).toFixed(1), errors: sum('errors') }; };
+const CATALOG0 = await fetch('data/catalog.json').then(r => r.json()).then(d => d.catalog).catch(() => null);
+const BOARD_ROWS = () => WEEK0 ? WEEK0.printers.map(p => ({ n: p.name, w: p.week })).sort((a, b) => b.w.printing_h - a.w.printing_h) : [];
+const BT = { top: FB.FH - 2.2, first: FB.FH - 5, step: 2.4 }; // where the table's rows sit on the Leaderboard cover (for clicks too)
+function drawBoardTable(x, PX, X, Y, ink) { // the site's Leaderboard: every printer's week, from the studio's state log
+  const cols = [[-FB.W / 2 + 3, 'PRINTER'], [-FB.W / 2 + 16.5, 'PRINTING'], [-FB.W / 2 + 24.5, 'FINISHED'], [-FB.W / 2 + 32, 'PICKUP WAIT'], [-FB.W / 2 + 40, 'NEEDED A PERSON']];
+  x.fillStyle = ink; x.font = `700 ${1.0 * PX}px ${SF.mono}`; x.textBaseline = 'alphabetic'; for (const [cx, t] of cols) x.fillText(spaced(t), X(cx), Y(BT.top));
+  BOARD_ROWS().forEach((r, q) => { const y = BT.first - q * BT.step; x.globalAlpha = .16; x.fillRect(X(-FB.W / 2 + 3), Y(y + .8), (FB.W - 6) * PX, 2); x.globalAlpha = 1;
+    x.font = `400 ${2.4 * PX}px ${SF.serif}`; x.fillText(r.n, X(cols[0][0]), Y(y - .65));
+    x.font = `700 ${1.55 * PX}px ${SF.mono}`; const v = [`${Math.round(r.w.printing_h)} h`, String(r.w.finished), r.w.pickup_avg_min != null ? `${(r.w.pickup_avg_min / 60).toFixed(1)} h` : '—', String(r.w.errors)];
+    v.forEach((t, c) => x.fillText(t, X(cols[c + 1][0]), Y(y - .65))); });
+}
+function drawBoardLeaf(x, PX, X, Y, ink) { // inside: how long each printer's finished prints waited for pickup, as bars
+  if (!WEEK0) return; const H = FB.FH, rows = BOARD_ROWS().filter(r => r.w.pickup_avg_min != null).sort((a, b) => b.w.pickup_avg_min - a.w.pickup_avg_min), mx = Math.max(...rows.map(r => r.w.pickup_avg_min));
+  x.fillStyle = ink; x.textBaseline = 'alphabetic'; x.font = `400 ${3.2 * PX}px ${SF.serif}`; x.fillText('Waiting for pickup', X(-FB.W / 2 + 3), Y(H - 4));
+  x.font = `700 ${.92 * PX}px ${SF.mono}`; x.fillText(spaced('AVERAGE HOURS A FINISHED PRINT SAT ON THE BED · LAST 7 DAYS'), X(-FB.W / 2 + 3.1), Y(H - 5.6));
+  rows.forEach((r, q) => { const y = H - 8.4 - q * 1.9; x.font = `400 ${1.5 * PX}px ${SF.serif}`; x.fillText(r.n, X(-FB.W / 2 + 3), Y(y - .45));
+    const bw = (r.w.pickup_avg_min / mx) * 28; x.fillStyle = '#161616'; x.beginPath(); x.roundRect(X(-FB.W / 2 + 14), Y(y + .55), bw * PX, 1.1 * PX, .55 * PX); x.fill();
+    x.font = `700 ${1 * PX}px ${SF.mono}`; x.fillText(`${(r.w.pickup_avg_min / 60).toFixed(1)} h`, X(-FB.W / 2 + 14.8 + bw), Y(y - .45)); x.fillStyle = ink; });
+}
+function drawBoardLeafOld(x, PX, X, Y, ink) {
+  if (!WEEK0) return; const H = FB.FH, cols = [[-FB.W / 2 + 3, 'PRINTER'], [-FB.W / 2 + 19, 'PRINTING'], [-FB.W / 2 + 28, 'FINISHED'], [-FB.W / 2 + 36.5, 'PICKUP WAIT'], [-FB.W / 2 + 46, 'NEEDED A PERSON']];
+  x.fillStyle = ink; x.font = `600 ${.8 * PX}px ${SF.mono}`; x.textBaseline = 'alphabetic'; for (const [cx, t] of cols) x.fillText(spaced(t), X(cx), Y(H - 2.4));
+  const rows = WEEK0.printers.map(p => ({ n: p.name, w: p.week })).sort((a, b) => b.w.printing_h - a.w.printing_h);
+  rows.forEach((r, q) => { const y = H - 4.8 - q * 2.15; x.globalAlpha = .14; x.fillRect(X(-FB.W / 2 + 3), Y(y + .75), (FB.W - 6) * PX, 1); x.globalAlpha = 1;
+    x.font = `400 ${2 * PX}px ${SF.serif}`; x.fillText(r.n, X(cols[0][0]), Y(y - .45));
+    x.font = `600 ${1.15 * PX}px ${SF.mono}`; const v = [`${Math.round(r.w.printing_h)} h`, String(r.w.finished), r.w.pickup_avg_min != null ? `${(r.w.pickup_avg_min / 60).toFixed(1)} h` : '—', String(r.w.errors)];
+    v.forEach((t, c) => x.fillText(t, X(cols[c + 1][0]), Y(y - .45))); });
+}
+const PL = { first: FB.FH - 2.4, step: 1.6 };
+const PARTS_LIST = () => CATALOG0 ? Object.entries(CATALOG0.bins).map(([k, b]) => [+k.slice(4), b.items?.[0]?.display_name]).filter(([n, d]) => n >= 19 && d).sort((a, b) => a[0] - b[0]) : [];
+function drawPartsLeaf(x, PX, X, Y, ink) { // the 24 lit drawers, by number, as the catalog names them
+  if (!CATALOG0) return; const H = FB.FH, list = Object.entries(CATALOG0.bins).map(([k, b]) => [+k.slice(4), b.items?.[0]?.display_name]).filter(([n, d]) => n >= 19 && d).sort((a, b) => a[0] - b[0]);
+  x.fillStyle = ink; x.textBaseline = 'alphabetic';
+  list.forEach(([n, d], q) => { const col = Math.floor(q / 12), y = PL.first - (q % 12) * PL.step, cx = -FB.W / 2 + 3 + col * 24.5;
+    x.font = `700 ${.95 * PX}px ${SF.mono}`; x.globalAlpha = .85; x.fillText(String(n).padStart(2, '0'), X(cx), Y(y)); x.globalAlpha = 1;
+    x.font = `400 ${1.62 * PX}px ${SF.serif}`; x.fillText(d.replace(/\s+[—–-]\s+.*$/, '').replace(/\s*\(.*?\)/g, ''), X(cx + 2.2), Y(y), 21 * PX); });
+}
+function buildTops() {
+  const tabW = [17, 11.5, 17.5], tabX = []; let x = -FB.W / 2 + 2.5; for (const w of tabW) { tabX.push([x, x + w]); x += w - 1.4; }
+  TOPC.forEach(([label, bg, ink], j) => {
+    const H = FB.FH, vis = FB.hero, tabs = [{ x0: tabX[j][0], x1: tabX[j][1], h: FB.th * 1.15 }];
+    const mesh = folderMesh(tabs, (g, w, h, PX, X, Y) => {
+      g.fillStyle = bg; g.fillRect(0, 0, w, h);
+      if (j === 0) { // the site's crinkled blue cloth: soft folds of light and shade, a fine weave
+        const r0 = rng(7);
+        for (let f = 0; f < 90; f++) { const cx = r0() * w, cy = r0() * h, r = (3 + r0() * 12) * PX; const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+          const l = r0() < .5; gr.addColorStop(0, l ? 'rgba(150,180,255,.2)' : 'rgba(6,14,90,.3)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2); }
+        for (let yy = 0; yy < h; yy += 3) { g.fillStyle = `rgba(255,255,255,${.02 + r0() * .03})`; g.fillRect(0, yy, w, 1); }
+        g.fillStyle = '#fbf3e6'; g.textBaseline = 'alphabetic'; g.font = `400 ${9.6 * PX}px ${SF.serif}`; g.fillText('EDI', X(-FB.W / 2 + 2.6), Y(H - vis + 3.2));
+        const ew = g.measureText('EDI ').width; g.font = `italic 400 ${9.6 * PX}px ${SF.serif}`; g.fillText('Studio', X(-FB.W / 2 + 2.6) + ew, Y(H - vis + 3.2));
+        g.textAlign = 'right'; g.font = `400 ${1.65 * PX}px ${SF.serif}`; const parts = fleetLine(TOPS.fleet || []); const lines = []; let cur = '';
+        for (const s of parts) { const t = cur ? cur + ', ' + s : s; if (g.measureText(t).width > 15 * PX && cur) { lines.push(cur + ','); cur = s; } else cur = t; } lines.push(cur + '.');
+        let yy = H - 2.4; for (const L of lines) { g.fillText(L, X(FB.W / 2 - 2.2), Y(yy)); yy -= 1.85; }
+        g.font = `600 ${.68 * PX}px ${SF.mono}`; g.globalAlpha = .8; g.fillText(spaced('CAMERAS LIVE'), X(FB.W / 2 - 2.2), Y(yy - .1)); g.globalAlpha = 1; g.textAlign = 'left';
+      } else { fgrain(g, w, h, .04); g.fillStyle = ink; g.textBaseline = 'alphabetic';
+        if (j === 2 && WEEK0) drawBoardTable(g, PX, X, Y, ink);
+        if (j === 1 && CATALOG0) { const lit = Object.entries(CATALOG0.bins).filter(([k]) => +k.slice(4) >= 19).length; g.font = `400 ${5.6 * PX}px ${SF.serif}`; g.fillText(`${lit} lit drawers`, X(-FB.W / 2 + 3), Y(H - 8));
+          g.font = `700 ${1.05 * PX}px ${SF.mono}`; g.fillText(spaced(`OF ${Object.keys(CATALOG0.bins).length} IN THE RACK`), X(-FB.W / 2 + 3.2), Y(H - 10)); } }
+      g.fillStyle = ink; g.textBaseline = 'alphabetic'; g.font = `400 ${3.1 * PX}px ${SF.serif}`;
+      if (j === 0) { g.fillStyle = '#ff4a3d'; g.beginPath(); g.arc(X(tabX[j][0] + 3.1), Y(H + 1.7), .38 * PX, 0, 7); g.fill(); g.fillStyle = ink; }
+      g.fillText(label, X(tabX[j][0] + (j === 0 ? 4.3 : 2.6)), Y(H + .85), (tabW[j] - 4.6) * PX);
+      fgrain(g, w, h, .02);
+    });
+    const grp = new THREE.Group(); grp.position.copy(slotPos(N + j)); grp.rotation.x = -FB.lean; fileBox.add(grp); grp.add(mesh); boxBody(grp, bg, N + j);
+    TOPS[['floor', 'parts', 'board'][j]] = grp; if (j === 0) { TOPS.floorMesh = mesh; mesh.material.roughness = 1; mesh.material.envMapIntensity = .15; }
+    if (j > 0) { const top = j === 1 ? 'parts' : 'board', leaf = makeLeaf(grp, bg, (x, w, h, PX, X, Y) => (j === 1 ? drawPartsLeaf : drawBoardLeaf)(x, PX, X, Y, ink), mesh.material.map);
+      FOLDERS.push({ top, g: grp, leaf, mesh, home: grp.position.clone(), photo: null, p: null }); }
+  });
+}
+
+
+for (const c of COUNTERS) c.grp.visible = false;
+TOPS.fleet = FLEET0.printers; FLEET0.printers.forEach((p, i) => buildFolder(p, i)); buildTops();
+
+
+// ---- the studio's own website on a big screen at the back. Click it: the camera flies in and the real live site takes over the glass ----
+const SITE = { W: 60, H: 37.5, lean: THREE.MathUtils.degToRad(14), y0: 12, PW: 1440, PH: 900 };
+const siteG = new THREE.Group(); siteG.position.set(-5, 0, -86); studio.add(siteG);
+const scrS = new THREE.Group(); scrS.position.set(0, SITE.y0 + SITE.H / 2 * Math.cos(SITE.lean), -SITE.H / 2 * Math.sin(SITE.lean)); scrS.rotation.x = -SITE.lean; siteG.add(scrS);
+{ const shell = new THREE.Mesh(new RoundedBoxGeometry(SITE.W + 1.8, SITE.H + 1.8, 1, 4, .6), M.tvShell); shell.castShadow = true; scrS.add(shell);
+  const post = new THREE.Mesh(new RoundedBoxGeometry(5, SITE.y0 + 6, 2.6, 3, .5), plyM); post.position.set(0, (SITE.y0 + 6) / 2, -5); post.castShadow = post.receiveShadow = true; siteG.add(post);
+  const foot = new THREE.Mesh(new RoundedBoxGeometry(26, 1.4, 13, 3, .5), plyM); foot.position.set(0, .7, -4); foot.castShadow = foot.receiveShadow = true; siteG.add(foot); }
+const siteTex = new THREE.TextureLoader().load('data/site.jpg'); siteTex.colorSpace = THREE.SRGBColorSpace; siteTex.anisotropy = ANISO;
+const siteFace = new THREE.Mesh(roundPlane(SITE.W, SITE.H, .5), new THREE.MeshBasicMaterial({ map: siteTex, toneMapped: false })); siteFace.position.z = .51; scrS.add(siteFace);
+{ const gl = new THREE.Mesh(roundPlane(SITE.W + .2, SITE.H + .2, .55), M.tvGlass); gl.position.z = .53; scrS.add(gl); }
+siteG.visible = false;
+const pickSite = (cx, cy) => { if (!siteG.visible) return false; ptr.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera); return ray.intersectObject(siteG, true).length > 0; };
+const SV = { a: 0, b: 0, t0: -9, e: 0, loaded: false, shown: false };
+const glideE = u => 1 - Math.pow(1 - u, 3);
+const _fp = new THREE.Vector3(), _fl = new THREE.Vector3(), _sn = new THREE.Vector3(), _sq = new THREE.Quaternion(), _lk = new THREE.Vector3(), _cv = new THREE.Vector3();
+function siteView() {
+  siteFace.getWorldPosition(_fl); _sn.set(0, 0, 1).applyQuaternion(siteFace.getWorldQuaternion(_sq));
+  const vh = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), pad = innerWidth > 700 ? 1.1 : 1.02;
+  const D = Math.max(SITE.H / 2 * pad / vh, SITE.W / 2 * pad / (vh * camera.aspect));
+  _fp.copy(_fl).addScaledVector(_sn, D);
+}
+const siteEl = document.getElementById('site'), siteFrame = siteEl.querySelector('iframe');
+function loadSite() { if (siteFrame.src) return; siteFrame.addEventListener('load', () => { SV.loaded = true; }, { once: true }); siteFrame.src = 'https://studio.adidesign.org/'; }
+function openSite() { loadSite(); SV.a = SV.e; SV.b = 1; SV.t0 = clock(); GAZE.obj = scrS; GAZE.until = performance.now() / 1000 + 3; document.body.classList.add('insite'); }
+function closeSite() { SV.a = SV.e; SV.b = 0; SV.t0 = clock(); SV.shown = false; siteEl.classList.remove('on'); document.body.classList.remove('insite'); }
+document.getElementById('back').addEventListener('click', closeSite);
+addEventListener('keydown', e => { if (e.key === 'Escape' && SV.b === 1) closeSite(); });
+function updateSite(now) {
+  const u = clamp01((now - SV.t0) / .9); SV.e = SV.a + (SV.b - SV.a) * glideE(u);
+  if (SV.b === 1 && u >= 1 && SV.loaded && !SV.shown) { SV.shown = true; siteEl.classList.add('on'); }
+  if (SV.b === 1 && u >= .5) { // keep the live page exactly on the glass
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { _cv.set(sx * SITE.W / 2, sy * SITE.H / 2, 0); siteFace.localToWorld(_cv).project(camera);
+      const px = (_cv.x + 1) / 2 * innerWidth, py = (1 - _cv.y) / 2 * innerHeight; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }
+    const w = x1 - x0, k = w / SITE.PW;
+    siteEl.style.cssText = `left:${x0}px;top:${y0}px;width:${w}px;height:${y1 - y0}px`;
+    siteFrame.style.transform = `scale(${k})`; siteFrame.style.height = `${(y1 - y0) / k}px`;
+  }
+}
+
+// ---- last week, from the studio's own state log ----
+const WEEK = WEEK0; // the same live week the Leaderboard folder prints
+const weekStats = w => { const P = w.printers.map(p => p.week); const sum = k => P.reduce((s, x) => s + (x[k] || 0), 0);
+  const picks = P.filter(x => x.pickups && x.pickup_avg_min != null), wait = picks.reduce((s, x) => s + x.pickups * x.pickup_avg_min, 0) / Math.max(1, picks.reduce((s, x) => s + x.pickups, 0));
+  return { hours: Math.round(sum('printing_h')), done: sum('finished'), wait: (wait / 60).toFixed(1), errors: sum('errors') }; };
+const CARD = { W: 34, H: 22 };
+const cardC = document.createElement('canvas'); cardC.width = 1700; cardC.height = 1100;
+function drawCard() { // the studio's last week on one printed card, set like the site (Instrument Serif numbers, Geist Mono labels)
+  const g = cardC.getContext('2d'), w = cardC.width, h = cardC.height;
+  g.fillStyle = '#fbf3e6'; g.fillRect(0, 0, w, h); grain(g, w, h, 9000, .03, 5);
+  if (!WEEK) return;
+  const s = weekStats(WEEK), ink = '#161616';
+  g.fillStyle = ink; g.textBaseline = 'alphabetic'; g.font = `700 48px ${SF.mono}`; g.fillText(spaced('7 PRINTERS · 42 DRAWERS · LAST 7 DAYS'), 80, 120);
+  g.globalAlpha = .18; g.fillRect(80, 150, w - 160, 3); g.globalAlpha = 1;
+  const cell = (x, y, big, small) => { g.fillStyle = ink; g.font = `400 250px ${SF.serif}`; g.fillText(big, x, y); g.font = `700 54px ${SF.mono}`; wrapText(g, spaced(small), 760).forEach((l, i) => g.fillText(l, x + 6, y + 76 + i * 62)); };
+  cell(80, 440, s.hours + ' h', 'OF PRINTING'); cell(900, 440, String(s.done), 'PRINTS FINISHED');
+  cell(80, 860, s.wait + ' h', 'AVERAGE WAIT FOR PICKUP'); cell(900, 860, String(s.errors), 'TIMES A PRINTER NEEDED A PERSON');
+}
+drawCard();
+const cardT = new THREE.CanvasTexture(cardC); cardT.colorSpace = THREE.SRGBColorSpace; cardT.anisotropy = ANISO;
+const card = new THREE.Group(); card.position.set(-34, 0, 26); card.rotation.y = .08; scene.add(card);
+{ const foot = new THREE.Mesh(new RoundedBoxGeometry(CARD.W + 2, 1.6, 5, 3, .4), plyM); foot.position.set(0, .8, 0); foot.castShadow = foot.receiveShadow = true; card.add(foot);
+  const lean = new THREE.Group(); lean.position.set(0, 1.2, -.4); lean.rotation.x = -.62; card.add(lean);
+  const sheet = new THREE.Mesh(new RoundedBoxGeometry(CARD.W, CARD.H, .14, 2, .05), new THREE.MeshStandardMaterial({ color: '#fbf6ea', roughness: .85 })); sheet.position.y = CARD.H / 2; sheet.castShadow = true; lean.add(sheet);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(CARD.W, CARD.H), new THREE.MeshStandardMaterial({ map: cardT, roughness: .85, envMapIntensity: .4 })); face.position.set(0, CARD.H / 2, .075); lean.add(face); }
+
+// ---- the ropes play the live renderer's own frames ----
+let FILM = await fetch('data/film.json').then(r => r.json()).catch(() => null), filmAt = performance.now() / 1000;
+const LIVE = location.port !== '' && !location.hostname.endsWith('adidesign.org'); // the relay only exists on the local prototype server
+async function refreshFilm() { try { const f = await fetch('/live/film').then(r => r.json()); if (f?.ropes) { FILM = f; filmAt = performance.now() / 1000; } } catch {} }
+async function refreshFleet() {
+  try { const f = await fetch('/live/fleet').then(r => r.json());
+    let fleetChanged = false;
+    for (const p of f.printers || []) { const pr = PRINTERS.find(x => x.p.alias === p.alias); if (!pr) continue;
+      const changed = pr.p.state !== p.state || Math.round(pr.p.percent ?? -1) !== Math.round(p.percent ?? -1); pr.p = p;
+      if (changed) { pr.mesh?.userData.paint(); fleetChanged = true; }
+      if (p.camera?.available && !pr.playing) { const im = new Image(); im.onload = () => { pr.still = im; if (!pr.playing) drawStill(pr); }; im.src = `/live/camera/${p.alias}.jpg?t=${Date.now()}`; } }
+    if (fleetChanged) { TOPS.fleet = f.printers; TOPS.floorMesh.userData.paint(); }
+  } catch {}
+}
+if (LIVE) { refreshFilm(); refreshFleet(); setInterval(refreshFilm, 3500); setInterval(refreshFleet, 30000); }
+const _c = new THREE.Color();
+function ropeColors(now) {
+  if (!FILM?.ropes) return;
+  const fi = Math.floor((now - filmAt) * FILM.fps) % FILM.frames, start = FILM.status_start;
+  FILM.bays.forEach((bay, bi) => {
+    const pr = PRINTERS.find(x => x.p.alias === bay.printer); if (!pr) return;
+    const runs = FILM.ropes[bi][fi]; let pos = 0, k = 0; let r = 0, gg = 0, b = 0;
+    const boost = pr.boost || 0;
+    for (const [cnt, idx] of runs) { const c = FILM.palette[idx];
+      for (let j = 0; j < cnt; j++, pos++) { if (pos < start) continue; if (k >= (pr.n || BAY.PIX)) break;
+        _c.setRGB(c[0] / 255, c[1] / 255, c[2] / 255, THREE.SRGBColorSpace).multiplyScalar((pr.gain ?? 1.35) + boost * 1.6); pr.pix.setColorAt(k++, _c); r += c[0]; gg += c[1]; b += c[2]; } }
+    pr.pix.instanceColor.needsUpdate = true;
+    const n = Math.max(1, k * 255); pr.glow.material.color.setRGB(r / n, gg / n, b / n, THREE.SRGBColorSpace).multiplyScalar((pr.glowGain ?? .55) + boost);
+  });
+}
+
+// ---- click a printer: its screen plays the last time-lapse the studio saved; the Bot looks over ----
+const GAZE = { obj: null, until: 0 };
+function playBay(pr) {
+  for (const o of PRINTERS) if (o !== pr && o.playing) stopBay(o);
+  GAZE.obj = pr.g; GAZE.until = performance.now() / 1000 + 6;
+  pr.boost = 1;
+  if (!pr.p.timelapses?.length) return;
+  if (!pr.video) { const v = document.createElement('video'); v.src = `data/tl-${pr.p.alias}.mp4`; v.muted = true; v.playsInline = true; v.loop = false; v.crossOrigin = 'anonymous';
+    const vt = new THREE.VideoTexture(v); vt.colorSpace = THREE.SRGBColorSpace; pr.video = v; pr.vtex = vt; v.addEventListener('ended', () => stopBay(pr)); }
+  // keep the still on the print until the clip has a frame to show (never a black print)
+  const v = pr.video; v.currentTime = 0; pr.playing = true;
+  const swap = () => { if (pr.playing) { pr.face.material.map = pr.vtex; pr.face.material.needsUpdate = true; } };
+  if (v.readyState >= 2 && !v.seeking) swap(); else v.addEventListener('playing', swap, { once: true });
+  v.play().catch(() => {});
+}
+function stopBay(pr) { pr.playing = false; pr.boost = 0; pr.video?.pause(); pr.face.material.map = pr.scr.t; pr.face.material.needsUpdate = true; }
+function pickBay(cx, cy) {
+  ptr.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(PRINTERS.map(p => p.g), true)[0]; if (!hit) return null;
+  let o = hit.object; while (o && !PRINTERS.some(p => p.g === o)) o = o.parent; return PRINTERS.find(p => p.g === o) || null;
+}
+// ---- click a folder: it rises out of its slot, arcs over and lands open on the mat; its camera print slides out of it ----
+const LAND = { pos: new THREE.Vector3(-2, .4, -104), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)) };
+const PHOTO_OUT = { pos: new THREE.Vector3(FB.W / 2 - 15, -FB.FH / 2 + 1.2, .78), rz: -.045 };
+const CAMK = { k: .26 }, FLY = [], CAMT = new THREE.Vector3(), ROW = { e: 0, t: 0 }; let gapT = 0;  // folders in the air: { pr, from: {p, q}, to: {p, q}, t0, dur, out }
+let OPENED = null; const CAMO = { a: 0, b: 0, t0: -9, e: 0 }; const camTo = b => { CAMO.a = CAMO.e; CAMO.b = b; CAMO.t0 = clock(); };
+const _qa = new THREE.Quaternion(), _pa = new THREE.Vector3(), _ctrl = new THREE.Vector3(), _up = new THREE.Vector3(), _p1 = new THREE.Vector3(), _p2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
+const glideU = u => 1 - Math.pow(1 - u, 3);
+function worldOf(o) { o.updateWorldMatrix(true, false); const p = new THREE.Vector3(), q = new THREE.Quaternion(); o.matrixWorld.decompose(p, q, new THREE.Vector3()); return { p, q }; }
+function homeOf(pr) { fileBox.updateWorldMatrix(true, false); const p = pr.home.clone().applyMatrix4(fileBox.matrixWorld); const q = fileBox.getWorldQuaternion(new THREE.Quaternion()).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-FB.lean, 0, pr.g.userData.rz || 0))); return { p, q }; }
+function fly(pr, out) {
+  for (let i = FLY.length - 1; i >= 0; i--) if (FLY[i].pr === pr) FLY.splice(i, 1);
+  if (pr.g.parent !== scene) scene.attach(pr.g);
+  const from = { p: pr.g.position.clone(), q: pr.g.quaternion.clone() };
+  const to = out ? { p: LAND.pos.clone(), q: LAND.q.clone() } : homeOf(pr);
+  FLY.push({ pr, from, to, t0: clock(), dur: out ? 1.05 : .9, out, s0: pr.g.scale.x, s1: out ? 1 : fileBox.scale.x });
+  if (!out && pr.photo) { pr.photo.visible = false; stopBay(pr); }
+}
+function openFolder(pr) { if (document.body.classList.contains('split')) return; // split: the printers are the website on tab 1
+  if (OPENED === pr) return closeFolder();
+  if (OPENED) OPENED.p ? (OPENED.gt = 0, stopBay(OPENED)) : fly(OPENED, false);
+  ROW.t = 1; document.body.classList.add('talking'); OPENED = pr; if (pr.p) { pr.gt = 1; pr.g.updateWorldMatrix(true, false); CAMT.copy(pr.g.localToWorld(_v3.set(0, BX.PY + BX.RISE, -BX.D - BX.G / 2))).sub(_p1.set(0, 14, -22)); CAMK.k = .5; } else { fly(pr, true); CAMT.copy(LAND.pos); CAMK.k = .26; } camTo(1);
+  GAZE.obj = pr.g; GAZE.until = performance.now() / 1000 + 4;
+  if (pr.top === 'parts') { FIND.b = bins[Math.floor(bins.length / 2)]; FIND.at = clock() + .9; GAZE.obj = rack; }
+  const say = pr.top === 'board' ? 'Last 7 days, printer by printer. The slow part is pickup, not printing.' : pr.top === 'parts' ? 'Every lit drawer. Ask me for a part and its drawer lights up.' : (([hw, hs]) => `${pr.p.name}: ${hw.toLowerCase()}. ${hs}`)(headWord(pr.p));
+  run(script([['bot', say, .55, true]], null, { chips: START_CHIPS.slice(0, 3), you: true }));
+}
+function closeFolder() { if (!OPENED) return; OPENED.p ? (OPENED.gt = 0, stopBay(OPENED)) : fly(OPENED, false); OPENED = null; camTo(0); }
+function updateGap(now) { const dt = Math.min(.1, now - (gapT || now)); gapT = now; const k = 1 - Math.exp(-dt * 3.4); if (document.body.classList.contains('talking')) ROW.t = 1;
+  ROW.e += (ROW.t - ROW.e) * k * .8; if (Math.abs(ROW.t - ROW.e) < .001) ROW.e = ROW.t; const shut = (BX.G - .4) * (1 - ROW.e);
+  let open = {}; for (const pr of PRINTERS) { pr.ge += (pr.gt - pr.ge) * k; if (Math.abs(pr.gt - pr.ge) < .001) pr.ge = pr.gt;
+    const e = pr.ge, s = pr.g.userData.slot; for (let t = s + 1; t < N + 3; t++) open[t] = Math.max(open[t] || 0, e);
+    pr.photo.visible = ROW.e > .02; pr.photo.position.set(0, BX.PY - 13 * (1 - ROW.e) + BX.RISE * e, -BX.D - BX.G / 2 + 1.5 * Math.sin(e * Math.PI)); pr.photo.rotation.x = -.38 * e; pr.photo.scale.setScalar(1 + .7 * e);
+    if (e > .9 && pr.gt === 1 && !pr.playing && pr.p.timelapses?.length) playBay(pr); }
+  for (const g of fileBox.children) { const s = g.userData.slot; if (s == null) continue; g.position.z = g.userData.home.z + s * shut - BX.OPEN * (open[s] || 0); } }
+function updateFly(now) {
+  updateGap(now);
+  CAMO.e = CAMO.a + (CAMO.b - CAMO.a) * glideU(clamp01((now - CAMO.t0) / 1.1));
+  for (let i = FLY.length - 1; i >= 0; i--) { const f = FLY[i], u = clamp01((now - f.t0) / f.dur), e = glideU(u);
+    // an arc: up out of the slot first (along the folder), over, and down onto the mat; the shadow leaves the mat with it
+    const [P0, P3] = [f.from.p, f.to.p], slot = f.out ? P0 : P3, aboveSlot = _ctrl.copy(slot).add(_up.copy(UP).applyQuaternion(fileBox.quaternion).multiplyScalar(FB.FH + 6));
+    const P1 = f.out ? aboveSlot : _p1.copy(P0).add(_v3.set(0, 22, 0)), P2 = f.out ? _p2.copy(P3).add(_v3.set(0, 22, 0)) : aboveSlot;
+    f.path ??= new THREE.CatmullRomCurve3([P0.clone(), P1.clone(), P2.clone(), P3.clone()], false, 'centripetal', .5);
+    f.path.getPointAt(e, f.pr.g.position); f.pr.g.scale.setScalar(THREE.MathUtils.lerp(f.s0, f.s1, e));
+    f.pr.g.quaternion.slerpQuaternions(f.from.q, f.to.q, f.out ? ss(.15, .95, e) : ss(.05, .7, e));
+    // the inside leaf swings open over its hinge once the folder is nearly down (and shuts at once on the way back)
+    const lu = f.out ? glideU(clamp01((now - f.t0 - f.dur * .7) / .5)) : 1 - glideU(clamp01((now - f.t0) / .3));
+    const lk = f.out ? lu : Math.min(lu, f.pr.leaf.userData.k ?? 1); if (f.out) f.pr.leaf.userData.k = lu;
+    f.pr.leaf.rotation.x = THREE.MathUtils.lerp(FB.rest, Math.PI - .012, lk); f.pr.leaf.userData.fold.visible = f.pr.leaf.userData.papers.visible = lk < .04;
+    if (f.out && f.pr.photo) { // the camera print slides out of the crease onto the open leaf
+      const pu = clamp01((now - f.t0 - f.dur * .7 - .35) / .55), pe = glideU(pu); f.pr.photo.visible = pu > 0;
+      f.pr.photo.position.set(PHOTO_OUT.pos.x, THREE.MathUtils.lerp(4, PHOTO_OUT.pos.y, pe), THREE.MathUtils.lerp(-.12, PHOTO_OUT.pos.z, pe) + Math.sin(pe * Math.PI) * 1.6);
+      f.pr.photo.rotation.z = PHOTO_OUT.rz * pe;
+      if (pu >= 1 && !f.pr.playing && f.pr.p.timelapses?.length) playBay(f.pr);
+    }
+    if (u >= 1 && (!f.out || now - f.t0 > f.dur * .7 + .9)) { FLY.splice(i, 1); if (!f.out) { fileBox.attach(f.pr.g); f.pr.g.scale.setScalar(1); f.pr.g.position.copy(f.pr.home); f.pr.g.rotation.set(-FB.lean, 0, f.pr.g.userData.rz || 0); f.pr.leaf.rotation.x = FB.rest; f.pr.leaf.userData.k = 0; f.pr.leaf.userData.fold.visible = f.pr.leaf.userData.papers.visible = true; } }
+  }
+}
+function pickInside(cx, cy) {
+  if (!OPENED?.top) return null; ptr.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObject(OPENED.g, true)[0]; if (!hit) return null;
+  if (OPENED.top === 'board' && hit.object === OPENED.mesh) { const y = hit.uv.y, q = Math.round((BT.first - .2 - y) / BT.step); const r = BOARD_ROWS()[q];
+    return r && Math.abs(BT.first - .2 - q * BT.step - y) < 1.1 ? { printer: FOLDERS.find(f => f.p?.name === r.n) } : null; }
+  if (OPENED.top === 'parts' && hit.uv && hit.object.geometry.type === 'PlaneGeometry') { const xx = (hit.uv.x - .5) * FB.W, yy = hit.uv.y * FB.CH, col = xx > -FB.W / 2 + 26 ? 1 : 0, q = Math.round((PL.first - .5 - yy) / PL.step);
+    const it = PARTS_LIST()[col * 12 + q]; return it && q >= 0 && q < 12 ? { drawer: it[0] } : null; }
+  return null;
+}
+const pickFolder = (cx, cy) => { ptr.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera); const hit = ray.intersectObjects(FOLDERS.map(f => f.g), true)[0]; if (!hit) return null; let o = hit.object; while (o && !FOLDERS.some(f => f.g === o)) o = o.parent; return FOLDERS.find(f => f.g === o) || null; };
+
+// ---- click a drawer: the rack's Find ripple runs out from it across the LEDs behind the panel ----
+const FIND = { b: null, at: -1 };
+const dotMats = [];
+const CARDUP = { t0: -99 }; // the week card lifts off the mat while the Bot talks about the week
+function updateStudio(dt, now) {
+  { const u = now - CARDUP.t0, up = u < 0 ? 0 : u < .7 ? 1 - (1 - u / .7) ** 3 : u < 4.6 ? 1 : u < 5.4 ? 1 - ((u - 4.6) / .8) ** 2 * (3 - 2 * (u - 4.6) / .8) : 0; card.position.y = up * 2.2; card.userData.up = up; }
+  ropeColors(now);
+  for (const pr of PRINTERS) { pr.boost = Math.max(0, (pr.boost || 0) - (pr.playing ? 0 : dt * .8)); }
+  { const t = now - FIND.at; for (const b of bins) b.rip = FIND.b && t < 1.6 ? Math.exp(-Math.pow(t * 6 - Math.hypot(b.row - FIND.b.row, b.col - FIND.b.col), 2) * 1.4) * (1 - t / 1.6) : 0; } // Find: a quick ripple runs out across the other drawers' pixels
+}
+
+const CATALOG = await fetch('data/catalog.json').then(r => r.json()).then(d => d.catalog).catch(() => null);
+const itemOf = b => CATALOG?.bins?.[`bin-${binNo0(b)}`]?.items?.[0] || null;
 
 // ---------------- light: the DPI scene's rig ----------------
-scene.add(new THREE.HemisphereLight('#ffffff', '#8aa6ee', 2.1));
-const key = new THREE.DirectionalLight('#fff4e2', 2.1);
+scene.add(new THREE.HemisphereLight('#ffffff', '#8aa6ee', 1.2));
+const key = new THREE.DirectionalLight('#fff4e2', 1.8);
 key.position.set(55, 120, 20); key.target.position.set(-4, 8, -14);
 key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
 Object.assign(key.shadow.camera, { left: -60, right: 60, top: 60, bottom: -40, near: 20, far: 300 });
@@ -634,7 +1388,7 @@ const gtao = new GTAOPass(scene, camera, Math.max(1, Math.round(innerWidth * .5)
 gtao.updateGtaoMaterial({ radius: 2.2, distanceExponent: 1.6, thickness: 2, scale: 1.1, samples: 8 });
 gtao.updatePdMaterial({ samples: 8 });
 gtao.blendIntensity = .85;
-composer.addPass(gtao);
+composer.addPass(gtao); gtao.enabled = Q.has('ao'); // off: on the thin white drawers it showed as grey grain (2026-12-09); the shadows and the cards behind the drawers ground them
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .55, .5, 6.0);
 bloom.enabled = false;
 composer.addPass(bloom);
@@ -649,12 +1403,9 @@ const ss = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (
 const spring = (a, d, x) => { const t = clamp01((x - a) / d); return t >= 1 ? 1 : 1 - Math.exp(-6 * t) * Math.cos(7.5 * t); }; // fluid settle, one soft overshoot
 const clock = () => FIX ?? performance.now() / 1000;
 
-// ---- LED: behind the panel, fades in, then breathes slightly ----
-const LED0 = { diff: diffuser.material.color.clone().multiplyScalar(1.5), pix: ledPix.intensity * 1.6, back: ledBack.intensity * 1.6 };
+// ---- LED: one pixel in the found drawer. The drawer's own plastic glows (emissive), two small lights fill the cavity and spill a little on the steel; only the pixel blooms ----
 function setLed(L) {
-  diffuser.material.color.copy(LED0.diff).multiplyScalar(L);
-  ledPix.intensity = LED0.pix * L; ledBack.intensity = LED0.back * L; wash.material.opacity = 1; wash.material.color.set('#ff8f35').multiplyScalar(2.2 * L);
-  diffuser.visible = wash.visible = L > .001;
+  ledPix.intensity = GLOW.pix * L; ledBack.intensity = GLOW.fill * L;
   bloom.enabled = L > .001;
 }
 
@@ -699,39 +1450,38 @@ function pill(text, x, y, { dark = false, align = 'center', size = 30, alpha = 1
 // It talks like a helpful TA at the bench: short sentences, contractions, a follow-up when the ask is vague.
 const BIN = name => bins.find(b => b.name === name);
 const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'], ROWN = ['bottom row', 'second row', 'third row', 'top row'];
-const binNo = b => String(b.n + 1).padStart(2, '0');
+const binNo = b => String(b.n + 19);
 const where = b => `${ROWN[b.row]}, ${ORD[b.col]} from the left`;
-const _turn = new Map(); const pick = a => { const i = _turn.get(a) || 0; _turn.set(a, i + 1); return a[i % a.length]; };
-const litLine = b => pick([`It’s in bin ${binNo(b)}, the one glowing now.`, `I’ve lit up bin ${binNo(b)} for you.`, `Look for the glow: bin ${binNo(b)}, ${where(b)}.`, `Bin ${binNo(b)}. It’s lighting up.`]);
+const _turn = new Map(); const pick = (a, key = a) => { const i = _turn.get(key) || 0; _turn.set(key, i + 1); return a[i % a.length]; };
+const litLine = b => pick([`It’s in drawer ${binNo(b)}, the one glowing now.`, `I’ve lit up drawer ${binNo(b)} for you.`, `Look for the glow: drawer ${binNo(b)}, ${where(b)}.`, `Drawer ${binNo(b)}. It’s lighting up.`], 'lit');
 // [what the student might say, the part, what the Bot says back, what pairs with it, why]
 const KNOW = [
-  [/slight|a bit|little|angle|flap|servo|point|wave|lever|door|arm|lid/, 'SG92R servo', ['Sounds like a servo. You tell it an angle and it goes there and holds.', 'A servo’s perfect for that. It turns to a spot and stops.'], 'PCA9685', 'it drives up to 16 servos, so your Pico doesn’t have to'],
-  [/spin|wheel|drive|car|fan|roll|round/, 'TT gearmotor', ['You want a TT gearmotor. It just keeps spinning, great for wheels.', 'Grab a TT gearmotor. Cheap, tough, spins all day.'], 'TB6612FNG', 'a motor needs a driver board between it and the Pico'],
-  [/step|precise|exact|clock|dial hand/, 'Stepper 28BYJ', ['A stepper. It moves in tiny exact steps, so you always know where it is.'], 'ULN2003', 'that little board is what makes the stepper step'],
-  [/distance|far|ultrasonic|range|close|near|wall|park/, 'US-100', ['The US-100! It pings sound off things and tells you how far away they are.', 'That’s the US-100. Think of it as a bat ear: it hears its own echo.'], 'Jumper wires', 'it’s four pins, so four wires and you’re set'],
-  [/light|led|blink|glow|shine|lamp|bright/, 'LEDs 5 mm', ['LEDs! Four colors in there. Don’t forget a resistor or they pop.', 'Easy one: LEDs. Pick a color.'], 'Resistors', 'every LED needs one, or it burns out'],
-  [/beep|buzz|alarm|sound|tone|music|ring|noise|song/, 'Piezo buzzer', ['A piezo buzzer. Tiny, loud, and it can even play a tune.', 'You want the buzzer. Fair warning, it’s loud.'], 'Buttons', 'press to beep is the classic first build'],
-  [/hear|mic|clap|loud|listen|voice/, 'Mic MAX4466', ['The mic board. It hears how loud the room is, so you can react to a clap.'], 'LEDs 5 mm', 'light that reacts to sound looks great'],
-  [/temp|hot|cold|humid|weather|warm/, 'DHT11', ['The DHT11. It reads temperature and humidity every couple of seconds.'], 'Pico 2 W', 'you’ll need it to read the sensor'],
-  [/tilt|shake|gesture|accel|gyro|balance|feel/, 'MPU-6050', ['The MPU-6050. It feels tilt and shake, like the one in your phone.'], 'Breadboard', 'it’s easiest to try it on a breadboard first'],
-  [/knob|dial|adjust|volume|pot|twist/, 'Potentiometer', ['A potentiometer. It’s a knob: turn it and your code reads a number.'], 'LEDs 5 mm', 'knob plus LED is a dimmer in ten minutes'],
-  [/button|press|switch|click|trigger/, 'Buttons', ['Buttons! Press one and your code knows.'], 'Resistors', 'a pull-down resistor keeps the reading steady'],
-  [/brain|micro|wifi|control|pico|code|program|computer|arduino/, 'Pico 2 W', ['The Pico 2 W. It’s the little computer that runs your code, Wi-Fi too.'], 'Breadboard', 'it sits right on a breadboard'],
-  [/wire|connect|jumper|cable/, 'Jumper wires', ['Jumper wires. Take a handful, everyone runs out.'], 'Breadboard', 'that’s what they plug into'],
-  [/battery|batteries|portable|cordless|on the go/, '4×AA holder', ['The 4×AA holder. It has its own switch, handy.'], 'Pico 2 W', 'it can run off the pack'],
-  [/power|supply|plug|wall|outlet/, '5 V 4 A supply', ['The 5 volt supply. Enough juice for a bunch of servos.'], 'PCA9685', 'it feeds servos through that board'],
-  [/breadboard|prototype|test it|try it/, 'Breadboard', ['A breadboard. Push parts in, no soldering, change your mind anytime.'], 'Jumper wires', 'you’ll need a few'],
-  [/resist/, 'Resistors', ['Resistors. They keep the current in check so nothing fries.'], 'LEDs 5 mm', 'that’s what most people need them for'],
-  [/header|solder|pins/, 'Header pins', ['Header pins. Solder them on and the board fits a breadboard.'], 'Breadboard', 'that’s where it goes next'],
+  [/stepper|step motor|stepping/, 'Geared stepper', ['The geared stepper, a 28BYJ-48. It turns in small exact steps and holds its spot.'], 'Pico 2 W', 'it runs the stepper'],
+  [/slight|a bit|little|angle|flap|servo|step|precise|exact|clock|dial hand|point/, 'Geared stepper', ['No servos in this rack. The geared stepper can do it: it turns to an exact spot and holds.'], 'Pico 2 W', 'it runs the stepper'],
+  [/spin|wheel|drive|car|roll|round/, 'TT gearmotor', ['You want a TT gearmotor. It just keeps spinning, great for wheels.'], 'Breadboard', 'try the wiring there first'],
+  [/fast|fan|propeller|hobby motor|dc motor/, 'DC motor', ['A little 130 motor. Fast and simple, no gears.'], 'Pico 2 W', 'it can switch it on and off'],
+  [/push|poke|plunger|knock|latch|lock|solenoid|kick/, 'Mini solenoid', ['A solenoid. Give it power and it snaps a pin out, like a tiny punch.'], 'Pico 2 W', 'it decides when to fire'],
+  [/vibrat|haptic|buzz in|rumble/, 'Vibration motor', ['A coin vibration motor, the buzz inside a phone.'], 'Pico 2 W', 'it turns the buzz on and off'],
+  [/distance|far|ultrasonic|range|close|near|wall|park/, 'US-100', ['The US-100. It pings sound off things and tells you how far away they are.'], 'Breadboard', 'four pins and you’re set'],
+  [/dark|light level|sunlight|daylight|bright out/, 'Photoresistors', ['Photoresistors. They tell you how bright the room is.'], 'LEDs 5 mm', 'a light that comes on in the dark'],
+  [/light|led|blink|glow|shine|lamp/, 'LEDs 5 mm', ['LEDs. Diffused, a few colours. Don’t forget a resistor.'], 'Breadboard', 'push them in there to try'],
+  [/speaker|audio|play sound|play music|voice out/, 'MAX98357A', ['The MAX98357A. It drives a small speaker from the Pico.'], 'Pico 2 W', 'it sends the sound'],
+  [/beep|buzz|alarm|tone|music|ring|noise|song/, 'Piezo buzzer', ['A piezo buzzer. Tiny, loud, and it can play a tune.'], 'Pushbuttons', 'press to beep is the classic first build'],
+  [/hear|mic|clap|loud|listen/, 'MAX4466', ['The mic board. It hears how loud the room is, so you can react to a clap.'], 'LEDs 5 mm', 'light that reacts to sound looks great'],
+  [/temp|hot|cold|humid|weather|warm/, 'AHT20', ['The AHT20. It reads temperature and humidity.'], 'Pico 2 W', 'you’ll need it to read the sensor'],
+  [/touch|capacitive|fruit|tap/, 'MPR121', ['The MPR121. Twelve touch pads, and anything metal or a banana can be a key.'], 'Alligator clips', 'clip them onto whatever you want to touch'],
+  [/door|magnet|open|closed|window/, 'Reed contact', ['A reed contact. It knows when a magnet is near, so it knows when a door opens.'], 'Pico 2 W', 'it watches the switch'],
+  [/limit|bump|end stop|endstop|hit|crash/, 'Microswitch', ['A roller microswitch. It clicks when something runs into it.'], 'Pico 2 W', 'it hears the click'],
+  [/pressure|squeeze|force|weigh|sit|step on/, 'Force sensor', ['A force sensor. Press harder and the reading goes up.'], 'Breadboard', 'try it there first'],
+  [/joystick|steer|direction|game|control/, 'Joystick', ['A joystick. Two axes and a click.'], 'Pico 2 W', 'it reads both directions'],
+  [/rotary|encoder|scroll|menu|endless/, 'Rotary encoder', ['A rotary encoder. It turns forever and counts clicks, with a push button too.'], 'Pico 2 W', 'it counts the clicks'],
+  [/knob|dial|adjust|volume|pot|twist/, 'Potentiometer', ['A potentiometer. Turn it and your code reads a number.'], 'LEDs 5 mm', 'knob plus LED is a dimmer in ten minutes'],
+  [/button|press|switch|click|trigger/, 'Pushbuttons', ['Pushbuttons. Press one and your code knows.'], 'Breadboard', 'they sit across the middle gap'],
+  [/brain|micro|wifi|pico|code|program|computer|arduino/, 'Pico 2 W', ['The Pico 2 W. It’s the little computer that runs your code, Wi-Fi too.'], 'Breadboard', 'it sits right on a breadboard'],
+  [/breadboard|prototype|test it|try it/, 'Breadboard', ['A breadboard. Push parts in, no soldering.'], 'Alligator clips', 'handy for quick connections'],
+  [/clip|alligator|wire|connect|jumper|cable/, 'Alligator clips', ['Alligator clips. Quick connections, no soldering.'], 'Breadboard', 'clip from there to your part'],
 ];
-const ABOUT = {
-  'SG92R servo': 'A little servo. Give it an angle and it goes there.', 'MG90D servo': 'The tough servo, metal gears. For when the blue one isn’t strong enough.',
-  'TT gearmotor': 'Yellow gearmotors. They spin wheels on most of the robot cars here.', 'Micro gearmotor': 'Tiny gearmotors. Small, strong, for tight spaces.',
-  'TB6612FNG': 'A motor driver. It sits between the Pico and two motors.', 'DRV8833': 'Another motor driver, a bit smaller.', 'ULN2003': 'The stepper’s driver board. They come as a pair.',
-  'PCA9685': 'A servo driver. Up to 16 servos from two wires.', 'Pico 2 W': 'The Pico 2 W. Most projects here start with one.',
-};
-const kOf = name => KNOW.find(k => k[1] === name);
-const descOf = b => ABOUT[b.name] || (kOf(b.name) ? kOf(b.name)[2][0] : `${b.name}. ${b.sub}.`);
+const ABOUT = {};
 const AMBIG = /\b(motor|move|moves|moving|turn|turns|rotate|motion)\b/;
 const SENSE = /^(sense|sensor|detect|measure)( something)?\.?$/;
 const TALK = [
@@ -741,10 +1491,10 @@ const TALK = [
   [/what can you|how does this|help|how do i/, ['Tell me what your project should do, like blink or beep, and I’ll light up the bin you need.'], ['Make it beep', 'Measure distance', 'Something that glows']],
   [/joke|funny|bored/, ['Why did the LED break up with the resistor? Too much resistance. …I’ll stick to parts.'], ['Okay, find me a part']],
   [/robot car|car/, ['A car! You’ll want two gearmotors for the wheels. Want a sensor so it doesn’t crash?'], ['Yes, add a sensor', 'Just the motors']],
-  [/plant/, ['Nice. A DHT11 can watch temperature and humidity, and a buzzer can yell when it’s dry.'], ['Show me the DHT11', 'Show me the buzzer']],
+  [/plant/, ['Nice. The AHT20 watches temperature and humidity, and a buzzer can yell when it’s too dry.'], ['Show me the AHT20', 'Show me the buzzer']],
   [/night light/, ['Cute. LEDs, plus a resistor each. Want a knob to dim it?'], ['Show me the LEDs', 'Add a knob']],
 ];
-const ROUTE = { 'Yes, add a sensor': 'distance', 'Just the motors': 'spin a wheel', 'Show me the DHT11': 'temperature', 'Show me the buzzer': 'beep', 'Show me the LEDs': 'light', 'Add a knob': 'knob', 'Okay, find me a part': 'what can you do' };
+const ROUTE = { 'Yes, add a sensor': 'distance', 'Just the motors': 'spin a wheel', 'Show me the AHT20': 'temperature', 'Show me the buzzer': 'beep', 'Show me the LEDs': 'light', 'Add a knob': 'knob', 'Okay, find me a part': 'what can you do' };
 
 // ================= a script: who says what, when; the TV states fall out of it =================
 const dur = L => Math.min(1.1, L.text.length * .016);
@@ -768,21 +1518,28 @@ const DEMO = () => { const T = [.2, 3.45, 5.4, 6.75]; return script([
 let lastPart = null;
 function answer(text) {
   const t = text.toLowerCase().replace(/[’']/g, '').trim();
+  const pf = FOLDERS.filter(f => f.p), isFree = p => p.state === 'idle' || (p.state === 'finished' && p.collected);
+  if (/\bfree\b|available|can i print/.test(t)) { const f = pf.filter(x => isFree(x.p)); if (f[0]) setTimeout(() => openFolder(f[0]), 900);
+    return { say: f.length ? `${f.map(x => x.p.name).join(' and ')} ${f.length > 1 ? 'are' : 'is'} free right now.` : 'None free right now. Ask me again soon.', chips: ['What needs a look?', 'What is printing?'] }; }
+  if (/needs? a look|error|wrong|broken|stuck/.test(t)) { const f = pf.filter(x => ['error', 'stopped', 'paused'].includes(x.p.state)); if (f[0]) setTimeout(() => openFolder(f[0]), 900);
+    return { say: f.length ? `${f.map(x => x.p.name).join(', ')}. ${f.length > 1 ? 'They need' : 'It needs'} a person.` : 'Nothing. Every printer is fine.', chips: ['Which printer is free?', 'What is printing?'] }; }
+  if (/printing|busy|running/.test(t)) { const f = pf.filter(x => x.p.state === 'printing'); if (f[0]) setTimeout(() => openFolder(f[0]), 900);
+    return { say: f.length ? `${f.map(x => `${x.p.name}, ${Math.round(x.p.percent || 0)}%`).join('; ')}.` : 'Nothing is printing right now.', chips: ['Which printer is free?', 'What needs a look?'] }; }
   if (ROUTE[text]) return answer(ROUTE[text]);
   if (/goes with|else do i need|go with|plug it into|need with|pair/.test(t) && lastPart) {
-    const k = kOf(lastPart.name), b = BIN(k[3]);
-    return { say: `Grab the ${b.name} too, ${k[4]}. ${litLine(b)}`, bin: b, chips: ['Something that beeps', 'Something that feels tilt'] };
+    const k = KNOW.find(k => k[1] === lastPart.name) || (lastPart.name === 'Breadboard' ? [0, 0, 0, 'Pico 2 W', 'it runs whatever you wire up'] : [0, 0, 0, 'Breadboard', 'try the wiring there first']), b = BIN(k[3]);
+    return { say: `Grab the ${b.name} too, ${k[4]}. ${litLine(b)}`, bin: b, chips: ['Something that beeps', 'Something you can touch'] };
   }
   const talk = TALK.find(([re], i) => i !== 3 && i !== 4 && re.test(t)); if (talk) return { say: pick(talk[1]), chips: talk[2] };
   if (SENSE.test(t)) return { say: 'Sense what, though? Distance, tilt, heat or sound?', chips: ['Distance', 'Tilt', 'Heat', 'Sound'] };
   const k = KNOW.find(k => k[0].test(t));
   if (!k) { const h = TALK.slice(3, 5).find(([re]) => re.test(t)); if (h) return { say: pick(h[1]), chips: h[2] }; }
-  if (!k && AMBIG.test(t)) return { say: 'Got it, it moves. Does it spin all the way around, like a wheel? Or turn to a spot and stop, like a flap?', chips: ['All the way around', 'To a spot and stop'] };
+  if (!k && AMBIG.test(t)) return { say: 'Got it, it moves. Does it spin all the way round, like a wheel? Or turn to a spot and stop, like a flap?', chips: ['All the way round', 'To a spot and stop'] };
   if (!k) return { say: pick(['Hmm, I don’t think I have that one. What should it do? Move, sense something, light up, make noise?', 'Not sure I’ve got that. Tell me what it should do and I’ll find something close.']), chips: ['Move something', 'Sense something', 'Light up', 'Make noise'] };
   const b = BIN(k[1]);
-  return { say: `${pick(k[2])} ${litLine(b)}`, bin: b, chips: ['What goes with it?', ...pick([['Something that beeps', 'Something that feels tilt'], ['Measure distance', 'Something that glows'], ['Spin a wheel', 'A knob to turn']])] };
+  return { say: `${pick(k[2])} ${litLine(b)}`, bin: b, chips: ['What goes with it?', ...pick([['Something that beeps', 'Something you can touch'], ['Measure distance', 'Something that glows'], ['Spin a wheel', 'A knob to turn']])] };
 }
-ROUTE['All the way around'] = 'spin around'; ROUTE['To a spot and stop'] = 'turn to an angle'; ROUTE['Move something'] = 'move'; ROUTE['Sense something'] = 'sense';
+ROUTE['All the way round'] = 'spin round'; ROUTE['To a spot and stop'] = 'turn to an angle'; ROUTE['Move something'] = 'move'; ROUTE['Sense something'] = 'sense';
 ROUTE['Light up'] = 'light'; ROUTE['Make noise'] = 'beep'; ROUTE['Distance'] = 'distance'; ROUTE['Tilt'] = 'tilt'; ROUTE['Heat'] = 'temperature'; ROUTE['Sound'] = 'hear';
 function askScript(text, you = true) {
   const r = answer(text), me = ['me', text, .05];
@@ -802,11 +1559,11 @@ const typed = (L, rt) => L.text.slice(0, Math.ceil(L.text.length * clamp01((rt -
 
 const short = t => { const f = t.split(/(?<=[.!?])\s/)[0]; return f.length > 58 ? f.slice(0, 56).replace(/\s\S*$/, '') + '…' : f; };
 // ================= the TV, in the Bot's own look =================
-let lastDraw = -1;
+let lastDraw = -1; const _gz = new THREE.Vector3(), GZ = { x: 0, y: 0 };
 const tvBg = sg.createRadialGradient(640, 330, 40, 640, 360, 760);
 tvBg.addColorStop(0, '#fbfbf9'); tvBg.addColorStop(1, '#eeeeea');
 function drawTV(rt, now) {
-  const q = Math.round(now * 24); if (q === lastDraw) return; lastDraw = q;
+  const q = Math.round(now * 30); if (q === lastDraw) return; lastDraw = q;
   const t = now, W = 1280, H = 720;
   sg.fillStyle = tvBg; sg.fillRect(0, 0, W, H);
   const win = (a, b) => ss(a, a + .25, rt) * (1 - ss(b - .2, b, rt));
@@ -819,7 +1576,9 @@ function drawTV(rt, now) {
   const bl = t % 3.1; const blink = bl > 2.95 ? Math.sin((bl - 2.95) / .15 * Math.PI) : 0;
   const s = 1 + listen * .05 * (1 + .25 * Math.sin(t * 9)) + .015 * Math.sin(t * 2.2);
   if (listen > 0) { sg.save(); sg.strokeStyle = '#7fae95'; for (let k = 0; k < 2; k++) { const p = ((t * .9 + k * .5) % 1); sg.lineWidth = 6 * (1 - p); sg.globalAlpha = listen * .5 * (1 - p); rr(640 - 125 - p * 50, 327 - 114 - p * 50, 250 + p * 100, 228 + p * 100, 90 + p * 30); sg.stroke(); } sg.restore(); }
-  face(640, 340, s, ex, ey, blink, think);
+  let gx = 0, gy = 0; if (GAZE.obj && performance.now() / 1000 < GAZE.until) { GAZE.obj.getWorldPosition(_gz); tv.worldToLocal(_gz); gx = THREE.MathUtils.clamp(_gz.x / 45, -1, 1) * 26; gy = THREE.MathUtils.clamp(-_gz.y / 22, -1, 1) * 16; }
+  GZ.x += (gx - GZ.x) * .18; GZ.y += (gy - GZ.y) * .18;
+  face(640, 340, s, ex + GZ.x, ey + GZ.y, blink, think);
   if (think > 0) for (let k = 0; k < 3; k++) { const a = .3 + .7 * Math.max(0, Math.sin(t * 7 - k * .8)); sg.fillStyle = `rgba(30,30,30,${a * think})`; sg.beginPath(); sg.arc(590 + k * 50, 560, 15, 0, 7); sg.fill(); }
   if (locate > 0 && PHOTOS[S.bin.name]) bubble({ name: S.bin.name, im: PHOTOS[S.bin.name], x: 1080, y: 170 }, spring(S.locateAt, .55, rt), ss(S.locateAt + .2, S.locateAt + .7, rt));
   screenTex.needsUpdate = true;
@@ -833,24 +1592,25 @@ function placeCamera(dt) {
   const k = 1 - Math.exp(-dt * 7);
   view.yaw += (view.yawT - view.yaw) * k; view.pitch += (view.pitchT - view.pitch) * k;
   _o.copy(base).sub(look); _sph.setFromVector3(_o); _sph.theta += view.yaw; _sph.phi = THREE.MathUtils.clamp(_sph.phi - view.pitch, .5, 1.5);
-  camera.position.copy(look).add(_o.setFromSpherical(_sph)); camera.lookAt(look); camera.updateMatrixWorld();
+  camera.position.copy(look).add(_o.setFromSpherical(_sph)); _lk.copy(look);
+  if (SV.e > 0) { siteView(); camera.position.lerp(_fp, SV.e); _lk.lerp(_fl, SV.e); }
+  if (CAMO.e > 0 && camera.aspect >= 1) { camera.position.lerp(_fp.copy(CAMT).add(_v3.set(0, 132, 112)), CAMO.e * CAMK.k); _lk.lerp(_fl.copy(CAMT).add(_v3.set(0, 14, -22)), CAMO.e * CAMK.k); }
+  camera.lookAt(_lk); camera.updateMatrixWorld();
 }
 
 // ================= the LED follows whatever the Bot found =================
 let aimed = null, ledLevel = 0, lastNow = clock();
 function updateLed(rt, dt, now) {
   const want = S.bin && S.locateAt != null && rt >= S.locateAt ? S.bin : null;
-  if (FIX != null) { if (want) aimLed(want); ledLevel = want ? ss(S.locateAt, S.locateAt + .6, rt) : 0; aimed = want; }
-  else if (aimed !== want) { ledLevel = Math.max(0, ledLevel - dt * 5); if (ledLevel === 0) { aimed = want; if (want) { aimLed(want); chime(); } } }
-  else if (aimed) ledLevel = Math.min(1, ledLevel + dt * 2.4);
-  setLed(ss(0, 1, ledLevel) * (1 + .06 * Math.sin(now * 3.2)));
+  if (aimed !== want) { aimed = want; if (want) { aimLed(want); if (FIX == null) chime(); } onLit?.(want); }
+  if (FIX != null) ledLevel = want ? ss(S.locateAt, S.locateAt + .6, rt) : 0;
 }
 
 // ================= drag to look around (bins do not answer taps) =================
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 const binOfObj = o => { while (o) { const b = bins.find(b => b.bin === o); if (b) return b; o = o.parent; } return null; };
 function pickBin(cx, cy) {
-  ptr.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
+  ptr.set(cx / cv.clientWidth * 2 - 1, -((cy - cv.offsetTop) / cv.clientHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
   const hit = ray.intersectObjects(bins.map(b => b.bin), true)[0]; return hit ? binOfObj(hit.object) : null;
 }
 // ================= the standee: a printed card in a birch slot, like DPI's "Mix and match". It says what Bot is, plays the demo, and holds the sound switch. =================
@@ -867,12 +1627,12 @@ function drawStandee() {
   g.clearRect(0, 0, W, H); g.fillStyle = '#f7f4ec'; g.beginPath(); g.roundRect(0, 0, W, H, 36); g.fill();
   for (let i = 0; i < 1400; i++) { g.fillStyle = i % 2 ? 'rgba(0,0,0,.025)' : 'rgba(255,255,255,.05)'; g.fillRect((i * 97.3) % W, (i * 53.7) % H, 2, 2); }
   g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-  g.fillStyle = GREY; g.font = `700 30px ${FONT}`; g.fillText('CAMP EDI  ·  PARTS HELPER', pad, 112);
+  g.fillStyle = GREY; g.font = `700 30px ${FONT}`; g.fillText('CAMP EDI  ·  AI PARTS HELPER', pad, 112);
   g.fillStyle = NAVY; g.font = `800 128px ${FONT}`; g.fillText('Meet Bot', pad - 4, 240);
   g.font = `500 44px ${FONT}`; let y = 320;
   for (const l of wrapText(g, 'A screen on the parts rack. Kids say what they want to build, and Bot lights up the bin with the right part.', inner)) { g.fillText(l, pad, y); y += 58; }
   y += 30;
-  ['Say what you’re building', 'Bot asks a quick question if it’s unclear', 'The right bin lights up'].forEach((t, i) => {
+  ['Say what you’re building', 'Bot asks back if it’s unclear', 'The right bin lights up'].forEach((t, i) => {
     g.fillStyle = NAVY; g.beginPath(); g.arc(pad + 30, y - 14, 30, 0, 7); g.fill();
     g.fillStyle = '#f7f4ec'; g.font = `800 34px ${FONT}`; g.textAlign = 'center'; g.fillText(String(i + 1), pad + 30, y - 2); g.textAlign = 'left';
     g.fillStyle = NAVY; g.font = `650 42px ${FONT}`; g.fillText(t, pad + 84, y); y += 82;
@@ -893,11 +1653,11 @@ function drawStandee() {
   g.fillStyle = '#fff'; g.beginPath(); g.arc(SOUND ? sx + sw - sh / 2 : sx + sh / 2, sy + sh / 2, sh / 2 - 8, 0, 7); g.fill();
   stdBtns.push({ id: 'sound', x: pad - 10, y: sy - 14, w: inner + 20, h: sh + 28 }); y += sh + 50;
   g.fillStyle = 'rgba(22,32,74,.14)'; g.fillRect(pad, y, inner, 3); y += 52;
-  g.fillStyle = GREY; g.font = `500 30px ${FONT}`; g.fillText('Sample demo with recorded voices.', pad, y);
+  g.fillStyle = GREY; g.font = `500 30px ${FONT}`; g.fillText('A sample chat. The voices are made with AI.', pad, y);
   stdTex.needsUpdate = true;
 }
 drawStandee();
-const standee = new THREE.Group(); scene.add(standee);
+const standee = new THREE.Group(); standee.visible = false;
 { const base = new THREE.Mesh(new RoundedBoxGeometry(STD.W + 2, 2.2, 5.2, 3, .5), plyM); base.position.y = 1.1; base.castShadow = base.receiveShadow = true; standee.add(base);
   const card = new THREE.Group(); card.position.set(0, 1.4, -.4); card.rotation.x = -.24; standee.add(card);
   const board = new THREE.Mesh(new RoundedBoxGeometry(STD.W, STD.H, .3, 3, .12), new THREE.MeshStandardMaterial({ color: '#efeadf', roughness: .9 }));
@@ -908,7 +1668,7 @@ function placeStandee(phone) {
   if (phone) { standee.position.set(-4, 0, 40); standee.rotation.y = 0; standee.scale.setScalar(1.15); }
   else { standee.position.set(-38, 0, -3); standee.rotation.y = .3; standee.scale.setScalar(1); }
 }
-function stdButtonAt(cx, cy) {
+function stdButtonAt(cx, cy) { return null;
   ptr.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
   const hit = ray.intersectObject(standee.userData.face)[0]; if (!hit?.uv) return null;
   const x = hit.uv.x * stdC.width, y = (1 - hit.uv.y) * stdC.height;
@@ -932,15 +1692,44 @@ function standeeButton(id) {
 
 let hover = null, drag = null;
 const cv = renderer.domElement; cv.style.touchAction = 'none';
-cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, moved: false, yaw: view.yawT, pitch: view.pitchT }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointerdown', e => { if (SV.b === 1) return; drag = { x: e.clientX, y: e.clientY, moved: false, yaw: view.yawT, pitch: view.pitchT }; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', e => {
   if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 5) drag.moved = true;
-    if (drag.moved) { view.yawT = THREE.MathUtils.clamp(drag.yaw - dx * .004, -.6, .6); view.pitchT = THREE.MathUtils.clamp(drag.pitch + dy * .003, -.12, .12); cv.style.cursor = 'grabbing'; return; } }
-  cv.style.cursor = stdButtonAt(e.clientX, e.clientY) ? 'pointer' : 'grab';
+    if (drag.moved) { view.yawT = THREE.MathUtils.clamp(drag.yaw - dx * .004, -.16, .16); view.pitchT = THREE.MathUtils.clamp(drag.pitch + dy * .003, -.12, .12); cv.style.cursor = 'grabbing'; return; } }
+  if (SV.b === 1) { cv.style.cursor = 'pointer'; return; }
+  hover = pickBin(e.clientX, e.clientY);
+  if (document.body.classList.contains('split')) { cv.style.cursor = hover ? 'pointer' : 'grab'; return; }
+  cv.style.cursor = hover || pickInside(e.clientX, e.clientY) || pickFolder(e.clientX, e.clientY) ? 'pointer' : 'grab';
 });
-cv.addEventListener('pointerup', e => { const tap = drag && !drag.moved; drag = null; cv.style.cursor = 'grab'; if (tap) { const b = stdButtonAt(e.clientX, e.clientY); if (b) standeeButton(b.id); } }); // the real Bot is spoken to, not tapped: bins don't answer clicks
+cv.addEventListener('pointerup', e => { if (SV.b === 1) return closeSite(); const tap = drag && !drag.moved; drag = null; cv.style.cursor = 'grab'; if (!tap) return;
+  if (document.body.classList.contains('split')) { const b = pickBin(e.clientX, e.clientY); if (b) findBin(b); return; } // split: only the drawers answer a tap
+  if (!pickBin(e.clientX, e.clientY) && pickSite(e.clientX, e.clientY)) return openSite();
+  const b = pickBin(e.clientX, e.clientY); if (b) return findBin(b);
+  const inside = pickInside(e.clientX, e.clientY);
+  if (inside?.printer) return openFolder(inside.printer);
+  if (inside?.drawer) { const bn = bins.find(b => b.n + 19 === inside.drawer); if (bn) return findBin(bn); }
+  const fo = pickFolder(e.clientX, e.clientY); if (fo) return openFolder(fo);
+  closeFolder(); });
+let onLit = null; // the search panel marks the lit drawer's row
+function findBin(b) {
+  FIND.b = b; FIND.at = clock(); GAZE.obj = b.bin; GAZE.until = performance.now() / 1000 + 4; lastPart = b;
+  const it = itemOf(b), full = it ? it.display_name.replace(/\s+[—-]\s+.*$/, '').replace(/\s*\(.*?\)/g, '') : b.name;
+  const say = it ? `Drawer ${binNo(b)}: ${full}. ${it.quantity} in it.` : `Drawer ${binNo(b)}: ${b.name}.`;
+  const talking = document.body.classList.contains('talking'); // picked from the search: the drawer lights and the search stays; in the chat the Bot also says it
+  const S1 = script(talking ? [['bot', say, .2, true]] : [], b, { chips: ['What goes with it?', ...START_CHIPS.slice(0, 2)], you: true }); if (!talking) S1.locateAt = 0; run(S1);
+}
 cv.addEventListener('pointerleave', () => { hover = null; });
-function popBins(dt) { const k = 1 - Math.exp(-dt * 12); for (const b of bins) { const tz = b === hover ? .9 : b === aimed ? .35 * ledLevel : 0; b.z += (tz - b.z) * k; b.bin.position.z = .2 + b.z; } }
+// The found drawer lifts off its louver, comes forward in a low arc and settles, about 2 s, easing out with no bounce; its light comes up on the same clock.
+function popBins(dt, now = 0) { const k = 1 - Math.exp(-dt * 12), br = 1 + .035 * Math.sin(now * 2.6);
+  for (const b of bins) { const on = b === aimed;
+    b.p = FIX != null ? (on ? ledLevel : 0) : on ? Math.min(1, b.p + dt / 2) : Math.max(0, b.p - dt / .7);
+    const e = 1 - (1 - b.p) ** 2, arc = Math.sin(Math.PI * b.p); /* the arc runs on plain progress, so it tops out at 1 s and settles over the full 2 s */ b.hz += ((b === hover ? .22 : 0) - b.hz) * k;
+    b.bin.position.set(b.x, b.h + LIFT.up * arc + LIFT.rest * e, BIN_Z + LIFT.out * e + b.hz); b.bin.rotation.x = LIFT.pitch * arc;
+    b.g = ss(0, .6, b.p); const g = b.g * br, r = b.rip;
+    b.mat.emissiveIntensity = GLOW.body * g; b.mat.color.lerpColors(PP_COLD, PP_WARM, b.g * .45);
+    b.dotMat.color.setRGB(.78 + GLOW.dot[0] * g + 6 * r, .79 + GLOW.dot[1] * g + 3.4 * r, .77 + GLOW.dot[2] * g + 1.2 * r); }
+  if (FIX == null) ledLevel = aimed ? aimed.g : 0; setLed(ledLevel * br);
+}
 
 // ================= ask box and quick asks =================
 const form = document.getElementById('dock'), input = document.getElementById('q');
@@ -969,10 +1758,10 @@ addEventListener('keydown', e => { if (e.key === 'Escape') location.assign('/');
 document.getElementById('live').addEventListener('click', () => { document.getElementById('chat').classList.add('open'); input.focus(); });
 form.addEventListener('submit', e => { e.preventDefault(); const v = input.value.trim(); if (!v) return; input.value = ''; askAI(v); });
 const chipBox = form.querySelector('.chips'); let chipsShown = null;
-const START_CHIPS = ['Something that turns a little', 'Spin a wheel', 'Make it beep', 'Measure distance'];
+const START_CHIPS = ['Find a distance sensor', 'I need a stepper motor', 'Something that glows'];
 function setChips(list) { if (chipsShown === list) return; chipsShown = list; chipBox.replaceChildren(...list.map((q, i) => { const c = document.createElement('button'); c.type = 'button'; c.textContent = q; c.style.animationDelay = i * 60 + 'ms'; c.onclick = () => askAI(q); return c; })); }
 setChips(START_CHIPS);
-const EX = ['Tell Bot what you’re building…', 'Try “something that glows”', 'Try “I’m making a plant alarm”', 'Try “hi”'];
+const EX = ['Ask for a part…', 'Try “something that glows”', 'Try “I need a stepper motor”', 'Try “a knob to turn”'];
 let exI = 0; setInterval(() => { if (document.activeElement !== input && !input.value) input.placeholder = EX[++exI % EX.length]; }, 3200);
 
 // ================= words on screen: the Bot from the TV, the student as subtitles =================
@@ -980,11 +1769,11 @@ const $ = id => document.getElementById(id);
 const tag = $('tag'), lead = $('lead');
 const [leadP, leadC, tagP, tagC] = [lead.querySelector('path'), lead.querySelector('circle'), lead.querySelector('path.t2'), lead.querySelector('circle.t2')];
 const _p = new THREE.Vector3();
-function toScreen(obj, local) { _p.copy(local); obj.localToWorld(_p); _p.project(camera); return [(_p.x * .5 + .5) * innerWidth, (-_p.y * .5 + .5) * innerHeight]; }
+function toScreen(obj, local) { _p.copy(local); obj.localToWorld(_p); _p.project(camera); return [(_p.x * .5 + .5) * cv.clientWidth, (-_p.y * .5 + .5) * cv.clientHeight]; }
 const logBox = $('log');
 let dotsEl = null, youNoted = false;
 function addMsg(cls, note) {
-  if (note) { const n = document.createElement('div'); n.className = 'note'; n.textContent = note; logBox.append(n); }
+  while (!document.body.classList.contains('split') && logBox.querySelectorAll('.m').length >= 4) logBox.firstElementChild.remove(); // the side panel scrolls, so it keeps the whole chat
   const m = document.createElement('div'); m.className = 'm ' + cls; logBox.append(m); return m;
 }
 const toBottom = () => { logBox.scrollTop = logBox.scrollHeight; };
@@ -995,12 +1784,12 @@ function drawLog(rt) {
     if (rt >= L.at && !S.logged.has(i)) { S.logged.add(i);
       if (dotsEl) { dotsEl.remove(); dotsEl = null; }
       let note = null;
-      if (i === 0 && !S.you) note = 'Demo';
+      if (i === 0 && !S.you) note = 'Sample chat · a student and the Bot';
       if (S.you && L.who === 'me' && !youNoted) { youNoted = true; note = 'Your turn'; }
       L.el = addMsg(L.who === 'bot' ? 'bot' : S.you ? 'me' : 'me student', note); moved = true; }
     if (L.el && !L.done) { const t = typed(L, rt); if (L.el.textContent !== t) { L.el.textContent = t; moved = true; }
       if (t.length === L.text.length) { L.done = true;
-        if (L.who === 'bot' && L.locate && S.bin) { const n = document.createElement('div'); n.className = 'lit'; n.textContent = `● Bin ${binNo(S.bin)} lit · ${S.bin.name}`; L.el.after(n); } } }
+         } }
   });
   const T = S.think.find(([a, b]) => rt >= a && rt < b), B = S.L.some(L => L.who === 'bot' && rt >= L.at && L.at >= (T?.[0] ?? 0));
   if (T && !B && !dotsEl) { dotsEl = addMsg('bot dots'); dotsEl.innerHTML = '<i></i><i></i><i></i>'; moved = true; }
@@ -1031,10 +1820,13 @@ function frame() {
   const now = clock(), dt = Math.min(.05, Math.max(0, now - lastNow)); lastNow = now;
   const rt = now - S.start;
   matU.uTime.value = now;
+  updateSite(now);
   placeCamera(FIX != null ? 1 : dt);
   drawTV(rt, now);
   updateLed(rt, dt, now);
-  popBins(FIX != null ? 1 : dt);
+  popBins(FIX != null ? 1 : dt, now);
+  updateStudio(dt, now);
+  updateFly(now);
   drawWords(rt);
   speak(rt);
 }
@@ -1051,16 +1843,27 @@ function chime() {
 }
 function fit() {
   const w = innerWidth, h = innerHeight, pr = renderer.getPixelRatio();
-  renderer.setSize(w, h); composer.setSize(w, h); gtao.setSize(Math.max(1, Math.round(w * pr * .5)), Math.max(1, Math.round(h * pr * .5)));
-  camera.aspect = w / h;
-  if (camera.aspect < 1) { camera.fov = 36; base.set(-4, 150, 200); look.set(-4, 8, 4); } // phone: rack above, standee in front of it
-  else { camera.fov = 30; base.set(-17, 80, 94); look.set(-17, 12, -12); } // shifted left so the standee and the rack share the frame
+  const it = document.getElementById('intro'), top = it ? Math.round(it.getBoundingClientRect().bottom) + 4 : 0; cv.style.top = `${top}px`;
+  const cw = w > 900 ? Math.round(w * .55) : w, ch = (w > 900 ? h : Math.round(h * .44)) - top; // split: the rack owns the left pane (phones: the top half)
+  renderer.setSize(cw, ch); composer.setSize(cw, ch); gtao.setSize(Math.max(1, Math.round(cw * pr * .5)), Math.max(1, Math.round(ch * pr * .5)));
+  camera.aspect = cw / ch;
+  if (camera.aspect < 1) { camera.fov = 46; base.set(8, 215, 120); look.set(8, 4, -22); card.position.set(-40, 0, -40); card.rotation.y = .1; rack.position.set(4, 0, 22); rack.scale.setScalar(1.9); rack.rotation.y = 0; } // phone: rack above, standee in front of it
+  else { camera.fov = 30; base.set(0, 156, 166); look.set(0, 21, -42); card.position.set(-80, 0, -80); card.rotation.y = .3; rack.position.set(-24, 0, 14); rack.scale.setScalar(1.9); rack.rotation.y = .1; } // the seven printers arc behind the rack and the Bot
   const P = w > 700 ? Math.min(380, w * .34) + 16 : 0; // chat panel width
-  camera.setViewOffset(w, h, P / 2, w > 700 ? h * .02 : h * .2, w, h);
+  // split: the rack alone, square on, filling its pane under the two tabs
+  rack.position.set(0, 0, 0); rack.rotation.y = RACK_YAW; rack.scale.setScalar(1.9);
+  camera.fov = 30; look.set(CAM.look[0], CAM.look[1] + (w > 900 ? 0 : 9), CAM.look[2]); { const d = THREE.MathUtils.clamp(CAM.d / camera.aspect * (w > 900 ? h / (ch + top) * Math.min(1.3, (ch + top) / ch) * .97 : 1), 118, 300); /* pulled back so the whole rack fits under the switch */ base.set(look.x + d * CAM.side, look.y + d * CAM.up, look.z + d * CAM.out); } // high enough that the mat fills the pane behind it (no sky)
+  camera.setViewOffset(cw, ch, 0, -ch * .03, cw, ch); sizeSite();
   placeStandee(w <= 700);
   placeCamera(1);
   camera.updateProjectionMatrix();
 }
+function sizeSite() { const pane = document.getElementById('spane'); if (!pane) return; const pw = pane.clientWidth, ph = pane.clientHeight; if (!pw) return;
+  /* Drawn at the pane's own width when it is wide enough: shrinking it with a transform split the site's tab shapes into
+     visible seams (Adi 2026-12-09, "lots of cuts"). A phone draws it 560 wide and uses zoom, which lays it out again at the
+     smaller size instead of resampling the picture. */
+  const LW = pw < 700 ? pw : Math.max(pw, 1000) /* below 1000 the studio site switches to its narrow layout, where its own lines collide */, k = pw / LW; siteFrame.style.width = `${LW}px`; siteFrame.style.transform = 'none'; siteFrame.style.zoom = k === 1 ? '' : String(k); siteFrame.style.height = `${ph / k}px`; }
+for (const o of [studio, card, standee, table, stand, pi, cableM]) o.visible = false; // split: no 3D bot, no printer boxes, no week card (Adi 2026-12-09)
 addEventListener('resize', fit); fit();
 Promise.all([...Object.values(PHOTOS).map(im => im.decode().catch(() => {})), document.fonts.load('500 30px Geist').catch(() => {})]).then(() => {
   // The key light's shadow picture (4096 px, blurred with 32 samples) is redrawn only when something that casts a shadow has
@@ -1068,9 +1871,66 @@ Promise.all([...Object.values(PHOTOS).map(im => im.decode().catch(() => {})), do
   // (It was redrawn every frame: the page ran at about 15 fps on a Retina Mac, 2026-11-28.) Pixel-identical by construction.
   renderer.shadowMap.autoUpdate = false;
   // (a running sum over every shadow caster's place, size, turn and visibility, walked each frame so parts added later count)
-  let shadowSig = NaN;
+  let shadowSig = NaN, shTick = 2;
   const sigOf = () => { let h = 0, n = 0; scene.traverseVisible(o => { if (!o.isMesh || !o.castShadow) return; n++; const e = o.matrixWorld.elements; for (let i = 0; i < 16; i++) h = (h * 1.000003 + e[i] * (i + 1) * n) % 1e9; }); return h + n * 1e9; };
-  renderer.setAnimationLoop(() => { frame(); scene.updateMatrixWorld(); const sig = sigOf(); if (sig !== shadowSig) { shadowSig = sig; renderer.shadowMap.needsUpdate = true; } composer.render(); if (soft) { renderer.domElement.style.visibility = ''; soft.remove(); soft = null; } });
+  renderer.setAnimationLoop(() => { frame(); if (SV.shown && SV.e > .999 && SV.drawn) return; SV.drawn = SV.shown; scene.updateMatrixWorld(); const sig = sigOf(); if (sig !== shadowSig && ++shTick % 3 === 0) { shadowSig = sig; renderer.shadowMap.needsUpdate = true; } /* while a drawer moves, its shadow is redrawn every third frame: the move is an inch, the redraw is the costly part */ composer.render(); if (soft) { renderer.domElement.style.visibility = ''; soft.remove(); soft = null; } });
+  // The story, played once when the page opens (Adi 2026-12-05): a studio member asks what is printing, then for a part, and it ends on the week.
+  // Any click or key from the visitor stops it and hands the desk over.
+  if (Q.has('story') && FIX == null) {
+    const T = []; let off = false; const at = (s, f) => T.push(setTimeout(() => { if (!off) f(); }, s * 1000));
+    const stop = e => { if (!e.isTrusted || off) return; off = true; T.forEach(clearTimeout); removeEventListener('pointerdown', stop, true); removeEventListener('keydown', stop, true); };
+    addEventListener('pointerdown', stop, true); addEventListener('keydown', stop, true);
+    const pf = FOLDERS.filter(f => f.p), pr = pf.find(f => f.p.name === 'Talos' && f.p.state === 'printing') || pf.find(f => f.p.state === 'printing') || pf[0];
+    const sb = bins.find(b => b.name === 'Geared stepper'), W7 = WEEK0 ? weekStats0(WEEK0) : null;
+    if (pr) { at(.9, () => run(script([['me', pr.p.state === 'printing' ? `What is ${pr.p.name} printing?` : `How is ${pr.p.name}?`, .05]], null, { you: true }))); at(1.9, () => openFolder(pr)); }
+    if (sb) { at(5.0, () => { closeFolder(); const it = itemOf(sb), full = it ? it.display_name.replace(/\s+[—-]\s+.*$/, '').replace(/\s*\(.*?\)/g, '') : sb.name;
+      lastPart = sb; run(script([['me', 'I need a stepper motor.', .05], ['bot', it ? `Drawer ${binNo(sb)}: ${full}. ${it.quantity} in it.` : `Drawer ${binNo(sb)}: ${sb.name}.`, 1.1, true]], sb, { chips: START_CHIPS.slice(0, 3), you: true })); }); }
+    if (W7) at(9.2, () => { CARDUP.t0 = clock() + .9; GAZE.obj = card; GAZE.until = performance.now() / 1000 + 5;
+      run(script([['me', 'How was the week?', .05], ['bot', `${W7.hours} hours of printing in 7 days. Finished prints waited ${W7.wait} hours for pickup. The slow part is pickup, not printing.`, 1.0]], null, { chips: START_CHIPS.slice(0, 3), you: true })); });
+  }
+  { // the search: every drawer in the rack, filtered as you type; picking one lights it and you stay here
+    const pick = $('pick'), pq = $('pq'), res = pick.querySelector('.res'), none = pick.querySelector('.none');
+    const nameOf = b => { const it = itemOf(b); return it ? it.display_name.replace(/\s+[—–-]\s+.*$/, '').replace(/\s*\(.*?\)/g, '') : b.name; };
+    const rows = new Map();
+    for (const b of bins) { const el = document.createElement('button'); el.type = 'button'; el.dataset.n = binNo(b); el.setAttribute('aria-pressed', 'false');
+      const no = document.createElement('b'), tx = document.createElement('span'), sm = document.createElement('small'); no.textContent = binNo(b); const subOf = x => { const nm = nameOf(x).toLowerCase(), ws = x.sub.toLowerCase().match(/[a-z0-9]{3,}/g) || []; return ws.length && ws.every(w => nm.includes(w.slice(0, 5))) ? '' : x.sub; }; b.subText = subOf(b); b.qty = itemOf(b) ? `${itemOf(b).quantity} in the drawer` : ''; sm.textContent = b.subText || b.qty || b.sub; /* every row carries one short line: its spec, or how many are in the drawer */ tx.append(nameOf(b), sm); el.append(no, tx);
+      el.onclick = () => findBin(b); rows.set(b, el); }
+    // the rack as studio.adidesign.org draws it: 6 x 4 cards, number, full name, a colour bar for the kind of part; a click lights that drawer on the left
+    const KIND = n => n >= 37 && n <= 39 ? '#6a1cf2' : (n <= 24 || n === 29 || n === 30) ? '#1ad1e5' : '#ff1f6b';
+    const cells = new Map(), grid = pick.querySelector('.grid');
+    for (const b of [...bins].sort((a, c) => a.n - c.n)) { const el = document.createElement('button'); el.type = 'button'; el.style.setProperty('--c', KIND(+binNo(b)));
+      const no = document.createElement('small'), nm = document.createElement('span'), sh = document.createElement('span'); no.textContent = binNo(b); nm.textContent = nameOf(b); sh.textContent = b.name.replace(/(Photo|Micro|Push|Bread|Potentio|MAX98|MAX44|Alli|gear)(?=[a-z0-9])/g, '$1\u00ad'); sh.className = 'sh'; el.append(no, nm, sh); /* the phone's small cards carry the short name */
+      el.setAttribute('aria-label', `Drawer ${binNo(b)}, ${nameOf(b)}`); el.onclick = () => findBin(b); cells.set(b, el); grid.append(el); }
+    { const dots = pick.querySelector('.prn .dots'), COL = { printing: '#4d8dff', error: '#ff3b30', finished: '#2fd16b', idle: '#f4efe2', offline: '#6d6a62' };
+      const paint = () => dots.replaceChildren(...PRINTERS.filter((x, i, A) => A.findIndex(y => y.p.alias === x.p.alias) === i).slice(0, 7).map(pr => { const st = pr.p.state || 'offline', i = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); i.setAttribute('viewBox', '0 0 34 34'); i.setAttribute('class', 'pi' + (st === 'printing' ? ' pulse' : '')); i.style.setProperty('--c', COL[st] || COL.idle); /* a small box printer: frame, glass door, gantry, nozzle, and its status lamp */ i.innerHTML = `<title>${pr.p.name}: ${st}</title><rect x='3' y='3' width='28' height='28' rx='6' fill='#2a2823'/><rect x='7' y='7' width='20' height='16' rx='3' fill='#4a463d'/><path d='M8 11h18' stroke='#8c8576' stroke-width='1.6'/><path d='M15 11h4v3l-2 2-2-2z' fill='#d9d1bf'/><rect x='10' y='19' width='14' height='2' rx='1' fill='#8c8576'/><rect class='lamp' x='9' y='25.5' width='16' height='2.6' rx='1.3'/>`; return i; }));
+      paint(); setInterval(paint, 15000);
+      $('toPrinters').onclick = () => document.querySelector('#tabs button[data-t="status"]').click(); }
+    const list = () => { const q = pq.value.trim().toLowerCase();
+      const hits = bins.filter(b => !q || binNo(b) === q || [b.name, b.sub, nameOf(b), 'drawer ' + binNo(b)].join(' ').toLowerCase().includes(q)).sort((a, b) => a.n - b.n);
+      none.hidden = hits.length > 0; res.replaceChildren(...hits.map(b => rows.get(b))); cells.forEach((el, b) => el.classList.toggle('dim', !!q && !hits.includes(b))); pick.classList.toggle('q', !!q); };
+    onLit = b => { rows.forEach((el, x) => { const on = x === b, it = itemOf(x); el.classList.toggle('on', on); el.setAttribute('aria-pressed', on); cells.get(x)?.classList.toggle('on', on);
+      el.querySelector('small').textContent = on && it && x.subText ? `${x.subText} · ${x.qty}` : x.subText || x.qty || x.sub; });
+      window.__lit = b ? binNo(b) : null; if (b) rows.get(b).scrollIntoView({ block: 'nearest' }); };
+    pq.addEventListener('input', list); pq.addEventListener('keydown', e => { if (e.key === 'Enter') res.querySelector('button')?.click(); e.stopPropagation(); }); list();
+    let greeted = false;
+    $('talkGo').onclick = () => { document.body.classList.add('talking');
+      if (!greeted) { greeted = true; const S1 = script([['bot', 'Hi, I\'m Bot. I know where every part in this rack is, and what each printer is doing. Ask me.', .3]], aimed, { chips: START_CHIPS.slice(0, 3) }); if (aimed) S1.locateAt = -1; run(S1); }
+      setTimeout(() => input.focus({ preventScroll: true }), 50); };
+    $('toSearch').onclick = () => { document.body.classList.remove('talking'); };
+  }
+  { // one switch for the two views: a radio group (arrow keys move it)
+    const pane = $('spane'), sopen = $('sopen'), tabs = [...document.querySelectorAll('#tabs button')];
+    pane.append(siteEl, $('pick'), $('chat'));
+    const setTab = (t, focus) => { document.body.classList.toggle('t-status', t === 'status'); document.body.classList.toggle('t-bot', t === 'bot');
+      tabs.forEach(b => { const on = b.dataset.t === t; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+      sopen.hidden = t !== 'status'; if (t === 'status') { loadSite(); sizeSite(); } };
+    tabs.forEach(b => b.onclick = () => setTab(b.dataset.t));
+    $('tabs').addEventListener('keydown', e => { const i = tabs.indexOf(document.activeElement), d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (i < 0 || !d) return;
+      e.preventDefault(); e.stopPropagation(); setTab(tabs[(i + d + tabs.length) % tabs.length].dataset.t, true); });
+    setTab(Q.get('tab') === 'status' ? 'status' : 'bot');
+    loadSite(); sizeSite(); // the live site loads behind the search, so the switch never opens on an empty pane
+  }
+  bloom.enabled = true; composer.render(); bloom.enabled = false; // the glow's shaders are built now, not on the first click
   window.__ready = true; window.__rack = () => bins.map(b => ({ bin: binNo(b), name: b.name, what: b.sub, where: where(b) }));
   window.__stdAt = id => { const b = stdBtns.find(b => b.id === id); return toScreen(standee.userData.face, new THREE.Vector3(((b.x + b.w / 2) / stdC.width - .5) * STD.W, (.5 - (b.y + b.h / 2) / stdC.height) * STD.H, 0)); };
   window.__binAt = name => { const b = bins.find(b => b.name === name); return toScreen(b.bin, new THREE.Vector3(0, .7, BIN_D)); };
