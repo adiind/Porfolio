@@ -278,7 +278,7 @@
   /* the right panel, Adi 2026-12-09: top = the studio site's rack (2 parts) + the list (1 part), then a big search, Talk to bot centred, the 7 printer lights */
   #pick{overflow:auto;justify-content:flex-start;gap:14px;padding:18px 20px 18px}
   #pick .mock{flex:none;display:flex;flex-direction:column;gap:8px;min-width:0}
-  #pick .grid{height:clamp(200px,calc(100vh - 520px),400px);display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr);gap:6px;padding:8px;border-radius:20px;background:#1b1a17;box-shadow:inset 0 0 0 4px #2a2823,0 10px 24px -12px rgba(0,0,0,.45)}
+  #pick .grid{height:clamp(200px,calc(100vh - 538px),400px);display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr);gap:6px;padding:8px;border-radius:20px;background:#1b1a17;box-shadow:inset 0 0 0 4px #2a2823,0 10px 24px -12px rgba(0,0,0,.45)}
   #pick .grid button{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;overflow:hidden;border:0;border-radius:9px;background:#f6efdf;padding:12px 7px 9px;text-align:left;cursor:pointer;color:#1d2230;font:550 13px/1.15 "Geist",system-ui,sans-serif;transition:opacity .25s,background .25s,box-shadow .35s,transform .25s}
   #pick .grid button:before{content:"";position:absolute;left:50%;top:5px;width:34%;height:3px;border-radius:3px;background:#2f2d28;transform:translateX(-50%)}
   #pick .grid button:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--c)}
@@ -332,7 +332,34 @@
     #intro h1{display:none}#intro p{display:none}
     body.split #intro #tabs button{padding:8px 10px}body.split #intro #tabs button small{display:none}body.split #intro #tabs button b{font-size:15px}
   }
+  /* 2026-12-12: no hard cut to the live studio. It loads behind the search, its still picture covers it while it starts up,
+     and the search fades away over it; the address bar sits over a fixed strip so the pane never changes size (Adi: "worst transition") */
+  body.split #side .win{position:relative;--sb:46px}
+  body.split #sbar{position:absolute;left:0;right:0;top:0;height:var(--sb);box-sizing:border-box;z-index:3;transition:opacity .3s,transform .3s}
+  body.split.t-bot #sbar{display:flex;opacity:0;transform:translateY(-8px);pointer-events:none}
+  body.split #site{display:block!important;top:var(--sb)!important;height:calc(100% - var(--sb))!important;z-index:0;background:#1b1b1b}
+  body.split #site:before{content:"Opening the live studio…";position:absolute;left:0;right:0;top:42%;text-align:center;font:500 17px "Geist",system-ui,sans-serif;color:#8d887c}
+  body.split #site iframe{opacity:0;transition:opacity .5s}body.split #site.ready iframe{opacity:1}
+  body.split #pick{display:flex;z-index:2;transition:opacity .3s,visibility .3s}
+  body.split:not(.t-bot) #pick,body.split.talking #pick{opacity:0;visibility:hidden;pointer-events:none}
+  body.split #chat{z-index:2}
+  /* Bot's own face: the live screen (eyes that look and blink) sits in the Talk button, and over the chat once you talk */
+  #pick .cta .bf.live{width:auto;height:auto;background:none;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px #18204f}
+  #pick .cta .bf.live:before,#pick .cta .bf.live:after{display:none}
+  body.split #bfh canvas,body.split #pick .cta .bf.live canvas{position:static}
+  #pick .cta .bf.live canvas{display:block;width:96px;height:54px}
+  #pick .cta:has(.bf.live){height:76px;padding:0 30px 0 11px;gap:16px}
+  #bfh{display:none}body.split.talking #bfh{display:flex;justify-content:center;padding:16px 14px 4px}
+  #bfh canvas{display:block;width:min(300px,60%);aspect-ratio:16/9;height:auto;border-radius:18px;box-shadow:0 0 0 2px #18204f,0 10px 24px -12px rgba(24,32,79,.5)}
+  @media (max-width:900px){ body.split #side .win{--sb:38px} #pick .cta .bf.live canvas{width:78px;height:44px} #pick .cta:has(.bf.live){height:62px} #bfh canvas{width:min(200px,50%)} body.split.talking #bfh{padding:8px 8px 0} }
 </style>
+<svg id="lead"><path fill="none" stroke="#fbf8f2" stroke-width="1.5" stroke-dasharray="3 4" opacity=".9"/><circle r="4" fill="#fbf8f2"/><path class="t2" fill="none" stroke="#fbf8f2" stroke-width="1.5" stroke-dasharray="3 4"/><circle class="t2" r="4" fill="#ffb066"/></svg>
+<div id="tag" class="ov" style="opacity:0"><small>Lit now</small><span></span></div>
+<a id="close" href="/" aria-label="Back to the mat">← Back<span> to the mat</span></a>
+<section id="intro"><h1>Bot</h1><p>A parts rack for the EDI makerspace. Every drawer has its own light: ask Bot for a part and its drawer lights up. The same screen shows the studio’s 3D printers.</p><div id="tabs" role="radiogroup" aria-label="View"><button type="button" role="radio" data-t="bot" aria-checked="true"><i></i><span><b>Find a part</b><small>Search it, and its drawer lights up</small></span></button><button type="button" role="radio" data-t="status" aria-checked="false" tabindex="-1"><i></i><span><b>Check the printers</b><small>The studio’s seven 3D printers, live</small></span></button></div></section>
+<button id="back" type="button">← Back to the studio</button>
+<main id="side"><div class="win"><div id="sbar"><a id="sopen" href="https://studio.adidesign.org" target="_blank" rel="noopener"><span class="lg">studio.adidesign.org</span><span class="sm">Open</span> ↗</a></div><div id="spane">
+<div id="site"><iframe title="EDI Studio, live" allow="autoplay" referrerpolicy="no-referrer"></iframe></div>
 <section id="pick" aria-label="Find a part">
   <div class="mock" role="group" aria-label="The parts rack, as the studio site shows it"><div class="grid"></div><div class="key"><span><i style="background:#ff1f6b"></i>Inputs &amp; sensing</span><span><i style="background:#1ad1e5"></i>Actuators &amp; outputs</span><span><i style="background:#6a1cf2"></i>Control &amp; prototyping</span></div></div>
   <div class="sec"><label class="srch"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="pq" type="search" placeholder="Stepper, LED, drawer 22" aria-label="Search the rack" autocomplete="off"></label></div>
@@ -340,16 +367,9 @@
   <div class="foot"><button class="cta" id="talkGo" type="button"><span class="bf" aria-hidden="true"></span>Talk to bot</button>
     <button class="prn" id="toPrinters" type="button"><span class="dots" aria-hidden="true"></span><span class="pt">or check out the printers →</span></button></div>
 </section>
-<svg id="lead"><path fill="none" stroke="#fbf8f2" stroke-width="1.5" stroke-dasharray="3 4" opacity=".9"/><circle r="4" fill="#fbf8f2"/><path class="t2" fill="none" stroke="#fbf8f2" stroke-width="1.5" stroke-dasharray="3 4"/><circle class="t2" r="4" fill="#ffb066"/></svg>
-<div id="tag" class="ov" style="opacity:0"><small>Lit now</small><span></span></div>
-<a id="close" href="/" aria-label="Back to the mat">← Back<span> to the mat</span></a>
-<section id="intro"><h1>Bot</h1><p>A parts rack for the EDI makerspace. Every drawer has its own light: ask Bot for a part and its drawer lights up. The same screen shows the studio’s 3D printers.</p><div id="tabs" role="radiogroup" aria-label="View"><button type="button" role="radio" data-t="bot" aria-checked="true"><i></i><span><b>Find a part</b><small>Search it, and its drawer lights up</small></span></button><button type="button" role="radio" data-t="status" aria-checked="false" tabindex="-1"><i></i><span><b>Check the printers</b><small>The studio’s seven 3D printers, live</small></span></button></div></section>
-<button id="back" type="button">← Back to the studio</button>
-<div id="site"><iframe title="EDI Studio, live" allow="autoplay" referrerpolicy="no-referrer"></iframe></div>
-<main id="side"><div class="win"><div id="sbar"><a id="sopen" href="https://studio.adidesign.org" target="_blank" rel="noopener" hidden><span class="lg">studio.adidesign.org</span><span class="sm">Open</span> ↗</a></div><div id="spane"></div></div></main>
-<div id="mctl"><button id="mplay" type="button">▶ Play the demo · 10 s</button><button id="msnd" type="button" aria-pressed="true">Sound on</button></div>
 <aside id="chat" class="open" aria-label="Chat with the Bot">
   <header class="sh"><button id="toSearch" type="button">← Back to search</button><span class="bw">bot</span></header>
+  <div id="bfh"></div>
   <div id="log" role="log" aria-live="polite"></div>
   <button id="live" type="button" hidden>Ask Bot <small>sample answers</small></button>
   <form id="dock" autocomplete="off">
@@ -357,6 +377,8 @@
     <div class="ask"><input id="q" placeholder="Ask the studio…" aria-label="Talk to the Bot"><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   </form>
 </aside>
+</div></div></main>
+<div id="mctl"><button id="mplay" type="button">▶ Play the demo · 10 s</button><button id="msnd" type="button" aria-pressed="true">Sound on</button></div>
 <a id="open" href="https://studio.adidesign.org" target="_blank" rel="noopener">Open the live studio ↗</a>
 <script type="module">
 import * as THREE from 'three';
@@ -1187,7 +1209,7 @@ function siteView() {
   _fp.copy(_fl).addScaledVector(_sn, D);
 }
 const siteEl = document.getElementById('site'), siteFrame = siteEl.querySelector('iframe');
-function loadSite() { if (siteFrame.src) return; siteFrame.addEventListener('load', () => { SV.loaded = true; }, { once: true }); siteFrame.src = 'https://studio.adidesign.org/'; }
+function loadSite() { if (siteFrame.src) return; siteFrame.addEventListener('load', () => { SV.loaded = true; setTimeout(() => siteEl.classList.add('ready'), 2600); /* the studio plays its own opening (static, title, folders); a plain dark pane with a line of text covers that */ }, { once: true }); siteFrame.src = 'https://studio.adidesign.org/'; }
 function openSite() { loadSite(); SV.a = SV.e; SV.b = 1; SV.t0 = clock(); GAZE.obj = scrS; GAZE.until = performance.now() / 1000 + 3; document.body.classList.add('insite'); }
 function closeSite() { SV.a = SV.e; SV.b = 0; SV.t0 = clock(); SV.shown = false; siteEl.classList.remove('on'); document.body.classList.remove('insite'); }
 document.getElementById('back').addEventListener('click', closeSite);
@@ -1858,7 +1880,7 @@ function fit() {
   placeCamera(1);
   camera.updateProjectionMatrix();
 }
-function sizeSite() { const pane = document.getElementById('spane'); if (!pane) return; const pw = pane.clientWidth, ph = pane.clientHeight; if (!pw) return;
+function sizeSite() { const pane = document.getElementById('spane'); if (!pane) return; const pw = pane.clientWidth, ph = siteEl.clientHeight || pane.clientHeight; if (!pw) return;
   /* Drawn at the pane's own width when it is wide enough: shrinking it with a transform split the site's tab shapes into
      visible seams (Adi 2026-12-09, "lots of cuts"). A phone draws it 560 wide and uses zoom, which lays it out again at the
      smaller size instead of resampling the picture. */
@@ -1916,14 +1938,16 @@ Promise.all([...Object.values(PHOTOS).map(im => im.decode().catch(() => {})), do
     $('talkGo').onclick = () => { document.body.classList.add('talking');
       if (!greeted) { greeted = true; const S1 = script([['bot', 'Hi, I\'m Bot. I know where every part in this rack is, and what each printer is doing. Ask me.', .3]], aimed, { chips: START_CHIPS.slice(0, 3) }); if (aimed) S1.locateAt = -1; run(S1); }
       setTimeout(() => input.focus({ preventScroll: true }), 50); };
-    $('toSearch').onclick = () => { document.body.classList.remove('talking'); };
+    $('toSearch').onclick = () => { document.body.classList.remove('talking'); placeFace(); };
+    const placeFace = () => { const talk = document.body.classList.contains('talking'), slot = talk ? $('bfh') : $('talkGo').querySelector('.bf'); slot.classList.add('live'); slot.append(SC); };
+    $('talkGo').addEventListener('click', placeFace); placeFace();
   }
   { // one switch for the two views: a radio group (arrow keys move it)
     const pane = $('spane'), sopen = $('sopen'), tabs = [...document.querySelectorAll('#tabs button')];
     pane.append(siteEl, $('pick'), $('chat'));
     const setTab = (t, focus) => { document.body.classList.toggle('t-status', t === 'status'); document.body.classList.toggle('t-bot', t === 'bot');
       tabs.forEach(b => { const on = b.dataset.t === t; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
-      sopen.hidden = t !== 'status'; if (t === 'status') { loadSite(); sizeSite(); } };
+      if (t === 'status') { loadSite(); sizeSite(); } };
     tabs.forEach(b => b.onclick = () => setTab(b.dataset.t));
     $('tabs').addEventListener('keydown', e => { const i = tabs.indexOf(document.activeElement), d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (i < 0 || !d) return;
       e.preventDefault(); e.stopPropagation(); setTab(tabs[(i + d + tabs.length) % tabs.length].dataset.t, true); });
