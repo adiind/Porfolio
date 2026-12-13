@@ -57,6 +57,8 @@
 
 ## Codex
 
+- 2026-12-13: Added the Muse book’s interactive 3D build at /work/muse/ using Adi’s October explainer geometry, recorded prompts, SDK screen and print photo. The wake interaction is a simulation. Added desktop and phone release coverage. Pinned Live check to Ubuntu 24.04 after Chromium dependency installation failed on 26.04.
+
 - 2026-11-29: Prepared permanent redirects for HTTP, www, and HTML URL variants in the portfolio Worker. Bot and Sound now use slashless URLs with matching canonicals and sitemap entries, and keep their existing asset directories. Production build and 172 tests passed. Local Wrangler checks covered all 28 sitemap pages across 220 URL cases, eight standalone aliases, and byte-for-byte delivery of 72 standalone assets. Direct Worker checks verified 55 HTTP apex targets independently of Wrangler’s local proxy. Cloudflare zone rule and production verification remain pending.
 
 - 2026-11-17: Added labeled AI-generated illustrations to Self, Snapdeal, Udaan and Schmooze cards on desktop and phone; production build and focused story checks passed.

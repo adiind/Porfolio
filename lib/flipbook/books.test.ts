@@ -27,8 +27,13 @@ describe('flip books', () => {
   it('points every link at a real case study', () => {
     for (const book of ALL_BOOKS) {
       const links = book.pages.filter((page) => page.cta).map((page) => page.cta!.href);
-      // Surya and Muse have no page of their own (Adi, 2026-11-17): no "Open" button anywhere in their books
-      if (book.slug === 'surya' || book.slug === 'muse') {
+      // The Muse cover links to the 3D build. The book remains readable on its own.
+      if (book.slug === 'muse') {
+        expect(book.link?.href).toBe('/work/muse/');
+        expect(existsSync(publicFile('/work/muse/index.html'))).toBe(true);
+        continue;
+      }
+      if (book.slug === 'surya') {
         expect(links).toEqual([]);
         expect(book.projectId).toBeUndefined();
         continue;
