@@ -814,6 +814,7 @@ const muse = (page: string) => `/images/flipbook/muse/${page}/still.webp`;
  * The idea-words are Adi's (2026-11-14). Story pages use his real files only; see lib/flipbook/live/museStory.ts.
  */
 export const MUSE_BOOK: FlipBook = {
+  link: { label: 'Build Muse in 3D', href: '/work/muse/' },
   slug: 'muse',
   title: 'Muse',
   client: 'Personal',

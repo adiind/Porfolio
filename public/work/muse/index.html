@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>How I gave Muse a body · Adi Agarwal</title>
+    <meta
+      name="description"
+      content="Build my desk companion from a bare display, an AI-generated character and a pile of printed parts."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./workshop.css" />
+    <script type="importmap">
+      { "imports": { "three": "/work/bot/vendor/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <main>
+      <div id="mat"></div>
+      <div id="stage">
+        <canvas aria-label="Muse in 3D. Drag horizontally to rotate."></canvas>
+        <div id="photos"></div>
+        <img
+          id="fallback"
+          alt="Muse, printed and assembled"
+          src="/images/flipbook/muse/parts/muse-real.webp"
+        />
+      </div>
+      <a class="back" href="/">← Back<span> to the mat</span></a>
+      <article aria-live="polite">
+        <h1>How I gave Muse a body.</h1>
+        <p>
+          I wanted Meta’s Muse to live on my desk. I had a touchscreen, a 3D
+          printer and a few AI agents to help me build it.
+        </p>
+        <blockquote hidden></blockquote>
+        <button id="action">Build Muse →</button>
+      </article>
+      <nav aria-label="Build sequence">
+        <button id="prev" aria-label="Previous step">←</button>
+        <div id="track"></div>
+        <button id="next" aria-label="Next step">→</button>
+      </nav>
+    </main>
+    <script type="module" src="./story.js"></script>
+  </body>
+</html>
