@@ -349,6 +349,20 @@
   #pick .cta:has(.bf.av){height:76px;padding:0 30px 0 14px;gap:14px}
   #bfh{display:none}body.split.talking #bfh{display:flex;justify-content:center;padding:18px 14px 0}
   @media (max-width:900px){ body.split #side .win{--sb:38px} #pick .cta:has(.bf.av){height:62px} body.split.talking #bfh{padding:8px 8px 0} }
+  /* "Not connected to live rack" switch: off, the word Not sits right beside the knob; on, the knob slides over and Not folds away */
+  .lrw{display:flex;flex-direction:column;gap:4px;margin:0 0 12px}
+  .lrt{align-self:flex-start;display:flex;align-items:center;gap:10px;border:0;background:none;padding:4px 2px;cursor:pointer;font:600 17px/1.2 "Geist",system-ui,sans-serif;color:#18204f}
+  .lrt .k{flex:none;position:relative;width:46px;height:26px;border-radius:13px;background:#d9d3c6;box-shadow:inset 0 0 0 2px #18204f;transition:background .25s}
+  .lrt .k:after{content:"";position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:50%;background:#18204f;transition:transform .3s cubic-bezier(.2,.8,.2,1),background .25s}
+  .lrt[aria-checked=true] .k{background:#2f9e5b}.lrt[aria-checked=true] .k:after{transform:translateX(20px);background:#fff}
+  .lrt .tx{white-space:nowrap}
+  .lrt .not{display:inline-block;vertical-align:bottom;max-width:3em;overflow:hidden;transition:max-width .3s cubic-bezier(.2,.8,.2,1),opacity .2s}
+  .lrt[aria-checked=true] .not{max-width:0;opacity:0}
+  .lrt .c1,.lrt[aria-checked=true] .c0{display:none}.lrt[aria-checked=true] .c1{display:inline}
+  .lrt:focus-visible{outline:3px solid rgba(255,160,70,.8);outline-offset:3px;border-radius:8px}
+  .lrm{margin:0;min-height:0;font:500 15px/1.35 "Geist",system-ui,sans-serif;color:#5d5a52}.lrm:empty{display:none}
+  .lrc{flex:none;padding:10px 18px 0}.lrc .lrw{margin:0}
+  #pick .sec{padding-top:16px}
 </style>
 <svg id="lead"><path fill="none" stroke="#fbf8f2" stroke-width="1.5" stroke-dasharray="3 4" opacity=".9"/><circle r="4" fill="#fbf8f2"/><path class="t2" fill="none" stroke="#fbf8f2" stroke-width="1.5" stroke-dasharray="3 4"/><circle class="t2" r="4" fill="#ffb066"/></svg>
 <div id="tag" class="ov" style="opacity:0"><small>Lit now</small><span></span></div>
@@ -359,7 +373,7 @@
 <div id="site"><iframe title="EDI Studio, live" allow="autoplay" referrerpolicy="no-referrer"></iframe></div>
 <section id="pick" aria-label="Find a part">
   <div class="mock" role="group" aria-label="The parts rack, as the studio site shows it"><div class="grid"></div><div class="key"><span><i style="background:#ff1f6b"></i>Inputs &amp; sensing</span><span><i style="background:#1ad1e5"></i>Actuators &amp; outputs</span><span><i style="background:#6a1cf2"></i>Control &amp; prototyping</span></div></div>
-  <div class="sec"><label class="srch"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="pq" type="search" placeholder="Stepper, LED, drawer 22" aria-label="Search the rack" autocomplete="off"></label></div>
+  <div class="sec"><div class="lrw"><button class="lrt" type="button" role="switch" aria-checked="false"><i class="k" aria-hidden="true"></i><span class="tx"><span class="not">Not&nbsp;</span><span class="c0">c</span><span class="c1">C</span>onnected to live rack</span></button><p class="lrm" aria-live="polite"></p></div><label class="srch"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="pq" type="search" placeholder="Stepper, LED, drawer 22" aria-label="Search the rack" autocomplete="off"></label></div>
   <div class="lst"><div class="res"></div><p class="none" hidden>No drawer in this rack matches that.</p></div>
   <div class="foot"><button class="cta" id="talkGo" type="button"><span class="bf av" aria-hidden="true"><agent-robot-avatar size="52" motion="auto" wake-on="manual"></agent-robot-avatar></span>Talk to bot</button>
     <button class="prn" id="toPrinters" type="button"><span class="dots" aria-hidden="true"></span><span class="pt">or check out the printers →</span></button></div>
@@ -367,6 +381,7 @@
 <aside id="chat" class="open" aria-label="Chat with the Bot">
   <header class="sh"><button id="toSearch" type="button">← Back to search</button><span class="bw">bot</span></header>
   <div id="bfh"><agent-robot-avatar id="botAv" size="132" motion="auto" wake-on="manual" aria-label="Bot"></agent-robot-avatar></div>
+  <div class="lrc"><div class="lrw"><button class="lrt" type="button" role="switch" aria-checked="false"><i class="k" aria-hidden="true"></i><span class="tx"><span class="not">Not&nbsp;</span><span class="c0">c</span><span class="c1">C</span>onnected to live rack</span></button><p class="lrm" aria-live="polite"></p></div></div>
   <div id="log" role="log" aria-live="polite"></div>
   <button id="live" type="button" hidden>Ask Bot <small>sample answers</small></button>
   <form id="dock" autocomplete="off">
@@ -1110,7 +1125,10 @@ const WEEK0 = await fetch(location.port ? '/live/standings' : 'data/standings.js
 const weekStats0 = w => { const P = w.printers.map(p => p.week); const sum = k => P.reduce((s, x) => s + (x[k] || 0), 0);
   const picks = P.filter(x => x.pickups && x.pickup_avg_min != null), wait = picks.reduce((s, x) => s + x.pickups * x.pickup_avg_min, 0) / Math.max(1, picks.reduce((s, x) => s + x.pickups, 0));
   return { hours: Math.round(sum('printing_h')), done: sum('finished'), wait: (wait / 60).toFixed(1), errors: sum('errors') }; };
-const CATALOG0 = await fetch('data/catalog.json').then(r => r.json()).then(d => d.catalog).catch(() => null);
+const STUDIO = new URLSearchParams(location.search).get('studio') && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? new URLSearchParams(location.search).get('studio') : 'https://studio.adidesign.org'; // ?studio= only for local testing
+const CATALOG_P = Promise.race([fetch(STUDIO + '/studio-api/catalog', { cache: 'no-store' }).then(r => r.json()).then(d => d.available && d.catalog?.bins ? d.catalog : Promise.reject()), new Promise((_, no) => setTimeout(no, 1500))]) // the rack's live parts list
+  .catch(() => fetch('data/catalog.json').then(r => r.json()).then(d => d.catalog)).catch(() => null); // the saved copy when the studio can't be reached
+const CATALOG0 = await CATALOG_P;
 const BOARD_ROWS = () => WEEK0 ? WEEK0.printers.map(p => ({ n: p.name, w: p.week })).sort((a, b) => b.w.printing_h - a.w.printing_h) : [];
 const BT = { top: FB.FH - 2.2, first: FB.FH - 5, step: 2.4 }; // where the table's rows sit on the Leaderboard cover (for clicks too)
 function drawBoardTable(x, PX, X, Y, ink) { // the site's Leaderboard: every printer's week, from the studio's state log
@@ -1382,7 +1400,7 @@ function updateStudio(dt, now) {
   { const t = now - FIND.at; for (const b of bins) b.rip = FIND.b && t < 1.6 ? Math.exp(-Math.pow(t * 6 - Math.hypot(b.row - FIND.b.row, b.col - FIND.b.col), 2) * 1.4) * (1 - t / 1.6) : 0; } // Find: a quick ripple runs out across the other drawers' pixels
 }
 
-const CATALOG = await fetch('data/catalog.json').then(r => r.json()).then(d => d.catalog).catch(() => null);
+const CATALOG = await CATALOG_P;
 const itemOf = b => CATALOG?.bins?.[`bin-${binNo0(b)}`]?.items?.[0] || null;
 
 // ---------------- light: the DPI scene's rig ----------------
@@ -1732,7 +1750,7 @@ cv.addEventListener('pointerup', e => { if (SV.b === 1) return closeSite(); cons
   closeFolder(); });
 let onLit = null; // the search panel marks the lit drawer's row
 function findBin(b) {
-  FIND.b = b; FIND.at = clock(); GAZE.obj = b.bin; GAZE.until = performance.now() / 1000 + 4; lastPart = b;
+  FIND.b = b; FIND.at = clock(); GAZE.obj = b.bin; GAZE.until = performance.now() / 1000 + 4; lastPart = b; realLight(b);
   const it = itemOf(b), full = it ? it.display_name.replace(/\s+[—-]\s+.*$/, '').replace(/\s*\(.*?\)/g, '') : b.name;
   const say = it ? `Drawer ${binNo(b)}: ${full}. ${it.quantity} in it.` : `Drawer ${binNo(b)}: ${b.name}.`;
   const talking = document.body.classList.contains('talking'); // picked from the search: the drawer lights and the search stays; in the chat the Bot also says it
@@ -1749,6 +1767,40 @@ function popBins(dt, now = 0) { const k = 1 - Math.exp(-dt * 12), br = 1 + .035 
     b.mat.emissiveIntensity = GLOW.body * g; b.mat.color.lerpColors(PP_COLD, PP_WARM, b.g * .45);
     b.dotMat.color.setRGB(.78 + GLOW.dot[0] * g + 6 * r, .79 + GLOW.dot[1] * g + 3.4 * r, .77 + GLOW.dot[2] * g + 1.2 * r); }
   if (FIX == null) ledLevel = aimed ? aimed.g : 0; setLed(ledLevel * br);
+}
+
+
+// ================= the live rack: "Connect to live rack" also lights the drawer on the real rack in the studio =================
+// The studio's Pi decides who may (adidesign.org only, one drawer, 10 s, a few seconds apart; anyone hammering it is ignored for an hour).
+// This page keeps to the same pace, so a normal visitor never meets those limits.
+const LR = { on: false, next: 0, busy: false, rest: false };
+const lrT = [...document.querySelectorAll('.lrt')], lrM = [...document.querySelectorAll('.lrm')];
+const lrSay = t => lrM.forEach(m => { m.textContent = t; });
+const lrSet = on => { LR.on = on; lrT.forEach(e => e.setAttribute('aria-checked', String(on))); };
+lrT.forEach(e => e.addEventListener('click', async () => {
+  if (LR.on) { lrSet(false); lrSay(''); return; }
+  if (LR.rest) { lrSay('The live rack is resting. Try again later.'); return; }
+  lrSay('Checking the rack in the studio…');
+  const up = await fetch(STUDIO + '/studio-api/catalog', { cache: 'no-store' }).then(r => r.json()).then(d => !!d.available && d.catalog?.endpoint_availability === 'online').catch(() => false);
+  if (!up) { lrSay('The live rack is offline right now. Drawers still light here.'); return; }
+  lrSet(true); lrSay('Pick a part: its drawer lights on the real rack too.');
+}));
+async function realLight(b) {
+  if (!LR.on || LR.busy) return;
+  const it = itemOf(b); if (!it) return;
+  const now = performance.now();
+  if (now < LR.next) { lrSay(`Drawer ${binNo(b)} is lit here. The real rack takes one part every few seconds.`); return; }
+  LR.busy = true; LR.next = now + 8000;
+  try {
+    const r = await fetch(STUDIO + '/studio-api/visitor/locate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ item_id: it.item_id }) });
+    const d = await r.json().catch(() => ({}));
+    if (d.lit) lrSay(`Drawer ${binNo(b)} is lit on the real rack in the studio, for ${d.seconds} s.`);
+    else if (d.reason === 'resting') { LR.rest = true; lrSet(false); lrSay('The live rack is resting. Try again later.'); }
+    else if (d.reason === 'busy' || d.reason === 'wait') { LR.next = now + Math.min(60, d.retry_after || 5) * 1000; lrSay('Someone else just lit the real rack. Try again in a few seconds.'); }
+    else if (d.reason === 'offline') { lrSet(false); lrSay('The live rack went offline. Drawers still light here.'); }
+    else lrSay(`Drawer ${binNo(b)} is lit here; the real rack didn’t take it.`);
+  } catch { lrSay(`Drawer ${binNo(b)} is lit here; the real rack didn’t answer.`); }
+  LR.busy = false;
 }
 
 // ================= ask box and quick asks =================
@@ -1768,7 +1820,7 @@ async function askAI(text) {
   if (!r) { const l = answer(text); r = { say: l.say, bin: l.bin?.name ?? null, chips: l.chips }; }
   HIST.push({ role: 'assistant', content: r.say });
   if (S !== S0) { addMsg('bot').textContent = r.say; return; } // they already asked something else: still keep it in the chat
-  const b = r.bin ? BIN(r.bin) : null; if (b) lastPart = b;
+  const b = r.bin ? BIN(r.bin) : null; if (b) { lastPart = b; realLight(b); }
   const at = Math.max(clock() - S0.start, S0.listen[0][1] + .25), L = { who: 'bot', text: r.say, at, locate: !!b };
   S0.think[0][1] = at; S0.L.push(L); S0.bin = b; S0.locateAt = b ? at + .15 : null; S0.chips = r.chips?.length ? r.chips : null; S0.end = at + dur(L); lastDraw = -1;
 }
