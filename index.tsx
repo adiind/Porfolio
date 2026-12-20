@@ -57,7 +57,9 @@ if (hiddenBook || noSuchPage) {
     // index.html may have started the dark room on a window that looked wide enough, but this browser cannot take the 3D
     // home (no WebGL 2): it gets the flat home (public/home-flat), as phones do
     clearDarkRoom();
-    window.location.replace('/home-flat/' + (window.location.hash === '#writings' ? '' : window.location.hash));
+    // the forward would otherwise make every visitor look as if they came from this site itself
+    try { sessionStorage.setItem('portfolio_arrival', document.referrer); } catch { /* storage blocked */ }
+    window.location.replace('/home-flat/' + window.location.search + (window.location.hash === '#writings' ? '' : window.location.hash));
   }
 }
 

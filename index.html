@@ -29,7 +29,7 @@
         : /^\/book(?:\/[a-z0-9-]+)?\/?$/i.test(p) ? 'book' : /^\/studio\/?$/.test(p) ? 'studio'
         : /^\/(work|experience)\/[A-Za-z0-9-]+\/?$/.test(p) ? 'branch' : 'none';
       // "/" or "/mat" in a phone-sized, narrow or tall window: the flat home (public/home-flat), before anything else loads
-      if (door === 'flat') { location.replace('/home-flat/' + (location.hash === '#writings' ? '' : location.hash)); return; }
+      if (door === 'flat') { try { sessionStorage.setItem('portfolio_arrival', document.referrer); } catch (e) {} location.replace('/home-flat/' + location.search + (location.hash === '#writings' ? '' : location.hash)); return; }
       // no such page (or one that went with the old home): the home
       if (door === 'none') { location.replace('/'); return; }
       window.__shipDoor = door;

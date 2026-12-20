@@ -200,6 +200,20 @@
     payload.portfolio_surface = detectSurface(p);
     payload.viewport_bucket = viewportBucket();
 
+    // "/" forwards phones to /home-flat/ and leaves the real referrer here (index.html): one use, then gone.
+    if (payload.portfolio_surface === 'home_flat') {
+      try {
+        var from = window.sessionStorage.getItem('portfolio_arrival');
+        window.sessionStorage.removeItem('portfolio_arrival');
+        if (from !== null) {
+          payload.$referrer = from || '$direct';
+          payload.$referring_domain = from ? new URL(from).host : '$direct';
+        }
+      } catch {
+        // storage blocked or a malformed referrer
+      }
+    }
+
     // Preserve UTM attribution params even when deep-link replaceState strips location.search
     if (q) {
       try {
