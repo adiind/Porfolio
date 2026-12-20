@@ -7,7 +7,7 @@
 <title>Bot · Adi Agarwal</title>
 <meta name="description" content="Bot, an AI parts helper for the Camp EDI electronics rack: a student says what they want to build and Bot lights up the bin with the right part.">
 <link rel="canonical" href="https://adidesign.org/work/bot">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='4' width='28' height='24' rx='8' fill='%230a0b10'/%3E%3Ccircle cx='11.5' cy='16' r='3.6' fill='%23fbf6ea'/%3E%3Ccircle cx='20.5' cy='16' r='3.6' fill='%23fbf6ea'/%3E%3C/svg%3E" type="image/svg+xml">
 <style>
   html,body{margin:0;height:100%;background:#1b62d4;overflow:hidden;font-family:"Geist","Inter",system-ui,sans-serif}
   canvas{display:block}
@@ -278,7 +278,7 @@
   /* the right panel, Adi 2026-12-09: top = the studio site's rack (2 parts) + the list (1 part), then a big search, Talk to bot centred, the 7 printer lights */
   #pick{overflow:auto;justify-content:flex-start;gap:14px;padding:18px 20px 18px}
   #pick .mock{flex:none;display:flex;flex-direction:column;gap:8px;min-width:0}
-  #pick .grid{height:clamp(200px,calc(100vh - 538px),400px);display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr);gap:6px;padding:8px;border-radius:20px;background:#1b1a17;box-shadow:inset 0 0 0 4px #2a2823,0 10px 24px -12px rgba(0,0,0,.45)}
+  #pick .grid{height:clamp(300px,calc(100vh - 538px),400px);display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr);gap:6px;padding:8px;border-radius:20px;background:#1b1a17;box-shadow:inset 0 0 0 4px #2a2823,0 10px 24px -12px rgba(0,0,0,.45)}
   #pick .grid button{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;overflow:hidden;border:0;border-radius:9px;background:#f6efdf;padding:12px 7px 9px;text-align:left;cursor:pointer;color:#1d2230;font:550 13px/1.15 "Geist",system-ui,sans-serif;transition:opacity .25s,background .25s,box-shadow .35s,transform .25s}
   #pick .grid button:before{content:"";position:absolute;left:50%;top:5px;width:34%;height:3px;border-radius:3px;background:#2f2d28;transform:translateX(-50%)}
   #pick .grid button:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--c)}
@@ -315,13 +315,24 @@
     #pick .prn{font-size:15px}#pick .prn .dots{gap:6px}#pick .prn .pi{width:30px;height:30px}
   }
 
+  /* a short window: the drawer names always fit, so the search and Talk to bot give up the height instead */
+  @media (min-width:901px) and (max-height:930px){
+    #pick{gap:10px;padding:14px 18px 10px}
+    #pick .grid button{padding:11px 7px 7px}
+    #pick .srch{height:54px}#pick .cta{height:48px;font-size:17px}#pick .foot{gap:4px}#pick .prn{padding:4px 14px}#pick .prn .pi{width:28px;height:28px}
+    #pick .lst{min-height:74px}
+  }
+  @media (min-width:901px) and (max-width:1240px){#pick .grid{gap:4px}#pick .grid button{padding-left:5px;padding-right:3px;font-size:11px;letter-spacing:-.01em}#pick .grid button small{font-size:11px}}
+  @media (min-width:901px) and (max-height:770px){#pick .prn .dots{display:none}#pick .lst{min-height:66px}#pick .mock{gap:6px}#pick{gap:8px;padding-top:12px}}
+  #pick .lst .res{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent);padding-bottom:26px}
+
   /* the switch lives on the left, above the rack, with what each side does (Adi 2026-12-09) */
   #intro{display:none}
   body.split.t-bot #sbar{display:none}
   body.split #intro{position:fixed;left:22px;top:70px;width:calc(var(--L) - 44px);z-index:8;display:block;color:#fbf6ea}
   #intro h1{margin:0;font:700 30px/1.1 "Geist",system-ui,sans-serif;letter-spacing:-.02em}
   #intro p{margin:6px 0 14px;max-width:60ch;font:450 17px/1.45 "Geist",system-ui,sans-serif;color:rgba(251,246,234,.92);text-shadow:0 1px 8px rgba(2,10,44,.35)}
-  body.split #intro #tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;background:rgba(251,246,234,.95);box-shadow:-5px 8px 18px -6px rgba(2,10,44,.5);border-radius:18px;padding:5px}
+  body.split #intro #tabs{display:grid;grid-template-columns:1fr 1fr;box-sizing:border-box;width:100%;background:rgba(251,246,234,.95);box-shadow:-5px 8px 18px -6px rgba(2,10,44,.5);border-radius:18px;padding:5px}
   body.split #intro #tabs:before{border-radius:14px;top:5px;bottom:5px;left:5px;width:calc(50% - 5px)}
   body.split #intro #tabs button{justify-content:flex-start;text-align:left;border-radius:14px;padding:11px 14px;gap:12px;white-space:normal}
   body.split #intro #tabs button span{display:flex;flex-direction:column;gap:2px}
@@ -330,7 +341,7 @@
   @media (max-width:900px){
     body.split #intro{left:10px;right:10px;width:auto;top:52px}
     #intro h1{display:none}#intro p{display:none}
-    body.split #intro #tabs button{padding:8px 10px}body.split #intro #tabs button small{display:none}body.split #intro #tabs button b{font-size:15px}
+    body.split #intro #tabs button{padding:8px 8px;gap:7px;white-space:nowrap}body.split #intro #tabs button small{display:none}body.split #intro #tabs button b{font-size:15px}
   }
   /* 2026-12-12: no hard cut to the live studio. It loads behind the search, its still picture covers it while it starts up,
      and the search fades away over it; the address bar sits over a fixed strip so the pane never changes size (Adi: "worst transition") */
@@ -360,11 +371,120 @@
   .lrt:focus-visible{outline:3px solid rgba(255,160,70,.8);outline-offset:3px;border-radius:8px}
   .lrc{flex:none;padding:10px 18px 0}.lrc .lrw{margin:0}
   #pick .sec{padding-top:16px}
+  .lrw,.lrc{display:none} /* the public page has no live-rack switch yet: the studio does not take visitors' requests, so it could only say "offline" (2026-12-19) */
+
+  /* Thin middle printer simulator (Check the printers tab): sits on the blue mat right beside the studio website */
+  #sim{display:none;position:fixed;left:calc(var(--L) - 216px);width:200px;top:var(--sim-top,258px);z-index:8;box-sizing:border-box;
+    padding:14px 13px 13px;border-radius:18px;background:rgba(251,246,234,.96);color:#18204f;
+    box-shadow:-5px 8px 18px -6px rgba(2,10,44,.52),0 0 0 1px rgba(24,32,79,.08);
+    font-family:"Geist",system-ui,sans-serif;
+    opacity:0;transform:translateY(12px);pointer-events:none;
+    transition:opacity .26s cubic-bezier(.2,.8,.2,1),transform .32s cubic-bezier(.2,.8,.2,1)}
+  body.split #sim{display:flex;flex-direction:column;gap:10px}
+  body.split.t-status #sim{opacity:1;transform:translateY(0);pointer-events:auto}
+  #sim .sim-h{margin:0;padding:0 2px;font:700 15px/1.1 "Geist",system-ui,sans-serif;color:#18204f}
+  #sim .sim-list{display:flex;flex-direction:column;gap:5px}
+  #sim .sim-btn{display:flex;align-items:center;gap:9px;width:100%;border:0;border-radius:12px;background:#ece5d6;color:#18204f;
+    padding:9px 11px;font:600 14px/1.2 "Geist",system-ui,sans-serif;text-align:left;cursor:pointer;
+    transition:background .18s,color .18s,transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+  #sim .sim-btn:hover,#sim .sim-btn:focus-visible{background:#e2dac7;outline:0;transform:translateY(-1px)}
+  #sim .sim-btn:focus-visible{outline:2px solid #ffb066;outline-offset:1px}
+  #sim .sim-btn .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px rgba(24,32,79,.1)}
+  #sim .sim-btn[aria-checked=true]{background:#18204f;color:#fbf6ea;box-shadow:0 4px 12px -4px rgba(2,10,44,.45)}
+  #sim .sim-btn[aria-checked=true] .dot{box-shadow:0 0 9px 1px var(--c)}
+  #sim .sim-prog-wrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .24s cubic-bezier(.2,.8,.2,1),opacity .2s,margin .24s cubic-bezier(.2,.8,.2,1)}
+  #sim .sim-prog-wrap>label{overflow:hidden;min-height:0}
+  #sim[data-state]:not([data-state="printing"]) .sim-prog-wrap{grid-template-rows:0fr;opacity:0;margin-top:-10px;pointer-events:none;visibility:hidden}
+  #sim[data-state]:not([data-state="printing"]) .sim-prog{padding-top:0;padding-bottom:0}
+  #sim .sim-prog{display:flex;flex-direction:column;gap:6px;padding:9px 10px 10px;border-radius:12px;background:#efe9db}
+  #sim .sim-prow{display:flex;justify-content:space-between;align-items:center;font:600 13px/1 "Geist",system-ui,sans-serif;color:#18204f}
+  #sim .sim-prow output{font-variant-numeric:tabular-nums;color:#c24b18}
+  #sim input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;
+    background:linear-gradient(to right,#ff5c24 0%,#ff5c24 var(--p,60%),#d8d0be var(--p,60%),#d8d0be 100%);outline:0;cursor:pointer}
+  #sim input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:17px;height:17px;border-radius:50%;
+    background:#18204f;border:2px solid #fbf6ea;box-shadow:0 2px 6px rgba(2,10,44,.38);cursor:pointer;transition:transform .16s}
+  #sim input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.12)}
+  #sim input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#18204f;border:2px solid #fbf6ea;cursor:pointer}
+  #sim .sim-note{margin:0;padding:0 2px;font:450 13.5px/1.38 "Geist",system-ui,sans-serif;color:#4a4e63}
+
+  @media (max-width:900px){
+    body.split.t-status #site{top:calc(var(--sb) + var(--sim-h, 88px))!important;height:calc(100% - var(--sb) - var(--sim-h, 88px))!important}
+    #sim{left:9px;right:9px;width:auto;top:calc(44vh + 46px);padding:8px 10px;border-radius:0;gap:7px;
+      background:#f3eee4;box-shadow:none;border-bottom:1px solid #e4ded2;transform:translateY(6px)}
+    #sim .sim-h,#sim .sim-note{display:none}
+    #sim .sim-list{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+    #sim .sim-btn{justify-content:center;padding:7px 4px;gap:5px;font-size:11.5px;line-height:1.15;border-radius:9px}
+    #sim .sim-btn .dot{width:7px;height:7px}
+    #sim .sim-prog{flex-direction:row;align-items:center;gap:10px;padding:6px 8px;border-radius:9px}
+    #sim .sim-prow{gap:6px;font-size:12px;flex:none}
+    #sim[data-state]:not([data-state="printing"]) .sim-prog-wrap{margin-top:-7px}
+  }
+  /* his own photographs of the real rack and printers, as prints lying on the mat beside the 3D ones (Adi 2026-12-19) */
+  #prints{position:fixed;z-index:7;left:0;top:0;width:0;height:0}
+  .print{position:absolute;display:block;margin:0;padding:calc(var(--w)*.026);border:0;border-radius:3px;background:#fbf6ea;width:var(--w);left:var(--x);top:var(--y);cursor:zoom-in;
+    box-shadow:-8px 12px 20px -7px rgba(2,10,44,.6),0 0 0 1px rgba(24,32,79,.07);transform:translateY(0) rotate(var(--r));opacity:0;visibility:hidden;
+    transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility 0s .2s}
+  .print img{display:block;width:100%;aspect-ratio:var(--ar);object-fit:cover;border-radius:1px;background:#c9c3b4}
+  body.split.t-bot .print[data-on=bot],body.split.t-status .print[data-on=status]{opacity:1;visibility:visible;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .16s}
+  body.split:not(.t-bot) .print[data-on=bot],body.split:not(.t-status) .print[data-on=status]{transform:translate(26px,34px) rotate(calc(var(--r) + 4deg))}
+  .print:hover,.print:focus-visible{transform:translateY(-6px) rotate(calc(var(--r)*.4)) scale(1.07)!important;box-shadow:-13px 22px 30px -9px rgba(2,10,44,.55);z-index:5;outline:0}
+  .print:focus-visible{outline:3px solid #ffb066;outline-offset:2px}
+  .print.up{opacity:0!important;visibility:hidden!important;transition:none!important}
+  #big{position:fixed;inset:0;z-index:60;display:none;place-items:center;cursor:zoom-out}#big.on{display:grid}
+  #big figure{margin:0;padding:12px;border-radius:5px;background:#fbf6ea;box-shadow:-26px 44px 80px -14px rgba(2,10,44,.75),0 0 0 1px rgba(24,32,79,.08);transform-origin:50% 50%;will-change:transform}
+  #big img{display:block;max-width:min(92vw,1500px);max-height:88vh;border-radius:2px}
+  #big button{position:absolute;top:50%;width:48px;height:48px;margin-top:-24px;border:0;border-radius:999px;background:#fbf6ea;color:#18204f;font:600 20px "Geist",system-ui,sans-serif;cursor:pointer;box-shadow:-5px 8px 18px -6px rgba(2,10,44,.6)}
+  #big button:hover,#big button:focus-visible{background:#18204f;color:#fbf6ea;outline:0}#big .pv{left:14px}#big .nx{right:14px}#big.one button{display:none}
+  /* the light's states sit in one row under the printer, so the photographs get the space beside it */
+  @media (min-width:901px){
+    body.split #sim{left:22px;width:calc(var(--L) - 44px);top:auto;bottom:var(--sim-b,130px);flex-direction:row;align-items:center;gap:8px;padding:6px;border-radius:16px}
+    #sim .sim-h{display:none}#sim .sim-list{flex-direction:row;flex:none;gap:4px}
+    #sim .sim-btn{width:auto;white-space:nowrap;padding:10px 12px;gap:8px;font-size:14px}#sim .sim-btn:hover{transform:none}
+    #sim .sim-prog-wrap{display:block;flex:1;min-width:0}#sim[data-state]:not([data-state="printing"]) .sim-prog-wrap{margin:0}
+    #sim .sim-prog,#sim[data-state]:not([data-state="printing"]) .sim-prog{flex-direction:row;align-items:center;gap:10px;padding:10px 12px}
+    #sim .sim-prow{flex:none;gap:6px}#sim .sim-prog input{flex:1;min-width:40px}
+  }
+  @media (min-width:901px) and (max-width:1240px){#sim .sim-btn{padding:9px 8px;gap:6px;font-size:13px}#sim .sim-prow>span{display:none}}
+  @media (prefers-reduced-motion:reduce){.print{transition:none}}
+  /* a short header, so the 3D gets the height */
+  @media (min-width:901px){
+    body.split #intro{top:66px}
+    #intro h1{position:absolute;left:184px;top:-48px;height:39px;line-height:39px;font-size:28px}
+    #intro .say{display:grid;margin:0 0 12px}#intro .say p{grid-area:1/1;margin:0;max-width:66ch;font-size:16.5px;line-height:1.4;align-self:end;visibility:hidden}
+    body.split.t-bot #intro p[data-on=bot],body.split.t-status #intro p[data-on=status]{visibility:visible}
+    body.split #intro #tabs{border-radius:15px;padding:4px}body.split #intro #tabs:before{border-radius:12px;top:4px;bottom:4px;left:4px;width:calc(50% - 4px)}
+    body.split #intro #tabs button{padding:8px 13px;border-radius:12px}body.split #intro #tabs button b{font-size:16px}
+    body.split #sim{padding:4px;border-radius:14px}#sim .sim-btn{padding:8px 11px;border-radius:10px}#sim .sim-prog,#sim[data-state]:not([data-state="printing"]) .sim-prog{padding:8px 11px;border-radius:10px}
+  }
+  @media (min-width:1320px){ /* wide enough: the sentence sits beside the name, so the header is one row shorter */
+    #intro .say{position:absolute;left:254px;right:0;top:-50px;height:43px;margin:0;align-items:center}#intro .say p{font-size:15.5px;line-height:1.35;align-self:center;max-width:none;text-wrap:balance}
+  }
 </style>
 <svg id="lead"><path fill="none" stroke="#fbf8f2" stroke-width="1.5" stroke-dasharray="3 4" opacity=".9"/><circle r="4" fill="#fbf8f2"/><path class="t2" fill="none" stroke="#fbf8f2" stroke-width="1.5" stroke-dasharray="3 4"/><circle class="t2" r="4" fill="#ffb066"/></svg>
 <div id="tag" class="ov" style="opacity:0"><small>Lit now</small><span></span></div>
 <a id="close" href="/" aria-label="Back to the mat">← Back<span> to the mat</span></a>
-<section id="intro"><h1>Bot</h1><p>A parts rack for the EDI makerspace. Every drawer has its own light: ask Bot for a part and its drawer lights up. The same screen shows the studio’s 3D printers.</p><div id="tabs" role="radiogroup" aria-label="View"><button type="button" role="radio" data-t="bot" aria-checked="true"><i></i><span><b>Find a part</b><small>Search it, and its drawer lights up</small></span></button><button type="button" role="radio" data-t="status" aria-checked="false" tabindex="-1"><i></i><span><b>Check the printers</b><small>The studio’s seven 3D printers, live</small></span></button></div></section>
+<section id="intro"><h1>Bot</h1><div class="say"><p data-on="bot">The EDI makerspace keeps 42 drawers of electronics. Ask Bot for a part and its drawer lights up.</p><p data-on="status">Every printer has a light on the wall. It fills up as the print goes, turns green when it’s ready to pick up, and red when it fails.</p></div><div id="tabs" role="radiogroup" aria-label="View"><button type="button" role="radio" data-t="bot" aria-checked="true"><i></i><span><b>Find a part</b></span></button><button type="button" role="radio" data-t="status" aria-checked="false" tabindex="-1"><i></i><span><b>Check the printers</b></span></button></div></section>
+<div id="prints">
+  <button class="print" data-on="bot" data-k="rack" type="button" style="--ar:3/2;--r:2.2deg"><img src="photos/rack.jpg" alt="The real parts rack: clear drawers on two metal boards behind the soldering bench"></button>
+  <button class="print" data-on="status" data-k="printers" type="button" style="--ar:3/2;--r:1.8deg"><img src="photos/printers.jpg" alt="The studio’s row of 3D printers, each with a glowing light on the wall above it"></button>
+  <button class="print" data-on="status" data-k="printer" type="button" style="--ar:2/3;--r:-3deg"><img src="photos/printer.jpg" alt="One printer and its wall light, the tube running down behind it"></button>
+  <button class="print" data-on="status" data-k="light" type="button" style="--ar:2/3;--r:4deg"><img src="photos/light.jpg" alt="The wall light up close: a black nozzle with a glowing tube"></button>
+</div>
+<div id="big" role="dialog" aria-modal="true" aria-label="Photograph"><figure><img alt=""></figure><button class="pv" type="button" aria-label="Previous photograph">←</button><button class="nx" type="button" aria-label="Next photograph">→</button></div>
+<aside id="sim" data-state="printing" aria-label="Printer wall light simulator">
+  <h2 class="sim-h">Wall light</h2>
+  <div class="sim-list" role="radiogroup" aria-label="Printer state">
+    <button class="sim-btn" type="button" role="radio" data-st="printing" aria-checked="true"><i class="dot" style="--c:#ff5c24" aria-hidden="true"></i><span>Printing</span></button>
+    <button class="sim-btn" type="button" role="radio" data-st="available" aria-checked="false" tabindex="-1"><i class="dot" style="--c:#8f8b80" aria-hidden="true"></i><span>Available</span></button>
+    <button class="sim-btn" type="button" role="radio" data-st="printed" aria-checked="false" tabindex="-1"><i class="dot" style="--c:#00ae42" aria-hidden="true"></i><span>Ready to pick up</span></button>
+    <button class="sim-btn" type="button" role="radio" data-st="failed" aria-checked="false" tabindex="-1"><i class="dot" style="--c:#ff2a1c" aria-hidden="true"></i><span>Failed</span></button>
+  </div>
+  <div class="sim-prog-wrap"><label class="sim-prog">
+    <span class="sim-prow"><span>Progress</span><output id="simPct">60%</output></span>
+    <input id="simRange" type="range" min="0" max="100" value="60" aria-label="Print progress" style="--p:60%">
+  </label></div>
+</aside>
+
 <button id="back" type="button">← Back to the studio</button>
 <main id="side"><div class="win"><div id="sbar"><a id="sopen" href="https://studio.adidesign.org" target="_blank" rel="noopener"><span class="lg">studio.adidesign.org</span><span class="sm">Open</span> ↗</a></div><div id="spane">
 <div id="site"><iframe title="EDI Studio, live" allow="autoplay" referrerpolicy="no-referrer"></iframe></div>
@@ -400,6 +520,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { buildPrinterPair } from './printer-lab/x2d.js';
 
 // Units: 1 = 1 inch. Bench top is y = 0. Wall is behind (-z). +z points at the person.
 const Q = new URLSearchParams(location.search);
@@ -1727,17 +1848,35 @@ function standeeButton(id) {
 }
 
 let hover = null, drag = null;
+let activeTab = 'bot';
+const pOrbit = { yaw: 0, pitch: 0, yawT: 0, pitchT: 0 };
 const cv = renderer.domElement; cv.style.touchAction = 'none';
-cv.addEventListener('pointerdown', e => { if (SV.b === 1) return; drag = { x: e.clientX, y: e.clientY, moved: false, yaw: view.yawT, pitch: view.pitchT }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointerdown', e => {
+  if (SV.b === 1) return;
+  const o = activeTab === 'status' ? pOrbit : view;
+  drag = { x: e.clientX, y: e.clientY, moved: false, yaw: o.yawT, pitch: o.pitchT, tab: activeTab };
+  cv.setPointerCapture(e.pointerId);
+});
 cv.addEventListener('pointermove', e => {
   if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 5) drag.moved = true;
-    if (drag.moved) { view.yawT = THREE.MathUtils.clamp(drag.yaw - dx * .004, -.16, .16); view.pitchT = THREE.MathUtils.clamp(drag.pitch + dy * .003, -.12, .12); cv.style.cursor = 'grabbing'; return; } }
+    if (drag.moved) {
+      if (drag.tab === 'status') {
+        pOrbit.yawT = THREE.MathUtils.clamp(drag.yaw - dx * .0045, -.42, .48);
+        pOrbit.pitchT = THREE.MathUtils.clamp(drag.pitch + dy * .0035, -.12, .22);
+      } else {
+        view.yawT = THREE.MathUtils.clamp(drag.yaw - dx * .004, -.16, .16);
+        view.pitchT = THREE.MathUtils.clamp(drag.pitch + dy * .003, -.12, .12);
+      }
+      cv.style.cursor = 'grabbing'; return;
+    } }
   if (SV.b === 1) { cv.style.cursor = 'pointer'; return; }
+  if (activeTab === 'status') { hover = null; cv.style.cursor = 'grab'; return; }
   hover = pickBin(e.clientX, e.clientY);
   if (document.body.classList.contains('split')) { cv.style.cursor = hover ? 'pointer' : 'grab'; return; }
   cv.style.cursor = hover || pickInside(e.clientX, e.clientY) || pickFolder(e.clientX, e.clientY) ? 'pointer' : 'grab';
 });
 cv.addEventListener('pointerup', e => { if (SV.b === 1) return closeSite(); const tap = drag && !drag.moved; drag = null; cv.style.cursor = 'grab'; if (!tap) return;
+  if (activeTab === 'status') return;
   if (document.body.classList.contains('split')) { const b = pickBin(e.clientX, e.clientY); if (b) findBin(b); return; } // split: only the drawers answer a tap
   if (!pickBin(e.clientX, e.clientY) && pickSite(e.clientX, e.clientY)) return openSite();
   const b = pickBin(e.clientX, e.clientY); if (b) return findBin(b);
@@ -1911,31 +2050,153 @@ function chime() {
     g.gain.setValueAtTime(0, now + d); g.gain.linearRampToValueAtTime(.12, now + d + .01); g.gain.exponentialRampToValueAtTime(.0001, now + d + 1.2);
     o.connect(g).connect(actx.destination); o.start(now + d); o.stop(now + d + 1.3); });
 }
+// ================= printer-lab scene (Bambu Lab X2D + angled hotend wall light, 1 unit = 1 cm) =================
+// Mounted in its own THREE.Scene sharing the same WebGLRenderer & RoomEnvironment so the cm-scale analytical
+// wall-wash shader, soft comb shadows, and subtle 0.06 bloom match printer-lab/index.html with zero double render cost.
+const printerScene = new THREE.Scene();
+printerScene.background = new THREE.Color('#1b62d4');
+printerScene.environment = scene.environment;
+printerScene.environmentIntensity = 0.45;
+const printerCamera = new THREE.PerspectiveCamera(27, 1, 2, 6000);
+const pMatU = { uTime: { value: 0 }, uCell: { value: 0.08 } };
+const pGround = new THREE.Mesh(new THREE.PlaneGeometry(8000, 8000), new THREE.ShaderMaterial({
+  uniforms: pMatU,
+  vertexShader: `varying vec2 vP; void main(){ vec4 w = modelMatrix*vec4(position,1.); vP = (w.xz - vec2(-12., -36.)) / 150. + vec2(0., .2); gl_Position = projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: ground.material.fragmentShader,
+}));
+pGround.rotation.x = -Math.PI / 2;
+pGround.receiveShadow = false;
+printerScene.add(pGround);
+const pCatcher = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), new THREE.ShadowMaterial({ color: '#02092c', opacity: 0.55 }));
+pCatcher.rotation.x = -Math.PI / 2;
+pCatcher.position.y = 0.04;
+pCatcher.receiveShadow = true;
+printerScene.add(pCatcher);
+printerScene.add(new THREE.HemisphereLight('#ffffff', '#8aa6ee', 1.1));
+const pKey = new THREE.DirectionalLight('#fff4e2', 1.8);
+pKey.position.set(150, 175, 115);
+pKey.target.position.set(-4, 60, -14);
+pKey.castShadow = true;
+pKey.shadow.mapSize.set(2048, 2048);
+Object.assign(pKey.shadow.camera, { left: -90, right: 90, top: 150, bottom: -60, near: 40, far: 580 });
+pKey.shadow.radius = 2.6;
+pKey.shadow.blurSamples = 10;
+pKey.shadow.bias = -0.00035;
+pKey.shadow.normalBias = 0.05;
+printerScene.add(pKey, pKey.target);
+const pRim = new THREE.DirectionalLight('#cfe0ff', 0.52);
+pRim.position.set(-180, 130, -130);
+printerScene.add(pRim);
+
+const printerPair = buildPrinterPair(THREE, { RoundedBoxGeometry });
+printerScene.add(printerPair.group);
+const pRt = new THREE.WebGLRenderTarget(1, 1, { samples: 2, type: THREE.HalfFloatType });
+const printerComposer = new EffectComposer(renderer, pRt);
+printerComposer.addPass(new RenderPass(printerScene, printerCamera));
+const pBloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.06, 0.4, 2.6);
+printerComposer.addPass(pBloom);
+printerComposer.addPass(new OutputPass());
+
+const pLook = new THREE.Vector3(14, 72, -16), pBase = new THREE.Vector3(-108, 198, 308);
+const _pOff = new THREE.Vector3(), _pSph = new THREE.Spherical();
+let pState = 'printing', pProg = 0.6, pShadowDirty = true, pShTick = 0, pEnterAt = -9;
+function placePrinterCamera(dt, now = 0) {
+  const k = 1 - Math.exp(-dt * 8);
+  pOrbit.yaw += (pOrbit.yawT - pOrbit.yaw) * k;
+  pOrbit.pitch += (pOrbit.pitchT - pOrbit.pitch) * k;
+  _pOff.copy(pBase).sub(pLook);
+  _pSph.setFromVector3(_pOff);
+  _pSph.theta += pOrbit.yaw;
+  _pSph.phi = THREE.MathUtils.clamp(_pSph.phi - pOrbit.pitch, 0.72, 1.32);
+  printerCamera.position.copy(pLook).add(_pOff.setFromSpherical(_pSph));
+  printerCamera.lookAt(pLook);
+  printerCamera.updateMatrixWorld();
+  // Fast ease-out lift when entering the printers tab (no bounce, no blank frame)
+  const u = clamp01((now - pEnterAt) / .38);
+  const lift = 1 - (1 - u) ** 3;
+  printerPair.group.position.y = (1 - lift) * -3.5;
+}
+
 function fit() {
   const w = innerWidth, h = innerHeight, pr = renderer.getPixelRatio();
+  const isPhone = w <= 900;
   const it = document.getElementById('intro'), top = it ? Math.round(it.getBoundingClientRect().bottom) + 4 : 0; cv.style.top = `${top}px`;
-  const cw = w > 900 ? Math.round(w * .55) : w, ch = (w > 900 ? h : Math.round(h * .44)) - top; // split: the rack owns the left pane (phones: the top half)
-  renderer.setSize(cw, ch); composer.setSize(cw, ch); gtao.setSize(Math.max(1, Math.round(cw * pr * .5)), Math.max(1, Math.round(ch * pr * .5)));
+  const cw = !isPhone ? Math.round(w * .55) : w, ch = (!isPhone ? h : Math.round(h * .44)) - top; // split: the 3D scene owns the left pane (phones: the top half)
+  renderer.setSize(cw, ch); composer.setSize(cw, ch); printerComposer.setSize(cw, ch);
+  gtao.setSize(Math.max(1, Math.round(cw * pr * .5)), Math.max(1, Math.round(ch * pr * .5)));
+  const stH = 0, stVis = false; // no card under the 3D any more: it gets the whole mat (Adi 2026-12-19)
+  // the photographs: a column on the right of the pane (a narrow one on phones), the 3D thing gets the rest
+  const simB = isPhone ? 0 : 14, simEl0 = document.getElementById('sim'), barH = isPhone ? 0 : (simEl0?.offsetHeight || 54) + 12;
+  document.documentElement.style.setProperty('--sim-b', `${simB}px`);
+  const colW = Math.round(isPhone ? cw * .27 : cw * .21);
+  {
+    const put = (k, x, y, pw) => { const e = document.querySelector(`.print[data-k=${k}]`); e.style.setProperty('--x', `${Math.round(x)}px`); e.style.setProperty('--y', `${Math.round(y)}px`); e.style.setProperty('--w', `${Math.round(pw)}px`); };
+    const m = isPhone ? 10 : 24, right = cw - m, bw = colW - m;
+    const hR = ch - (isPhone ? 0 : stVis ? stH : 0), wR = Math.min(bw, hR * .95), rW = Math.min(cw * .36, ch * .325);
+    isPhone ? put('rack', right - wR, top + (hR - wR * .68) / 2, wR) : put('rack', right - rW, top + ch - rW * .69 - 18, rW); // wide: in the empty corner below the rack's raised end, so the rack gets the full width
+    const hS = ch - (isPhone ? 0 : simB + barH) - (isPhone ? 14 : 22), W = Math.min(cw * (isPhone ? .39 : .36), hS / 1.5), y0 = top + (isPhone ? 7 : 12) + Math.max(0, (hS - W * 1.48) / 2), x0 = right - W;
+    put('printers', x0, y0, W); put('printer', x0 - W * .01, y0 + W * .64, W * .54); put('light', x0 + W * .55, y0 + W * .73, W * .46);
+  }
   camera.aspect = cw / ch;
-  if (camera.aspect < 1) { camera.fov = 46; base.set(8, 215, 120); look.set(8, 4, -22); card.position.set(-40, 0, -40); card.rotation.y = .1; rack.position.set(4, 0, 22); rack.scale.setScalar(1.9); rack.rotation.y = 0; } // phone: rack above, standee in front of it
-  else { camera.fov = 30; base.set(0, 156, 166); look.set(0, 21, -42); card.position.set(-80, 0, -80); card.rotation.y = .3; rack.position.set(-24, 0, 14); rack.scale.setScalar(1.9); rack.rotation.y = .1; } // the seven printers arc behind the rack and the Bot
-  const P = w > 700 ? Math.min(380, w * .34) + 16 : 0; // chat panel width
-  // split: the rack alone, square on, filling its pane under the two tabs
+  if (camera.aspect < 1) { camera.fov = 46; base.set(8, 215, 120); look.set(8, 4, -22); card.position.set(-40, 0, -40); card.rotation.y = .1; rack.position.set(4, 0, 22); rack.scale.setScalar(1.9); rack.rotation.y = 0; }
+  else { camera.fov = 30; base.set(0, 156, 166); look.set(0, 21, -42); card.position.set(-80, 0, -80); card.rotation.y = .3; rack.position.set(-24, 0, 14); rack.scale.setScalar(1.9); rack.rotation.y = .1; }
+  // split: the rack alone, square on, filling its pane under the two tabs and above the story card
   rack.position.set(0, 0, 0); rack.rotation.y = RACK_YAW; rack.scale.setScalar(1.9);
-  camera.fov = 30; look.set(CAM.look[0], CAM.look[1] + (w > 900 ? 0 : 9), CAM.look[2]); { const d = THREE.MathUtils.clamp(CAM.d / camera.aspect * (w > 900 ? h / (ch + top) * Math.min(1.3, (ch + top) / ch) * .97 : 1), 118, 300); /* pulled back so the whole rack fits under the switch */ base.set(look.x + d * CAM.side, look.y + d * CAM.up, look.z + d * CAM.out); } // high enough that the mat fills the pane behind it (no sky)
-  camera.setViewOffset(cw, ch, 0, -ch * .03, cw, ch); sizeSite();
+  camera.fov = 30; look.set(CAM.look[0], CAM.look[1] + (!isPhone ? 0 : 9), CAM.look[2]);
+  {
+    const availH = Math.max(240, ch - stH);
+    const scaleForStory = !isPhone && stH ? Math.min(1.42, ch / availH * .94) : 1;
+    const d = THREE.MathUtils.clamp(CAM.d / (isPhone ? camera.aspect : Math.min(camera.aspect, 1.2)) * (!isPhone ? h / (ch + top) * Math.min(1.3, (ch + top) / ch) * .97 * scaleForStory * .89 : 1.26), 118, 460);
+    base.set(look.x + d * CAM.side, look.y + d * CAM.up, look.z + d * CAM.out);
+  }
+  camera.setViewOffset(cw, ch, isPhone ? colW * .5 : cw * .004, !isPhone ? -ch * .08 : -ch * .03, cw, ch);
+
+  // Printer camera: 20 deg down on the continuous blue cutting mat (zero horizon), framed cleanly beside #sim and above #story
+  printerCamera.aspect = cw / ch;
+  if (isPhone) {
+    printerCamera.fov = 30;
+    pLook.set(12, 66, -16);
+    pBase.set(-92, 177, 268);
+    printerCamera.setViewOffset(cw, ch, cw * .18, 0, cw, ch);
+    const simEl = document.getElementById('sim');
+    if (simEl) {
+      const sh = pState === 'printing' ? 92 : 52;
+      document.documentElement.style.setProperty('--sim-h', `${sh}px`);
+    }
+  } else {
+    const simW = cw * .34, botH = simB + barH;
+    const availW = Math.max(320, cw - simW), availH = Math.max(280, ch - botH);
+    const needH = 168, needW = 128;
+    const fovRad = THREE.MathUtils.degToRad(26);
+    const dH = (needH / 2) / Math.tan(fovRad / 2) * (ch / availH);
+    const dW = (needW / 2) / (Math.tan(fovRad / 2) * printerCamera.aspect) * (cw / availW);
+    const dist = THREE.MathUtils.clamp(Math.max(dH, dW) * 1.04, 300, 760);
+    printerCamera.fov = 26;
+    pLook.set(14, 68, -16); // the wall's bare top edge may run out of the picture: the printer and lamp get that room
+    // ~20 deg downward pitch and -20 deg three-quarter yaw: full blue mat edge to edge, crisp decal & door interior
+    const yaw = -0.34, pitch = 0.35;
+    pBase.set(
+      pLook.x + Math.sin(yaw) * Math.cos(pitch) * dist,
+      pLook.y + Math.sin(pitch) * dist,
+      pLook.z + Math.cos(yaw) * Math.cos(pitch) * dist
+    );
+    printerCamera.setViewOffset(cw, ch, cw * .145, botH * .5, cw, ch);
+  }
+  sizeSite();
   placeStandee(w <= 700);
   placeCamera(1);
+  placePrinterCamera(1, clock());
   camera.updateProjectionMatrix();
+  printerCamera.updateProjectionMatrix();
 }
 function sizeSite() { const pane = document.getElementById('spane'); if (!pane) return; const pw = pane.clientWidth, ph = siteEl.clientHeight || pane.clientHeight; if (!pw) return;
   /* Drawn at the pane's own width when it is wide enough: shrinking it with a transform split the site's tab shapes into
      visible seams (Adi 2026-12-09, "lots of cuts"). A phone draws it 560 wide and uses zoom, which lays it out again at the
      smaller size instead of resampling the picture. */
-  const LW = pw < 700 ? pw : Math.max(pw, 1000) /* below 1000 the studio site switches to its narrow layout, where its own lines collide */, k = pw / LW; siteFrame.style.width = `${LW}px`; siteFrame.style.transform = 'none'; siteFrame.style.zoom = k === 1 ? '' : String(k); siteFrame.style.height = `${ph / k}px`; }
+  const LW = pw < 520 ? pw : pw < 600 ? pw * 2 /* exactly half size: in-between sizes here drew seams beside the tabs */ : Math.max(pw, 1000) /* below 1000 the studio site switches to its narrow layout, where its own lines collide */, k = pw / LW; siteFrame.style.width = `${LW}px`; siteFrame.style.transform = 'none'; siteFrame.style.zoom = k === 1 ? '' : String(k); siteFrame.style.height = `${ph / k}px`; }
 for (const o of [studio, card, standee, table, stand, pi, cableM]) o.visible = false; // split: no 3D bot, no printer boxes, no week card (Adi 2026-12-09)
 addEventListener('resize', fit); fit();
-Promise.all([...Object.values(PHOTOS).map(im => im.decode().catch(() => {})), document.fonts.load('500 30px Geist').catch(() => {})]).then(() => {
+Promise.all([...Object.values(PHOTOS).map(im => im.decode().catch(() => {})), document.fonts.load('500 30px Geist').catch(() => {}), printerPair.ready]).then(() => {
   // The key light's shadow picture (4096 px, blurred with 32 samples) is redrawn only when something that casts a shadow has
   // moved, turned, scaled or shown/hidden: the light never moves, so a still scene's shadows are the same picture every frame.
   // (It was redrawn every frame: the page ran at about 15 fps on a Retina Mac, 2026-11-28.) Pixel-identical by construction.
@@ -1943,7 +2204,19 @@ Promise.all([...Object.values(PHOTOS).map(im => im.decode().catch(() => {})), do
   // (a running sum over every shadow caster's place, size, turn and visibility, walked each frame so parts added later count)
   let shadowSig = NaN, shTick = 2;
   const sigOf = () => { let h = 0, n = 0; scene.traverseVisible(o => { if (!o.isMesh || !o.castShadow) return; n++; const e = o.matrixWorld.elements; for (let i = 0; i < 16; i++) h = (h * 1.000003 + e[i] * (i + 1) * n) % 1e9; }); return h + n * 1e9; };
-  renderer.setAnimationLoop(() => { frame(); if (SV.shown && SV.e > .999 && SV.drawn) return; SV.drawn = SV.shown; scene.updateMatrixWorld(); const sig = sigOf(); if (sig !== shadowSig && ++shTick % 3 === 0) { shadowSig = sig; renderer.shadowMap.needsUpdate = true; } /* while a drawer moves, its shadow is redrawn every third frame: the move is an inch, the redraw is the costly part */ composer.render(); if (soft) { renderer.domElement.style.visibility = ''; soft.remove(); soft = null; } });
+  renderer.setAnimationLoop(() => {
+    if (activeTab === 'status') {
+      const now = clock(), dt = Math.min(.05, Math.max(0, now - lastNow)); lastNow = now;
+      pMatU.uTime.value = now;
+      printerPair.update(now);
+      placePrinterCamera(FIX != null ? 1 : dt, now);
+      if (pShadowDirty || (pState === 'printing' && ++pShTick % 4 === 0)) { pShadowDirty = false; renderer.shadowMap.needsUpdate = true; }
+      printerComposer.render();
+      if (soft) { renderer.domElement.style.visibility = ''; soft.remove(); soft = null; }
+      return;
+    }
+    frame(); if (SV.shown && SV.e > .999 && SV.drawn) return; SV.drawn = SV.shown; scene.updateMatrixWorld(); const sig = sigOf(); if (sig !== shadowSig && ++shTick % 3 === 0) { shadowSig = sig; renderer.shadowMap.needsUpdate = true; } /* while a drawer moves, its shadow is redrawn every third frame: the move is an inch, the redraw is the costly part */ composer.render(); if (soft) { renderer.domElement.style.visibility = ''; soft.remove(); soft = null; }
+  });
   // The story, played once when the page opens (Adi 2026-12-05): a studio member asks what is printing, then for a part, and it ends on the week.
   // Any click or key from the visitor stops it and hands the desk over.
   if (Q.has('story') && FIX == null) {
@@ -1992,20 +2265,92 @@ Promise.all([...Object.values(PHOTOS).map(im => im.decode().catch(() => {})), do
       let waiting = false; new MutationObserver(() => { const dots = !!logBox.querySelector('.m.dots');
         if (dots && !waiting) { waiting = true; av.startWaiting?.(); } else if (!dots && waiting) { waiting = false; av.stopWaiting?.(); av.play?.('success'); } }).observe(logBox, { childList: true, subtree: true }); }
   }
+  let setTab = () => {}, setPrinterState = () => {};
   { // one switch for the two views: a radio group (arrow keys move it)
     const pane = $('spane'), sopen = $('sopen'), tabs = [...document.querySelectorAll('#tabs button')];
     pane.append(siteEl, $('pick'), $('chat'));
-    const setTab = (t, focus) => { document.body.classList.toggle('t-status', t === 'status'); document.body.classList.toggle('t-bot', t === 'bot');
+    setTab = (t, focus) => {
+      const changed = activeTab !== t;
+      activeTab = t;
+      document.body.classList.toggle('t-status', t === 'status'); document.body.classList.toggle('t-bot', t === 'bot');
       tabs.forEach(b => { const on = b.dataset.t === t; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
-      if (t === 'status') { loadSite(); sizeSite(); } };
+      if (t === 'status') {
+        if (changed) { pEnterAt = clock(); pShadowDirty = true; }
+        loadSite(); sizeSite();
+      } else {
+        shadowSig = NaN;
+      }
+      fit();
+    };
     tabs.forEach(b => b.onclick = () => setTab(b.dataset.t));
     $('tabs').addEventListener('keydown', e => { const i = tabs.indexOf(document.activeElement), d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (i < 0 || !d) return;
       e.preventDefault(); e.stopPropagation(); setTab(tabs[(i + d + tabs.length) % tabs.length].dataset.t, true); });
     setTab(Q.get('tab') === 'status' ? 'status' : 'bot');
     loadSite(); sizeSite(); // the live site loads behind the search, so the switch never opens on an empty pane
   }
-  bloom.enabled = true; composer.render(); bloom.enabled = false; // the glow's shaders are built now, not on the first click
+  { // Printer wall-light simulator (4 states + progress slider for Printing)
+    const sim = $('sim'), simBtns = [...sim.querySelectorAll('.sim-btn')], simRange = $('simRange'), simPct = $('simPct');
+    const STATES4 = ['printing', 'available', 'printed', 'failed'];
+    const setProgress = pct => {
+      const v = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+      pProg = v / 100;
+      simRange.value = String(v);
+      simRange.style.setProperty('--p', `${v}%`);
+      simPct.textContent = `${v}%`;
+      printerPair.setProgress(pProg);
+      pShadowDirty = true;
+    };
+    setPrinterState = (st, pct, focus) => {
+      if (!STATES4.includes(st)) return;
+      pState = st;
+      sim.dataset.state = st;
+      simBtns.forEach(b => { const on = b.dataset.st === st; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+      printerPair.setState(st);
+      if (pct != null) setProgress(pct);
+      else if (st === 'printing') printerPair.setProgress(pProg);
+      pShadowDirty = true;
+      if (innerWidth <= 900) requestAnimationFrame(fit);
+    };
+    simBtns.forEach(b => b.onclick = () => setPrinterState(b.dataset.st));
+    sim.querySelector('.sim-list').addEventListener('keydown', e => {
+      const i = simBtns.indexOf(document.activeElement), d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (i < 0 || !d) return;
+      e.preventDefault(); e.stopPropagation();
+      setPrinterState(simBtns[(i + d + simBtns.length) % simBtns.length].dataset.st, null, true);
+    });
+    simRange.addEventListener('input', () => {
+      if (pState !== 'printing') setPrinterState('printing');
+      setProgress(simRange.value);
+    });
+    setPrinterState(Q.get('pstate') || 'printing', Q.has('p') ? Math.round(Number(Q.get('p')) * 100) : 60);
+    window.__setPrinterState = (st, pct) => setPrinterState(st, pct);
+  }
+  { // a photograph lifts off the mat and fills the window; click anywhere, Back or Escape puts it down
+    const big = $('big'), fig = big.querySelector('figure'), im = fig.querySelector('img'), all = [...document.querySelectorAll('.print')]; let cur = null;
+    const set = () => [...all].filter(p => p.dataset.on === cur.dataset.on);
+    // it grows from the print's own place, size and tilt, and goes back to exactly that
+    const fly = (p, back) => { const b = fig.getBoundingClientRect(), k = p.offsetWidth / b.width, cx = p.offsetLeft + p.offsetWidth / 2, cy = p.offsetTop + p.offsetHeight / 2, at = `translate(${cx - b.left - b.width / 2}px,${cy - b.top - b.height / 2}px) rotate(${getComputedStyle(p).getPropertyValue('--r')}) scale(${k})`, f = [{ transform: at }, { transform: 'none' }];
+      fig.getAnimations().forEach(x => x.cancel()); return fig.animate(back ? f.reverse() : f, { duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : back ? 280 : 460, easing: 'cubic-bezier(.2,.8,.2,1)', fill: back ? 'forwards' : 'none' }); };
+    const show = (p, anim) => { cur = p; all.forEach(x => x.classList.toggle('up', x === p)); const th = p.querySelector('img'), land = th.naturalWidth > th.naturalHeight, ar = th.naturalWidth / th.naturalHeight, mw = Math.min(innerWidth * .92 - 24, 1500), mh = innerHeight * .88 - 24, w = Math.min(mw, mh * ar);
+      im.style.width = `${w}px`; im.style.height = `${w / ar}px`; im.alt = th.alt; im.src = th.src; const full = new Image(), want = p; full.onload = () => { if (cur === want) im.src = full.src; }; full.src = `photos/${p.dataset.k}-full.jpg`; // the small copy is already here, so there is never an empty frame
+      big.classList.toggle('one', set().length < 2); if (anim) { big.classList.add('on'); fly(p); } };
+    const hide = () => { if (!cur) return; const p = cur; cur = null; const a = fly(p, true); a.onfinish = () => { p.classList.remove('up'); if (!cur) big.classList.remove('on'); a.cancel(); p.focus({ preventScroll: true }); }; };
+    const step = d => { const a = set(); show(a[(a.indexOf(cur) + d + a.length) % a.length]); };
+    all.forEach(p => p.onclick = () => { show(p, true); (big.classList.contains('one') ? fig : big.querySelector('.nx')).focus?.({ preventScroll: true }); });
+    big.onclick = hide; big.querySelector('.pv').onclick = e => { e.stopPropagation(); step(-1); }; big.querySelector('.nx').onclick = e => { e.stopPropagation(); step(1); };
+    addEventListener('keydown', e => { if (!cur) return; if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); hide(); } else if (set().length > 1 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); e.stopImmediatePropagation(); step(e.key === 'ArrowRight' ? 1 : -1); } }, true);
+  }
+  // Pre-warm both scenes & shaders now so clicking either tab has zero blank frame or compile stutter
+  fit();
+  renderer.shadowMap.needsUpdate = true;
+  bloom.enabled = true; composer.render(); bloom.enabled = false;
+  printerPair.update(clock());
+  placePrinterCamera(1, clock());
+  renderer.shadowMap.needsUpdate = true;
+  printerComposer.render();
+  if (activeTab === 'bot') { shadowSig = NaN; composer.render(); }
   window.__ready = true; window.__rack = () => bins.map(b => ({ bin: binNo(b), name: b.name, what: b.sub, where: where(b) }));
+  window.__tab = t => setTab(t);
   window.__stdAt = id => { const b = stdBtns.find(b => b.id === id); return toScreen(standee.userData.face, new THREE.Vector3(((b.x + b.w / 2) / stdC.width - .5) * STD.W, (.5 - (b.y + b.h / 2) / stdC.height) * STD.H, 0)); };
   window.__binAt = name => { const b = bins.find(b => b.name === name); return toScreen(b.bin, new THREE.Vector3(0, .7, BIN_D)); };
 });
