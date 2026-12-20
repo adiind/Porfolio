@@ -109,6 +109,8 @@ function picture(which: 'mat' | 'rack', src = `${STILL}${which}.webp`): HTMLDivE
   const img = new Image(); img.alt = ''; img.decoding = 'sync'; img.style.cssText = `${ABS}width:100%;height:100%;opacity:0`;
   const sharp = () => { img.style.opacity = '1'; soft.remove(); };
   img.src = src; el.append(soft, img);
+  // the mat runs out into the plain blue on its far sides (seen only on the way in: on a phone the window shows far more of it than its place does)
+  if (which === 'mat') el.append(div(`${ABS}width:100%;height:100%;z-index:1;background:linear-gradient(0deg,${MAT},rgba(27,98,212,0) 26%),linear-gradient(270deg,${MAT},rgba(27,98,212,0) 14%)`));
   // (already in this browser's hands, as on the way in from a home page: shown sharp from the first frame)
   if (src.startsWith('data:') || (img.complete && img.naturalWidth)) sharp();
   const come = img.decode().then(() => { if (img.dataset.late && soft.parentNode) { img.style.transition = 'opacity .25s'; void img.offsetWidth; img.style.opacity = '1'; window.setTimeout(sharp, 260); } else sharp(); }, () => undefined);
