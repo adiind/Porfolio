@@ -18,7 +18,7 @@
  *
  * Units: the engine's table units. The mat is the xy plane, z is up, and -y is toward the viewer.
  */
-import { BufferGeometry, CanvasTexture, ExtrudeGeometry, Float32BufferAttribute, Group, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, NoColorSpace, PlaneGeometry, RepeatWrapping, ShaderMaterial, Shape, ShapeGeometry, ShapeUtils, Texture, Vector2, Vector3 } from 'three';
+import { BufferGeometry, CanvasTexture, ExtrudeGeometry, Float32BufferAttribute, Group, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, NoColorSpace, PlaneGeometry, type PerspectiveCamera, RepeatWrapping, ShaderMaterial, Shape, ShapeGeometry, ShapeUtils, Texture, Vector2, Vector3 } from 'three';
 import type { MatLayer, MatLayerContext } from '../flipbook/matLayer';
 import { BOT_PICTURES, END_BOX, PLY_MEAN, drawPly } from './botTabletArt';
 
@@ -117,7 +117,13 @@ const loadImage = (src: string) => new Promise<HTMLImageElement>((resolve, rejec
   image.src = src;
 });
 
-export interface BotTabletLayer extends MatLayer { readonly ready: Promise<void> }
+export interface BotTabletLayer extends MatLayer {
+  readonly ready: Promise<void>;
+  /** The tablet's face on the screen, as last drawn: top left, top right, bottom right, bottom left (CSS pixels of the canvas). */
+  corners(): Array<[number, number]> | null;
+  /** The tablet is out of its stand (it is on its way to the Bot page, lib/mat/bot/handoff.ts): only the stand is drawn. */
+  out(away: boolean): void;
+}
 
 /**
  * `x`, `y`: where the stand's middle is set down on the mat; `w`: the stand's length; `target`: the stage's click-target
@@ -129,6 +135,9 @@ export function createBotTabletLayer(opts: { x: number; y: number; w: number; ta
   const parts: Array<{ dispose(): void }> = [];
   const shown = { value: 1 };
   let targetMesh: Mesh | null = null;
+  /** the tablet's own meshes (its body, its face, its shadow), its face's corners in the scene, and the last view drawn */
+  const tablet: Mesh[] = []; let faceAt: { mesh: Mesh; corners: Vector3[] } | null = null;
+  let seen: { camera: PerspectiveCamera; width: number; height: number } | null = null;
   const findTarget = () => {
     if (!ctx || !opts.target) return;
     targetMesh = null;
@@ -236,7 +245,7 @@ export function createBotTabletLayer(opts: { x: number; y: number; w: number; ta
     const body = new ExtrudeGeometry(roundedRect(Wt - bev * 2, Ht - bev * 2, corner - bev, bev), { depth: T - bev * 2, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 3, curveSegments: 8 });
     // (the shape is drawn across and up; the slab's thickness runs back from its face)
     body.applyMatrix4(new Matrix4().set(1, 0, 0, 0, 0, 0, -1, T - bev, 0, 1, 0, 0, 0, 0, 0, 1)); body.applyMatrix4(place);
-    add(body, mat({}));
+    tablet.push(add(body, mat({})));
     const fw = Wt - bev * 0.7, fh = Ht - bev * 0.7;
     const face = new ShapeGeometry(roundedRect(fw, fh, corner - bev * 0.35, bev * 0.35), 8);
     const fuv = face.getAttribute('uv'), fpos = face.getAttribute('position');
@@ -244,7 +253,9 @@ export function createBotTabletLayer(opts: { x: number; y: number; w: number; ta
     face.applyMatrix4(new Matrix4().set(1, 0, 0, 0, 0, 0, -1, -W * 0.0012, 0, 1, 0, 0, 0, 0, 0, 1)); face.applyMatrix4(place);
     const glass = mat({ uMode: { value: 1 }, tMap: { value: faceT } });
     glass.polygonOffset = true; glass.polygonOffsetFactor = -2; glass.polygonOffsetUnits = -2;
-    add(face, glass);
+    const faceMesh = add(face, glass); tablet.push(faceMesh);
+    const flat = new Matrix4().set(1, 0, 0, 0, 0, 0, -1, -W * 0.0012, 0, 1, 0, 0, 0, 0, 0, 1);
+    faceAt = { mesh: faceMesh, corners: [[-fw / 2, fh], [fw / 2, fh], [fw / 2, 0], [-fw / 2, 0]].map(([x, y]) => new Vector3(x, y + bev * 0.35, 0).applyMatrix4(flat).applyMatrix4(place)) };
 
     // ── its shadows, on the plane of its foot, falling off its left end as in the picture: the stand's, and the tablet's
     // (whose footprint moves back as it rises). The light comes from the right, a little from the front.
@@ -261,12 +272,12 @@ export function createBotTabletLayer(opts: { x: number; y: number; w: number; ta
       });
       parts.push(m);
       const mesh = new Mesh(geo, m); mesh.frustumCulled = false; mesh.renderOrder = 1.7;
-      stand.add(mesh);
+      stand.add(mesh); return mesh;
     };
     // the wedge narrows to its ridge, which is toward its back
     // (its footprint is drawn in from the lit front and right, so no dark line shows along them)
     caster(D * 0.05, new Vector2(W / 2 - W * 0.012, D * 0.45), new Vector2(0, D * 0.34), W * 0.02, 0, W * 0.58, (D * 0.15) / (W * 0.58), 0.9);
-    caster(Y(slopeFoot) - T / 2, new Vector2(Wt / 2, T), new Vector2(0, 0), T * 0.4, zs, zs + Ht * Math.cos(LEAN), Math.tan(LEAN), 0.7);
+    tablet.push(caster(Y(slopeFoot) - T / 2, new Vector2(Wt / 2, T), new Vector2(0, 0), T * 0.4, zs, zs + Ht * Math.cos(LEAN), Math.tan(LEAN), 0.7));
 
     // stand it on the mat: tipped back, its foot's far edge would sink under the mat, so lift it clear
     const reach = (W / 2) * Math.abs(Math.sin(TURN)) + (D / 2) * Math.abs(Math.cos(TURN));
@@ -283,13 +294,20 @@ export function createBotTabletLayer(opts: { x: number; y: number; w: number; ta
       // (without its pictures it is not built: the mat lights without it)
       Promise.all(BOT_PICTURES.map(loadImage)).then((pictures) => { if (ctx !== c) return; build(c, pictures); c.invalidate(); }).catch(() => undefined).then(resolve);
     },
-    update() {
+    update(_dt, camera, view) {
+      seen = { camera, width: view.width, height: view.height };
       if (!group) return false;
       if (opts.target && (!targetMesh || !targetMesh.parent)) findTarget();
       const now = targetMesh ? ((targetMesh.material as ShaderMaterial).uniforms.uAlpha.value as number) : 1;
       if (Math.abs(now - shown.value) > 1e-4) { shown.value = now; group.visible = now > 0.003; ctx?.invalidate(); }
       return false;
     },
+    corners() {
+      if (!faceAt || !seen) return null;
+      const { camera, width, height } = seen; const { mesh, corners } = faceAt; mesh.updateWorldMatrix(true, false);
+      return corners.map((c) => { const p = c.clone().applyMatrix4(mesh.matrixWorld).project(camera); return [(p.x * 0.5 + 0.5) * width, (-p.y * 0.5 + 0.5) * height] as [number, number]; });
+    },
+    out(away) { tablet.forEach((m) => { m.visible = !away; }); ctx?.invalidate(); },
     dispose() {
       group?.removeFromParent();
       for (const p of parts) p.dispose();
