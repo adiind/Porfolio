@@ -167,9 +167,6 @@
     #chat{bottom:68px;top:auto}
   }
 </style>
-<script>/* the studio's live parts list is asked for first thing, so the 3D does not wait for it at the end */
-if (/^(www\.)?adidesign\.org$/.test(location.hostname)) window.__catalog = Promise.race([fetch('https://studio.adidesign.org/studio-api/catalog', { cache: 'no-store' }).then(r => r.json()).then(d => d.available && d.catalog?.bins ? d.catalog : Promise.reject()), new Promise((_, no) => setTimeout(no, 1500))]);
-window.__catalog?.catch(() => {});</script>
 <!--preload:start-->
 <link rel="preload" as="image" href="/work/bot/still/mat.webp" fetchpriority="high">
 <link rel="preload" as="image" href="/work/bot/still/rack.webp" fetchpriority="high">
