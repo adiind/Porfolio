@@ -8,6 +8,7 @@
 <meta name="description" content="Bot, an AI parts helper for the Camp EDI electronics rack: a student says what they want to build and Bot lights up the bin with the right part.">
 <link rel="canonical" href="https://adidesign.org/work/bot">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script src="/shared/clickstream.js" defer></script>
 <style>
   html,body{margin:0;height:100%;background:#1b62d4;overflow:hidden;font-family:"Geist","Inter",system-ui,sans-serif}
   canvas{display:block}
@@ -1675,7 +1676,8 @@ function stdButtonAt(cx, cy) { return null;
   return stdBtns.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) || null;
 }
 // Safari counts only sound started inside the click, so the first line starts here and the rest are primed silently
-function playDemo() {
+function playDemo(source = 'standee') {
+  window.__portfolioAnalytics?.track('bot_demo_played', { source, sound_on: SOUND });
   if (!HIST.length) { logBox.replaceChildren(); youNoted = false; }
   run(DEMO()); played = true; drawStandee();
   const first = VOICES[S.voice[0]]; S.spoken = new Set([0]);
@@ -1685,6 +1687,7 @@ function playDemo() {
 function standeeButton(id) {
   if (id === 'play') return playDemo();
   SOUND = !SOUND; drawStandee();
+  window.__portfolioAnalytics?.track('bot_sound_toggled', { enabled: SOUND });
   if (!SOUND) return stopVoices();
   // turned back on mid-demo: the line being said now starts from its beginning
   if (S.voice) { const rt = clock() - S.start; S.L.forEach((L, i) => { if (rt >= L.at && rt < L.at + 2.5) { const a = VOICES[S.voice[i]]; a.currentTime = 0; a.play().catch(() => {}); } }); }
@@ -1752,15 +1755,16 @@ async function askAI(text) {
   const at = Math.max(clock() - S0.start, S0.listen[0][1] + .25), L = { who: 'bot', text: r.say, at, locate: !!b };
   S0.think[0][1] = at; S0.L.push(L); S0.bin = b; S0.locateAt = b ? at + .15 : null; S0.chips = r.chips?.length ? r.chips : null; S0.end = at + dur(L); lastDraw = -1;
 }
-document.getElementById('mplay').addEventListener('click', () => playDemo());
+document.getElementById('mplay').addEventListener('click', () => playDemo('mobile_button'));
 document.getElementById('msnd').addEventListener('click', () => standeeButton('sound'));
 addEventListener('keydown', e => { if (e.key === 'Escape') location.assign('/'); });
 document.getElementById('live').addEventListener('click', () => { document.getElementById('chat').classList.add('open'); input.focus(); });
-form.addEventListener('submit', e => { e.preventDefault(); const v = input.value.trim(); if (!v) return; input.value = ''; askAI(v); });
+form.addEventListener('submit', e => { e.preventDefault(); const v = input.value.trim(); if (!v) return; input.value = ''; window.__portfolioAnalytics?.track('bot_prompt_submitted', { source: 'typed', prompt_length: v.length }); askAI(v); });
 const chipBox = form.querySelector('.chips'); let chipsShown = null;
 const START_CHIPS = ['Find a distance sensor', 'I need a stepper motor', 'Something that glows'];
-function setChips(list) { if (chipsShown === list) return; chipsShown = list; chipBox.replaceChildren(...list.map((q, i) => { const c = document.createElement('button'); c.type = 'button'; c.textContent = q; c.style.animationDelay = i * 60 + 'ms'; c.onclick = () => askAI(q); return c; })); }
+function setChips(list) { if (chipsShown === list) return; chipsShown = list; chipBox.replaceChildren(...list.map((q, i) => { const c = document.createElement('button'); c.type = 'button'; c.textContent = q; c.style.animationDelay = i * 60 + 'ms'; c.onclick = () => { window.__portfolioAnalytics?.track('bot_prompt_submitted', { source: 'chip', chip: q }); askAI(q); }; return c; })); }
 setChips(START_CHIPS);
+window.__portfolioAnalytics?.trackEngagement('project', 'bot', { section: 'app_bot' });
 const EX = ['Ask for a part…', 'Try “something that glows”', 'Try “I need a stepper motor”', 'Try “a knob to turn”'];
 let exI = 0; setInterval(() => { if (document.activeElement !== input && !input.value) input.placeholder = EX[++exI % EX.length]; }, 3200);
 
@@ -1894,13 +1898,13 @@ Promise.all([...Object.values(PHOTOS).map(im => im.decode().catch(() => {})), do
     const rows = new Map();
     for (const b of bins) { const el = document.createElement('button'); el.type = 'button'; el.dataset.n = binNo(b); el.setAttribute('aria-pressed', 'false');
       const no = document.createElement('b'), tx = document.createElement('span'), sm = document.createElement('small'); no.textContent = binNo(b); const subOf = x => { const nm = nameOf(x).toLowerCase(), ws = x.sub.toLowerCase().match(/[a-z0-9]{3,}/g) || []; return ws.length && ws.every(w => nm.includes(w.slice(0, 5))) ? '' : x.sub; }; b.subText = subOf(b); b.qty = itemOf(b) ? `${itemOf(b).quantity} in the drawer` : ''; sm.textContent = b.subText || b.qty || b.sub; /* every row carries one short line: its spec, or how many are in the drawer */ tx.append(nameOf(b), sm); el.append(no, tx);
-      el.onclick = () => findBin(b); rows.set(b, el); }
+      el.onclick = () => { window.__portfolioAnalytics?.track('bot_drawer_opened', { drawer: String(binNo(b)), part: b.name, source: 'list' }); findBin(b); }; rows.set(b, el); }
     // the rack as studio.adidesign.org draws it: 6 x 4 cards, number, full name, a colour bar for the kind of part; a click lights that drawer on the left
     const KIND = n => n >= 37 && n <= 39 ? '#6a1cf2' : (n <= 24 || n === 29 || n === 30) ? '#1ad1e5' : '#ff1f6b';
     const cells = new Map(), grid = pick.querySelector('.grid');
     for (const b of [...bins].sort((a, c) => a.n - c.n)) { const el = document.createElement('button'); el.type = 'button'; el.style.setProperty('--c', KIND(+binNo(b)));
       const no = document.createElement('small'), nm = document.createElement('span'), sh = document.createElement('span'); no.textContent = binNo(b); nm.textContent = nameOf(b); sh.textContent = b.name.replace(/(Photo|Micro|Push|Bread|Potentio|MAX98|MAX44|Alli|gear)(?=[a-z0-9])/g, '$1\u00ad'); sh.className = 'sh'; el.append(no, nm, sh); /* the phone's small cards carry the short name */
-      el.setAttribute('aria-label', `Drawer ${binNo(b)}, ${nameOf(b)}`); el.onclick = () => findBin(b); cells.set(b, el); grid.append(el); }
+      el.setAttribute('aria-label', `Drawer ${binNo(b)}, ${nameOf(b)}`); el.onclick = () => { window.__portfolioAnalytics?.track('bot_drawer_opened', { drawer: String(binNo(b)), part: b.name, source: 'rack' }); findBin(b); }; cells.set(b, el); grid.append(el); }
     { const dots = pick.querySelector('.prn .dots'), COL = { printing: '#4d8dff', error: '#ff3b30', finished: '#2fd16b', idle: '#f4efe2', offline: '#6d6a62' };
       const paint = () => dots.replaceChildren(...PRINTERS.filter((x, i, A) => A.findIndex(y => y.p.alias === x.p.alias) === i).slice(0, 7).map(pr => { const st = pr.p.state || 'offline', i = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); i.setAttribute('viewBox', '0 0 34 34'); i.setAttribute('class', 'pi' + (st === 'printing' ? ' pulse' : '')); i.style.setProperty('--c', COL[st] || COL.idle); /* a small box printer: frame, glass door, gantry, nozzle, and its status lamp */ i.innerHTML = `<title>${pr.p.name}: ${st}</title><rect x='3' y='3' width='28' height='28' rx='6' fill='#2a2823'/><rect x='7' y='7' width='20' height='16' rx='3' fill='#4a463d'/><path d='M8 11h18' stroke='#8c8576' stroke-width='1.6'/><path d='M15 11h4v3l-2 2-2-2z' fill='#d9d1bf'/><rect x='10' y='19' width='14' height='2' rx='1' fill='#8c8576'/><rect class='lamp' x='9' y='25.5' width='16' height='2.6' rx='1.3'/>`; return i; }));
       paint(); setInterval(paint, 15000);
@@ -1913,7 +1917,7 @@ Promise.all([...Object.values(PHOTOS).map(im => im.decode().catch(() => {})), do
       window.__lit = b ? binNo(b) : null; if (b) rows.get(b).scrollIntoView({ block: 'nearest' }); };
     pq.addEventListener('input', list); pq.addEventListener('keydown', e => { if (e.key === 'Enter') res.querySelector('button')?.click(); e.stopPropagation(); }); list();
     let greeted = false;
-    $('talkGo').onclick = () => { document.body.classList.add('talking');
+    $('talkGo').onclick = () => { document.body.classList.add('talking'); window.__portfolioAnalytics?.track('bot_chat_opened', {});
       if (!greeted) { greeted = true; const S1 = script([['bot', 'Hi, I\'m Bot. I know where every part in this rack is, and what each printer is doing. Ask me.', .3]], aimed, { chips: START_CHIPS.slice(0, 3) }); if (aimed) S1.locateAt = -1; run(S1); }
       setTimeout(() => input.focus({ preventScroll: true }), 50); };
     $('toSearch').onclick = () => { document.body.classList.remove('talking'); };
@@ -1924,7 +1928,7 @@ Promise.all([...Object.values(PHOTOS).map(im => im.decode().catch(() => {})), do
     const setTab = (t, focus) => { document.body.classList.toggle('t-status', t === 'status'); document.body.classList.toggle('t-bot', t === 'bot');
       tabs.forEach(b => { const on = b.dataset.t === t; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
       sopen.hidden = t !== 'status'; if (t === 'status') { loadSite(); sizeSite(); } };
-    tabs.forEach(b => b.onclick = () => setTab(b.dataset.t));
+    tabs.forEach(b => b.onclick = () => { window.__portfolioAnalytics?.track('bot_tab_changed', { tab: b.dataset.t === 'status' ? 'printers' : 'parts' }); setTab(b.dataset.t); });
     $('tabs').addEventListener('keydown', e => { const i = tabs.indexOf(document.activeElement), d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (i < 0 || !d) return;
       e.preventDefault(); e.stopPropagation(); setTab(tabs[(i + d + tabs.length) % tabs.length].dataset.t, true); });
     setTab(Q.get('tab') === 'status' ? 'status' : 'bot');

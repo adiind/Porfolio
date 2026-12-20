@@ -16,6 +16,22 @@
     profile.skills.forEach(function (s) { skills.appendChild(node('li', s)); });
     var actions = dialog.querySelector('.profile-actions'); actions.replaceChildren();
     [['LinkedIn ↗', profile.linkedin], ['View résumé ↗', profile.resume]].forEach(function (item) { var a = node('a', item[0]); a.href = item[1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; actions.appendChild(a); });
+    if (window.__portfolioAnalytics && !dialog.querySelector('.profile-privacy')) {
+      var privacy = document.createElement('div');
+      privacy.className = 'profile-privacy';
+      privacy.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid rgba(16,44,39,.14);font-size:11px;opacity:.8';
+      var note = node('span', 'I can see how visitors use this site, without names.');
+      var optBtn = node('button', window.__portfolioAnalytics.isOptedOut() ? 'Count me again' : 'Don’t count me');
+      optBtn.type = 'button';
+      optBtn.style.cssText = 'border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer';
+      optBtn.addEventListener('click', function () {
+        var next = !window.__portfolioAnalytics.isOptedOut();
+        window.__portfolioAnalytics.setOptOut(next, true);
+      });
+      privacy.appendChild(note);
+      privacy.appendChild(optBtn);
+      dialog.querySelector('article').appendChild(privacy);
+    }
   }
   function close() { if (dialog.open) dialog.close(); button.focus({ preventScroll: true }); }
   button.addEventListener('click', async function () {

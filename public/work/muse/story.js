@@ -121,6 +121,7 @@ function update() {
           : i === 12
             ? 'Wake Muse'
             : 'Start again ↺';
+    window.__portfolioAnalytics?.track('muse_step_viewed', { step: i + 1, steps: stops.length, title });
     $('#prev').disabled = !i;
     $('#next').disabled = i === last;
     ticks.forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
@@ -160,6 +161,7 @@ function size() {
   update();
 }
 size();
+window.__portfolioAnalytics?.trackEngagement('project', 'muse', { section: 'app_muse' });
 addEventListener('resize', size);
 addEventListener('scroll', update, { passive: true });
 $('#next').onclick = () => go(current + 1);

@@ -6,6 +6,8 @@ import { TINKER_FOLLOWERS, matStops, stopBeats, stopPictures, tinkerLinks, type 
 import { createTimelineLayer, type TimelineLayer, type TimelinePlace } from '../../lib/mat/timelineLayer';
 import { holdLength, openingOrder, layoutCards, scrollForStep, type Hold } from '../../lib/mat/timelineScene';
 import { shipStopHref } from '../../lib/ship/links';
+import { trackEvent } from '../../lib/analytics';
+import { useContentEngagement } from '../../hooks/useContentEngagement';
 import ExperienceStory from './ExperienceStory';
 import { experienceIdFromHash, type ExperienceId } from './experienceStories';
 import './timeline-mat.css';
@@ -165,6 +167,24 @@ export default function TimelineMat({ engine, place, perUnit, holdRef, scrollRef
     return () => { window.removeEventListener('keydown', key); window.removeEventListener('scroll', scroll); };
   }, [layer, picked]);
   const pickedStop = picked ? stops.find((s) => s.id === picked.id) ?? null : null;
+  const lastPickedRef = useRef<string | null>(null);
+  useEffect(() => {
+    const id = picked?.id ?? null;
+    if (id && id !== lastPickedRef.current) {
+      const stop = stops.find((s) => s.id === id);
+      trackEvent('mat_timeline_stop_opened', {
+        stop_id: id,
+        title: stop?.item.short ?? id,
+      });
+    }
+    lastPickedRef.current = id;
+  }, [picked?.id, stops]);
+  useContentEngagement({
+    contentType: 'experience',
+    contentId: picked?.id ?? 'timeline',
+    section: 'mat_timeline',
+    active: Boolean(picked?.id),
+  });
   const pickedRows = pickedStop && !pickedStop.fill ? stopBeats(pickedStop) : [];
   // (measured with the sheet's fonts, which are loaded before any stop can be picked)
   const pickedLinks = pickedStop?.fill ? tinkerLinks() : [];
@@ -213,7 +233,16 @@ export default function TimelineMat({ engine, place, perUnit, holdRef, scrollRef
         <ul className="tm-rows">
           {pickedRows.slice(0, 4).map((row, i) => <li key={row.title}>
             {row.href
-              ? <a ref={(el) => { if (el) rowRefs.current[i] = el; }} className="tm-row" href={row.href}><span className="tm-sr">{row.title}: {row.lines.join(' ')}</span></a>
+              ? (
+                <a
+                  ref={(el) => { if (el) rowRefs.current[i] = el; }}
+                  className="tm-row"
+                  href={row.href}
+                  onClick={() => trackEvent('mat_timeline_link_clicked', { stop_id: pickedStop.id, destination: row.href!, kind: 'row', label: row.title })}
+                >
+                  <span className="tm-sr">{row.title}: {row.lines.join(' ')}</span>
+                </a>
+              )
               : <span ref={(el) => { if (el) rowRefs.current[i] = el; }} className="tm-row is-text"><span className="tm-sr">{row.kicker}. {row.title}. {row.lines.join(' ')}</span></span>}
           </li>)}
         </ul>
@@ -223,8 +252,16 @@ export default function TimelineMat({ engine, place, perUnit, holdRef, scrollRef
         <p className="tm-sr">{pickedStop.item.short}. {pickedStop.item.pin}. {new Date(pickedStop.item.start).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })} to now. My latest builds, as I posted them. {TINKER_FOLLOWERS} followers on Instagram.</p>
         <ul className="tm-rows">
           {pickedLinks.map((link, i) => <li key={`${link.href}-${i}`}>
-            <a ref={(el) => { if (el) rowRefs.current[i] = el; }} className={link.newTab ? 'tm-row tm-row--out' : 'tm-row tm-row--print'} href={link.href}
-              {...(link.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+            <a
+              ref={(el) => { if (el) rowRefs.current[i] = el; }}
+              className={link.newTab ? 'tm-row tm-row--out' : 'tm-row tm-row--print'}
+              href={link.href}
+              {...(link.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              onClick={() => {
+                trackEvent('mat_timeline_link_clicked', { stop_id: pickedStop.id, destination: link.href, kind: 'tinker', label: link.text.slice(0, 48) });
+                if (link.newTab) trackEvent('outbound_link_clicked', { destination: link.href, label: 'tinkerverse_instagram', surface: 'mat_timeline' });
+              }}
+            >
               <span className="tm-sr">{link.text}</span>
             </a>
           </li>)}
@@ -233,8 +270,17 @@ export default function TimelineMat({ engine, place, perUnit, holdRef, scrollRef
     </div>
     {picked && <button type="button" className="fb-pill fb-pill--back tm-back" data-shown={picked.settled ? 'true' : 'false'} onClick={() => layer?.pick(null)}>
       <ArrowLeft size={16} aria-hidden="true" /><span>Back to the timeline</span></button>}
-    {picked && pickedStop && pickedPage && <a className="fb-pill fb-pill--open tm-full" data-shown={picked.settled ? 'true' : 'false'} href={pickedPage}
-      aria-label={`${pickedStop.item.short}: open the full page`}><span>Open full page</span><ArrowUpRight size={16} aria-hidden="true" /></a>}
+    {picked && pickedStop && pickedPage && (
+      <a
+        className="fb-pill fb-pill--open tm-full"
+        data-shown={picked.settled ? 'true' : 'false'}
+        href={pickedPage}
+        aria-label={`${pickedStop.item.short}: open the full page`}
+        onClick={() => trackEvent('mat_timeline_link_clicked', { stop_id: pickedStop.id, destination: pickedPage, kind: 'full_page', label: pickedStop.item.short })}
+      >
+        <span>Open full page</span><ArrowUpRight size={16} aria-hidden="true" />
+      </a>
+    )}
     <ExperienceStory id={experience} onClose={closeExperience} />
   </>;
 }

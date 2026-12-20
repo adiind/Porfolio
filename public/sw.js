@@ -78,7 +78,7 @@ self.addEventListener('fetch', (event) => {
   if (at.origin !== self.location.origin) return;
   if (request.mode === 'navigate') { fresh = newestList(); return; }
   if (at.search || request.headers.has('range')) return;
-  if (at.pathname === LIST || at.pathname === '/sw.js' || at.pathname.startsWith('/assets/') || at.pathname.startsWith('/cdn-cgi/')) return;
+  if (at.pathname === LIST || at.pathname === '/sw.js' || at.pathname.startsWith('/assets/') || at.pathname.startsWith('/cdn-cgi/') || at.pathname.startsWith('/_m/')) return;
   event.respondWith(serve(event, at.pathname));
 });
 

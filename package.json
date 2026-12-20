@@ -14,6 +14,7 @@
     "sync:list": "node scripts/notion-sync.cjs list",
     "sync:status": "node scripts/notion-sync.cjs status",
     "verify:analytics": "node scripts/verify-openpanel-analytics.mjs",
+    "posthog:dashboard": "node scripts/analytics/setup-posthog-dashboard.mjs",
     "e2e": "playwright test"
   },
   "dependencies": {

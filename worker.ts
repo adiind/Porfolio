@@ -1,12 +1,22 @@
+import { handlePostHogProxy, isPostHogProxyPath, type PostHogProxyEnv } from './scripts/posthogProxy';
 import { standalonePagePath } from './scripts/standalonePages';
 
-interface Env {
+interface Env extends PostHogProxyEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
 
+interface WorkerContext {
+  waitUntil(promise: Promise<unknown>): void;
+}
+
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: WorkerContext): Promise<Response> {
     const url = new URL(request.url);
+    if (isPostHogProxyPath(url.pathname)) {
+      const proxied = await handlePostHogProxy(request, env, ctx);
+      if (proxied) return proxied;
+    }
+
     const canonical = new URL(url);
     if (url.hostname === 'adidesign.org' || url.hostname === 'www.adidesign.org') {
       canonical.protocol = 'https:';

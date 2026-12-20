@@ -106,8 +106,12 @@ export function go(n) {
   if (n === 2) { camera.clearViewOffset(); tweenTo(play0.pos, play0.tgt, 1.6); playT0 = now(); }
   else frameBeat(false);
   syncA11y(); sampleStart();
+  window.__portfolioAnalytics?.track('sound_view_changed', { view: making ? 'making' : 'play' });
 }
-function focus(it) { focusItem = it; frameBeat(false); }
+function focus(it) {
+  focusItem = it; frameBeat(false);
+  if (it?.id) window.__portfolioAnalytics?.track('sound_making_item_focused', { item: it.id });
+}
 
 /* ---------------- warm-up: build every shader and upload every texture up front, so nothing stalls on first sight ---------------- */
 function warmUp() {

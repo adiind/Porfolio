@@ -8,6 +8,7 @@
 <meta name="description" content="The Sound You've Been Wearing: an interactive 3D board. Drag keys into records, turn a record for volume, and layer real music.">
 <link rel="canonical" href="https://adidesign.org/work/sound-youve-been-wearing">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script src="/shared/clickstream.js" defer></script>
 <meta name="theme-color" content="#1b62d4">
 <style>
   /* the home mat's blue, so the screen is never black or white before the scene has drawn */
@@ -73,6 +74,11 @@
     function close() { if (window.__embedMode) window.parent.history.back(); else window.location.assign('/'); }
     document.getElementById('close').addEventListener('click', close);
     addEventListener('keydown', function (e) { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); if (window.__tourEsc && window.__tourEsc()) return; close(); } });   /* behind the scenes, Esc first goes back to the front */
+    if (!window.__embedMode) {
+      addEventListener('DOMContentLoaded', function () {
+        if (window.__portfolioAnalytics) window.__portfolioAnalytics.trackEngagement('project', 'sound-youve-been-wearing', { section: 'app_sound' });
+      }, { once: true });
+    }
   })();
 </script>
 <script type="module" src="./scene.js"></script>

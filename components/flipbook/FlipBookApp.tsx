@@ -14,6 +14,7 @@ const TimelineMatRoom = React.lazy(() => import('../mat/TimelineMat').then((modu
 const WorkSection = React.lazy(() => import('../mat/WorkSection'));
 import type { FlipBook } from '../../lib/flipbook/types';
 import { trackEvent } from '../../lib/analytics';
+import { useContentEngagement } from '../../hooks/useContentEngagement';
 import FlatReview, { FlatPage, useBookImages } from './FlatReview';
 import { fetchBookPages, loadBookImages, loadFlipbookFonts, type BookImages, type PageFetch } from '../../lib/flipbook/pageArt';
 import { POSTER_LINKS } from '../../lib/mat/posterLinks';
@@ -499,6 +500,8 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   modeRef.current = mode;
   const [stageSpec, setStageSpec] = useState<StageSpec | null>(null);
   const [lit, setLit] = useState(false);
+  const litReportedRef = useRef(false);
+  const timelineSeenRef = useRef(false);
   // "Hi, I'm Adi." drawn by index.html in the dark room: the headline waits for it, then it is carried onto the headline
   const [greeting, setGreeting] = useState<'none' | 'held' | 'landed'>(() => (staged && helloDrawn() ? 'held' : 'none'));
   const greetingRef = useRef(greeting);
@@ -1041,6 +1044,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       if (linkAt(event) === downOn) {
         window.open(downOn, '_blank', 'noopener');
         trackEvent('mat_piece_clicked', { piece: 'github' });
+        trackEvent('outbound_link_clicked', { destination: downOn, label: 'github_repo', surface: 'mat_github' });
       }
       downOn = null;
     };
@@ -1111,8 +1115,10 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       event.stopImmediatePropagation();
       const link = linkAt(event);
       if (link === downOn) {
+        const deckName = HANDOUTS_DECKS.find((deck) => deck.url === link)?.slide ?? link;
         window.open(link, '_blank', 'noopener');
-        trackEvent('mat_presentation_opened', { deck: HANDOUTS_DECKS.find((deck) => deck.url === link)?.slide ?? link });
+        trackEvent('mat_presentation_opened', { deck: deckName });
+        trackEvent('outbound_link_clicked', { destination: link, label: deckName, surface: 'mat_presentations' });
       }
       downOn = null;
     };
@@ -1342,7 +1348,12 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
         downRow = null; downOn = null; return;
       }
       const link = linkAt(event);
-      if (link) { event.stopImmediatePropagation(); downOn = null; window.open(link, '_blank', 'noopener'); return; }
+      if (link) {
+        event.stopImmediatePropagation(); downOn = null;
+        window.open(link, '_blank', 'noopener');
+        trackEvent('outbound_link_clicked', { destination: link, label: 'zomato_press', surface: 'mat_zomato_bag' });
+        return;
+      }
       const under = at(event);
       // (the opened clipping is for reading: a click on its paper that is not on a link does nothing; Back puts it away)
       if (downOn && under === downOn) { event.stopImmediatePropagation(); if (under !== 'bag' && !(under === 'press' && bagUiRef.current.open === 'press')) bagOpen(under); }
@@ -1574,6 +1585,10 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       // zero while it springs back. The whole window is already moving with that pull; the mat must not move twice.)
       const y = Math.max(0, window.scrollY);
       scrolledRef.current = y;
+      if (!timelineSeenRef.current && holdRef.current && y >= Math.max(240, holdRef.current.start * 0.65)) {
+        timelineSeenRef.current = true;
+        trackEvent('mat_scroll_milestone', { milestone: 'timeline_reached' });
+      }
       // The second screen is moved here too, in the same frame as the words and the 3D view (see "the second screen keeps
       // step" below). First, while the page's layout is still clean: set after the style writes below, the port made the
       // browser work out the whole page's style again, there and then, on every scroll event.
@@ -1860,9 +1875,17 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
         // (the GitHub card opens where it lies once its print is built: below, as a close-up)
         if (id !== 'word:resume' && isWordLink(id) && !(id === GITHUB_ID && githubRef.current)) {
           if (modeRef.current !== 'wide') return;
-          if (id === 'piece:github') window.open(GITHUB.href, '_blank', 'noopener,noreferrer');
-          else document.querySelector<HTMLAnchorElement>(`a[data-piece="${id}"]`)?.click();
-          trackEvent('mat_piece_clicked', { piece: id.replace(/^(word|piece):/, '') });
+          const piece = id.replace(/^(word|piece):/, '');
+          if (id === 'piece:github') {
+            window.open(GITHUB.href, '_blank', 'noopener,noreferrer');
+            trackEvent('outbound_link_clicked', { destination: GITHUB.href, label: 'github_repo', surface: 'mat_wide' });
+          } else {
+            document.querySelector<HTMLAnchorElement>(`a[data-piece="${id}"]`)?.click();
+            if (piece === 'linkedin') {
+              trackEvent('outbound_link_clicked', { destination: 'https://www.linkedin.com/in/adiind', label: 'linkedin', surface: 'mat_wide' });
+            }
+          }
+          trackEvent('mat_piece_clicked', { piece });
           return;
         }
         // one of the three clipboards: its case study, under a splash in the project's colour that grows out of the
@@ -1956,6 +1979,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
           if (modeRef.current !== 'wide') return;
           window.history.pushState({ mat: 'poster', id }, '', `${window.location.pathname}?look=${encodeURIComponent(id)}`);
           trackEvent('mat_poster_opened', { poster: id });
+          if (id === 'photo') trackEvent('profile_opened', { source: 'mat_portrait' });
           lookAt(id, poster);
         };
         if (id === RESUME_ID) void askResume();
@@ -2003,6 +2027,23 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   useEffect(() => {
     if (ready) trackEvent('flipbook_page_viewed', { book: book.slug, page, word: current.word });
   }, [book.slug, current.word, page, ready]);
+
+  // Report real-user 3D mat lighting latency once per visit.
+  useEffect(() => {
+    if (!staged || !lit || litReportedRef.current) return;
+    litReportedRef.current = true;
+    trackEvent('mat_ready', { lit_ms: Math.round(performance.now()) });
+  }, [lit, staged]);
+
+  // Measure active engaged time on opened mat posters, Self's vault, and flip books.
+  const engagementTarget = mode === 'vault'
+    ? { contentType: 'experience' as const, contentId: 'self-xyz', section: 'mat_vault', active: true }
+    : mode === 'poster' && looking
+      ? { contentType: looking.id === 'photo' ? 'profile' as const : 'section' as const, contentId: looking.id, section: 'mat_poster', active: true }
+      : mode === 'book' || !staged
+        ? { contentType: 'project' as const, contentId: book.slug, section: 'flipbook', active: true }
+        : { contentType: 'section' as const, contentId: 'mat_home', section: 'mat_wide', active: false };
+  useContentEngagement(engagementTarget);
 
   useEffect(() => {
     const onResize = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
@@ -2268,8 +2309,26 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
             <ol className="fb-sr"><li>{SNAPDEAL_PAGE.title}, {SNAPDEAL_PAGE.company}, {SNAPDEAL_PAGE.dates}. {SNAPDEAL_PAGE.headline}</li>{SNAPDEAL_PAGE.bullets.map((line) => <li key={line}>{line}</li>)}</ol>
           )}
           {looking.id !== 'photo' && <div className="fb-look-actions">
-            {(POSTER_LINKS[looking.id] ?? []).map((link) => <a key={link.href} className="fb-pill fb-pill--open" href={link.href}>{link.label} <ArrowUpRight size={16} aria-hidden="true" /></a>)}
-            {looking.id === RESUME_ID && <a className="fb-pill fb-pill--open" href={RESUME_PDF} download>Download PDF <Download size={16} aria-hidden="true" /></a>}
+            {(POSTER_LINKS[looking.id] ?? []).map((link) => (
+              <a
+                key={link.href}
+                className="fb-pill fb-pill--open"
+                href={link.href}
+                onClick={() => trackEvent('mat_poster_link_clicked', { poster: looking.id, destination: link.href, label: link.label })}
+              >
+                {link.label} <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            ))}
+            {looking.id === RESUME_ID && (
+              <a
+                className="fb-pill fb-pill--open"
+                href={RESUME_PDF}
+                download
+                onClick={() => trackEvent('resume_downloaded', { source: 'mat_resume_sheet' })}
+              >
+                Download PDF <Download size={16} aria-hidden="true" />
+              </a>
+            )}
             {/* how to read on, and how far down the page the reader is */}
             {looking.id === RESUME_ID && <p className="fb-look-read"><span>Scroll to read down the page</span><i aria-hidden="true"><b style={{ transform: `translateY(${(readAt * 200).toFixed(1)}%)` }} /></i></p>}
           </div>}
@@ -2278,7 +2337,22 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
 
       {/* inside Self's vault: a page over the mat, built by lib/mat/self/vault.ts and shown by the play (selfPlay.ts) */}
       {staged && !fallback && (
-        <div id="self-vault" ref={vaultRef} role="region" aria-label="Self: AI Product Manager intern. Agent Vault and Privacy Agent." aria-hidden={mode === 'vault' ? undefined : true}>
+        <div
+          id="self-vault"
+          ref={vaultRef}
+          role="region"
+          aria-label="Self: AI Product Manager intern. Agent Vault and Privacy Agent."
+          aria-hidden={mode === 'vault' ? undefined : true}
+          onClick={(event) => {
+            const anchor = (event.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+            if (!anchor) return;
+            trackEvent('outbound_link_clicked', {
+              destination: anchor.href,
+              label: (anchor.textContent || '').trim().slice(0, 48) || 'self_vault_link',
+              surface: 'mat_self_vault',
+            });
+          }}
+        >
           <button id="self-vault-back" ref={vaultBackRef} type="button" tabIndex={mode === 'vault' ? 0 : -1} onClick={() => window.history.back()}><ArrowLeft size={16} aria-hidden="true" />Back to the mat</button>
           <div id="self-vault-scene" ref={vaultSceneRef} />
         </div>

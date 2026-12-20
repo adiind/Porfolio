@@ -1,5 +1,6 @@
 import { getAnalyticsPreference, sanitizeAnalyticsProperties, type AnalyticsScalar } from './analyticsPrivacy';
 import { trackOpenPanelEvent } from './openpanel';
+import { trackPostHogEvent } from './posthog';
 
 export type AnalyticsProperties = Record<string, AnalyticsScalar | null | undefined>;
 
@@ -12,9 +13,12 @@ export const trackEvent = (eventName: string, properties: AnalyticsProperties = 
     ...properties,
   });
 
+  trackPostHogEvent(eventName, payload);
   trackOpenPanelEvent(eventName, payload);
   window.zaraz?.track?.(eventName, payload);
-  window.posthog?.capture?.(eventName, payload);
+  if (!window.__portfolioAnalytics) {
+    window.posthog?.capture?.(eventName, payload);
+  }
   window.plausible?.(eventName, { props: payload });
   window.umami?.track?.(eventName, payload);
 

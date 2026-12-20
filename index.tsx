@@ -4,6 +4,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import ErrorBoundary from './components/ErrorBoundary';
 import { initializeOpenPanel } from './lib/openpanel';
+import { initializePostHog } from './lib/posthog';
 import { canTake3DHome, clearDarkRoom, ensureDarkRoom, isExperiencePath, isWorkPath, markMatLinks, rememberHome } from './lib/ship/frontDoor';
 import { SHIP_BOOKS } from './lib/ship/books';
 
@@ -33,6 +34,13 @@ if (hiddenBook || noSuchPage) {
   // Reset the address bar to the site root so the detail owns the /work/<id> or /experience/<id> history entry
   // it pushes via useDialogA11y: Close, Escape and browser Back then all end at "/" and lib/ship/returnHome takes the
   // visitor home. Unknown ids land on "/".
+  // Record the visitor's real arrival route (BOOT.pathname) for PostHog BEFORE deep-link
+  // normalization rewrites the URL to "/", avoiding a phantom "/" -> "/work/<id>" double pageview.
+  // Skip when an unsupported home browser is immediately redirecting to /home-flat/.
+  if (!(isHomeRoute && !show3DHome)) {
+    initializePostHog(path, BOOT.search);
+  }
+
   if (isDeepLink) {
     window.history.replaceState(null, '', '/');
   }

@@ -7,5 +7,11 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
-  "main": "worker.ts"
+  "main": "worker.ts",
+  // The PostHog project token is public (every visitor's browser receives it). It lives here because a deploy replaces
+  // whatever is typed in the Cloudflare dashboard. Empty = analytics off.
+  "vars": {
+    "POSTHOG_REGION": "us",
+    "POSTHOG_KEY": ""
+  }
 }
