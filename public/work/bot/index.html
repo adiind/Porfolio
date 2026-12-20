@@ -1300,7 +1300,7 @@ const weekStats0 = w => { const P = w.printers.map(p => p.week); const sum = k =
   const picks = P.filter(x => x.pickups && x.pickup_avg_min != null), wait = picks.reduce((s, x) => s + x.pickups * x.pickup_avg_min, 0) / Math.max(1, picks.reduce((s, x) => s + x.pickups, 0));
   return { hours: Math.round(sum('printing_h')), done: sum('finished'), wait: (wait / 60).toFixed(1), errors: sum('errors') }; };
 const STUDIO = new URLSearchParams(location.search).get('studio') && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? new URLSearchParams(location.search).get('studio') : 'https://studio.adidesign.org'; // ?studio= only for local testing
-const STUDIO_OK = /^(www\.)?adidesign\.org$/.test(location.hostname) || STUDIO !== 'https://studio.adidesign.org'; // the studio answers adidesign.org only; elsewhere the page uses the saved copy
+const STUDIO_OK = STUDIO !== 'https://studio.adidesign.org'; // the public page uses its saved parts list: the studio does not answer other sites yet, so asking it was a blocked request on every visit (2026-12-20). Once it does, add adidesign.org here and show the live-rack switch (.lrw, .lrc)
 const CATALOG_P = (STUDIO_OK && window.__catalog ? window.__catalog : STUDIO_OK ? Promise.race([fetch(STUDIO + '/studio-api/catalog', { cache: 'no-store' }).then(r => r.json()).then(d => d.available && d.catalog?.bins ? d.catalog : Promise.reject()), new Promise((_, no) => setTimeout(no, 1500))]) : Promise.reject()) // the rack's live parts list
   .catch(() => fetch('data/catalog.json').then(r => r.json()).then(d => d.catalog)).catch(() => null); // the saved copy when the studio can't be reached
 const CATALOG0 = await CATALOG_P;
