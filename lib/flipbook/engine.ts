@@ -151,6 +151,8 @@ export interface MatArrival {
 }
 
 export interface FlipBookEngine {
+  /** Do the open left page's one thing from the keyboard, or undo it (LivePage.act). True if anything happened. */
+  pageAct(close: boolean): boolean;
   /**
    * `gradual`: `images` may hold only the cover's pictures (the home stage lights up on the closed book). Then only the
    * cover is drawn now; every other page is drawn once its pictures have come in through addImages, one at a time and
@@ -1822,12 +1824,32 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
   interface Press { id: number; x: number; y: number; dir: 0 | 1 | -1; base: number; moved: boolean; samples: Array<{ time: number; t: number }> }
   let press: Press | null = null;
 
+  /** The live page lying open on one side of the book, and what redraws it when nothing may move. */
+  const openLive = (right: boolean): { live: LivePage; redraw: () => void } | null => {
+    if (!isSettled(state)) return null;
+    const leaf = leaves[right ? state.current : state.current - 1];
+    const live = right ? leaf?.live : spread ? leaf?.backLive : null;
+    return live ? { live, redraw: () => { leaf.backClock = 0; leaf.liveHeld = false; invalidate(); } } : null;
+  };
+  /** Is this point on something of the page's own (LivePage.point)? */
+  const pagePoint = (uv: { u: number; v: number } | null, pressed: boolean): boolean => {
+    if (!uv || Math.abs(uv.u) >= 1 || uv.v < 0 || uv.v > 1) return false;
+    const right = uv.u >= 0;
+    const open = openLive(right);
+    const own = open?.live.point?.(right ? uv.u : uv.u + 1, 1 - uv.v, pressed) ?? false;
+    if (own && pressed) open?.redraw();
+    return own;
+  };
+
   const setHover = (clientX: number, clientY: number) => {
     const uv = pageUv(clientX, clientY);
+    const own = pagePoint(uv, false);
     let forward = 0;
     let back = 0;
     let cursor = 'default';
-    if (leanTarget) {
+    if (own) {
+      cursor = 'pointer';
+    } else if (leanTarget) {
       cursor = 'zoom-out';
     } else if (uv && uv.v > -0.06 && uv.v < 1.06) {
       const top = leaves[state.current];
@@ -1946,8 +1968,9 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
       return;
     }
     if (current.moved) return;
-    if (leanTarget) { setLean(0); return; }
     const uv = pageUv(event.clientX, event.clientY);
+    if (pagePoint(uv, true)) return;
+    if (leanTarget) { setLean(0); return; }
     if (!uv || uv.v < -0.08 || uv.v > 1.08) return;
     const top = leaves[state.current];
     if (top?.cta && uv.u >= top.cta.u0 && uv.u <= top.cta.u1 && uv.v >= top.cta.v0 && uv.v <= top.cta.v1) {
@@ -2396,6 +2419,12 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
     get page() { return state.current; },
     get pageCount() { return leaves.length; },
     get spread() { return spread; },
+    pageAct(close: boolean) {
+      const open = openLive(false);
+      const done = open?.live.act?.(close) ?? false;
+      if (done) open?.redraw();
+      return done;
+    },
     addLayer(layer: MatLayer) {
       layer.attach({ scene, renderer, sunTexture: sunTarget.texture, screenSize, dawn: dawnUniform, maxAnisotropy, invalidate });
       layers.push(layer);

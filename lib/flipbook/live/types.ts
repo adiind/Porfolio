@@ -46,6 +46,13 @@ export interface LivePage {
   /** Everything pressed onto one canvas, for flat views. */
   flatten(target: HTMLCanvasElement): void;
   dispose(): void;
+  /**
+   * The pointer (or, with `press`, a press) on the page, in shares of it from its top left. True: something on the page
+   * takes it, so the book does not turn or lean in.
+   */
+  point?(x: number, y: number, press: boolean): boolean;
+  /** The same from the keyboard: do the page's one thing, or undo it. `close`: only undo. True if anything happened. */
+  act?(close: boolean): boolean;
 }
 
 export interface LiveScene {

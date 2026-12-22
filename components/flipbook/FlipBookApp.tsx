@@ -2079,6 +2079,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
         }
         return;
       }
+      if (event.key === 'Escape' && engineRef.current?.pageAct(true)) { event.preventDefault(); return; }
       if (staged && event.key === 'Escape' && !engineRef.current?.leaning) { event.preventDefault(); window.history.back(); return; }
       const element = event.target as HTMLElement | null;
       if (element && /^(INPUT|TEXTAREA|SELECT)$/.test(element.tagName)) return;
@@ -2368,6 +2369,10 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
 
       <button type="button" className="fb-arrow fb-arrow-prev" inert={!landed} onClick={() => goTo(page - 1)} disabled={page === 0} aria-label="Previous page"><ChevronLeft size={22} aria-hidden="true" /></button>
       <button type="button" className="fb-arrow fb-arrow-next" inert={!landed} onClick={() => goTo(page + 1)} disabled={page === count - 1} aria-label="Next page"><ChevronRight size={22} aria-hidden="true" /></button>
+
+      {book.slug === 'bambu' && spread && !fallback && page === 1 && landed && (
+        <button type="button" className="fb-act" onClick={() => engineRef.current?.pageAct(false)}>Bring the nozzle light up close, or put it back</button>
+      )}
 
       <footer className="fb-foot" inert={!landed}>
         {/* two pages side by side are small on a small window: one press brings the story page up close */}
