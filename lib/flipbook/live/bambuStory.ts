@@ -82,7 +82,7 @@ const STORIES: Story[] = [
       off: P('05-nozzle-light-off.jpg'), green: P('05-nozzle-light-green.jpg'),
       says: {
         printing: { word: 'Printing', text: 'The light climbs as the print goes on.', colour: [190, 66, 34] },
-        done: { word: 'Done', text: 'It turns green.', colour: [30, 132, 78] },
+        done: { word: 'Done', text: 'You can tell from across the room.', colour: [30, 132, 78] },
       },
     },
   },
