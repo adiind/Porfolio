@@ -14,7 +14,7 @@ export const THINGS = {
   surya: { button: 'Surya', open: 5000, close: 3600 },
   jarvis: { button: 'Jarvis', open: 5000, close: 3600 },
   muse: { button: 'Muse', open: 5000, close: 3600 },
-  bambu: { button: 'Bambu', open: 5000, close: 3600 },
+  bambu: { button: 'Making together', open: 5000, close: 3600 },
   floppies: { x: 1236, y: 1112, open: 3000, close: 2200 },
   clip1: { x: 172, y: 1119, open: 4000, close: 2500, page: true },
   clip2: { x: 376, y: 1123, open: 4000, close: 2500, page: true },
