@@ -334,6 +334,9 @@ function spring(value: number, velocity: number, target: number, omega: number, 
 
 export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEngineOptions): FlipBookEngine {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  // (three asks the graphics card whether each shader is sound as it is first drawn, three more waits a shader: only while
+  // building, never on a visitor's first load)
+  renderer.debug.checkShaderErrors = Boolean(opts.debug || import.meta.env.DEV);
   renderer.setClearColor(0x101010, 1);
   const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
@@ -804,7 +807,8 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
     // the sheet that has just left the top keeps its layers until it is out of sight
     const leaving = (i: number) => (Boolean(book?.solo) || spread) && i === state.current - 1 && state.t[i] < 0.985;
     leaves.forEach((leaf, i) => { if (!wanted.includes(i) && !leaving(i)) dropLayers(leaf); });
-    ensureLayers(state.current);
+    // (a book put away in its stack before its cover's pictures are in: nothing of it is seen, so nothing is drawn yet)
+    if (!stowed || drawable(frontPage(state.current))) ensureLayers(state.current);
     if (immediate) {
       wanted.forEach(ensureLayers);
       windowPending = false;

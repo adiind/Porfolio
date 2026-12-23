@@ -309,6 +309,8 @@ export function createBookTrayLayer(opts: {
    * without the picture. Absent: every cover is fetched at once.
    */
   coversAfter?: Promise<unknown>;
+  /** The same for the top book's cover, when the stack lies below the first screen. */
+  topCoverAfter?: Promise<unknown>;
 }): BookTrayLayer {
   let ctx: MatLayerContext | null = null;
   const root = new Group();
@@ -451,10 +453,10 @@ export function createBookTrayLayer(opts: {
       // The top book's cover shows whole from the first light: its picture comes at once and it is drawn once, with it.
       // The books under it show only their title bands until one slides out, so the light does not wait for their pictures:
       // the full-size band is drawn as soon as the typefaces are in, and the cover again with its picture once that comes.
-      const later = j > 0 && Boolean(opts.coversAfter);
-      if (!later) s.want();
+      const after = j > 0 ? opts.coversAfter : opts.topCoverAfter;
+      if (!after) s.want();
       else {
-        void opts.coversAfter!.then(() => s.want(), () => s.want());
+        void after.then(() => s.want(), () => s.want());
         void document.fonts?.ready.then(() => { if (!pic()) drawTitled(); });
       }
       void Promise.all([loaded, document.fonts?.ready]).then(() => {

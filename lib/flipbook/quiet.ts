@@ -30,10 +30,14 @@ export function pageBusy(now: number = performance.now()): boolean {
   return fingerDown || now - lastTouched < QUIET_AFTER_MS;
 }
 
+let heldBack = false;
+/** The home's light has not come up yet: work nobody sees (whenStill) waits for it. FlipBookApp.tsx lets go once the room is lit. */
+export function holdBackground(on: boolean): void { heldBack = on; }
+
 /** The page has been left alone for at least this long (milliseconds): no finger down, no scroll, wheel or key since. */
 export function stillFor(ms: number, now: number = performance.now()): boolean {
   listen();
-  return !fingerDown && now - lastTouched >= ms;
+  return !heldBack && !fingerDown && now - lastTouched >= ms;
 }
 
 /**

@@ -31,8 +31,8 @@ import { ROLES, WORDS_BIG_BELOW, summaryRoll, type GreetingSet } from '../../lib
 import { resumeSheetPicture, wordProps } from '../../lib/mat/wordStage';
 import { DESIGN_CARDS } from '../../lib/mat/designCards';
 import { openCaseStudy, warmCaseStudies } from '../../lib/mat/caseStudyHandoff';
-import { whenQuiet } from '../../lib/flipbook/quiet';
-import { HOME } from '../../lib/mat/homeLayout';
+import { holdBackground, whenQuiet, whenStill } from '../../lib/flipbook/quiet';
+import { HOME, onFirstScreen } from '../../lib/mat/homeLayout';
 import { CLIPBOARD, CLIPBOARD_LAY, clipboardShade, drawClipboard } from '../../lib/mat/designClipboards';
 import { withShadowHeight } from '../../lib/mat/shadowHeights';
 import { RECORD, RECORD_DIVE_FRAC, RECORD_EMBED_SRC, RECORD_LAY, SOUND_RECORD, SOUND_RECORD_PROP, drawSoundRecord, soundSpin, storeRecordDive } from '../../lib/mat/soundRecord';
@@ -305,6 +305,22 @@ function drawnOnce(key: string, from: unknown[], draw: () => HTMLCanvasElement):
 let resumeAsked: Promise<HTMLImageElement> | null = null;
 const fullResume = () => (resumeAsked ??= loadPicture(RESUME_PAGE));
 
+/**
+ * The three clipboards' pictures and P&G's mark. On most windows the clipboards lie on page 2: the light does not wait for
+ * them. They are asked for as it begins to come up, and put on their boards when it is full (BookStage, "page 2's pictures").
+ */
+let clipsAsked: Promise<HTMLImageElement[]> | null = null;
+let clipsIn: HTMLImageElement[] | null = null;
+const askClips = () => (clipsAsked ??= Promise.all(['clipboards/familysync.webp', 'clipboards/squad-up.webp', 'clipboards/pg.webp'].map((name) => loadPicture(`/images/mat/${name}`)).concat(loadPicture('/images/pg/pg-logo-official.svg')))
+  .then((pictures) => { clipsIn = pictures; return pictures; }));
+const clipsSeen = () => HOME.clips.some((lay) => onFirstScreen(lay.y, CLIPBOARD.h * HOME.clipScale));
+const clipboardPicture = (i: number, pictures: HTMLImageElement[] | null) => {
+  const shade = clipboardShade(i);
+  return drawnOnce(`clipboard:${i}`, [pictures?.[i], pictures?.[3], shade?.from, shade?.top, shade?.bottom], () => drawClipboard(i, pictures?.[i] ?? null, pictures?.[3] ?? null, shade));
+};
+/** The books' stack is seen before the page is scrolled (its height with the books standing over it). */
+const booksSeen = () => onFirstScreen(TRAY_AT.y, 330);
+
 async function loadStage(active: FlipBook, windowWidth = 1440, holdGreeting = false): Promise<HomeStage> {
   const px = matStage.booklet.w;   // a closed book is one table unit wide
   const place = (slug: string) => bookPlace(Math.max(0, FLIP_BOOKS.findIndex((item) => item.slug === slug)));
@@ -331,8 +347,8 @@ async function loadStage(active: FlipBook, windowWidth = 1440, holdGreeting = fa
     // Each picture is the part of lib/mat/designCards.ts DESIGN_PICTURES the clipboard shows (drawClipboard's crop), at twice
     // the pixels its canvas draws it at: 147 KB for the three, where the whole pictures were 331 KB (speed plan step 2,
     // 2026-12-03; made from those pictures, which stay as they are for the Work section). A clipboard opens its case
-    // study, never a close-up of itself. (Written out for the first-frame preloads in index.html.)
-    Promise.all([loadPicture('/images/mat/clipboards/familysync.webp'), loadPicture('/images/mat/clipboards/squad-up.webp'), loadPicture('/images/mat/clipboards/pg.webp'), loadPicture('/images/pg/pg-logo-official.svg')]),
+    // study, never a close-up of itself. (Only waited for when they are on the first screen: a tall window.)
+    clipsSeen() ? askClips() : Promise.resolve(clipsIn),
     loadFlipbookFonts('first'),
   ]);
   const posters = STAGE_POSTERS.map((poster, index) => {
@@ -375,9 +391,8 @@ async function loadStage(active: FlipBook, windowWidth = 1440, holdGreeting = fa
   // was. A click on one opens its case study: there is no close-up and nothing is dealt (lib/mat/designClipboards.ts).
   const clipboards: StageSpec['props'] = DESIGN_CARDS.map((card, i) => {
     const lay = CLIPBOARD_LAY[i];
-    const shade = clipboardShade(i);
     return {
-      id: `design:${card.id}`, image: drawnOnce(`clipboard:${i}`, [clipPictures[i], clipPictures[3], shade?.from, shade?.top, shade?.bottom], () => drawClipboard(i, clipPictures[i], clipPictures[3], shade)),
+      id: `design:${card.id}`, image: clipboardPicture(i, clipPictures),
       ...at(lay.x, lay.y), w: (CLIPBOARD.w * HOME.clipScale) / px, h: (CLIPBOARD.h * HOME.clipScale) / px, radius: 0, cutout: true, alphaShadow: true, turn: lay.turn,
     };
   });
@@ -435,13 +450,13 @@ async function loadStage(active: FlipBook, windowWidth = 1440, holdGreeting = fa
  * once the room is lit waits for every typeface: its cover may draw with one the first frame did not need (Jarvis's
  * title is in the serif), and with motion turned down a cover is drawn once and held.
  */
-function useCoverFirst(book: FlipBook, staged: boolean, lit: React.MutableRefObject<boolean>): { images: BookImages | null; error: string | null } {
+function useCoverFirst(book: FlipBook, staged: boolean, lit: React.MutableRefObject<boolean>, from: Promise<void>): { images: BookImages | null; error: string | null } {
   const [state, setState] = useState<{ slug: string; images: BookImages | null; error: string | null }>({ slug: book.slug, images: null, error: null });
   useEffect(() => {
     if (!staged) return undefined;
     let live = true;
     setState({ slug: book.slug, images: null, error: null });
-    Promise.all([loadFlipbookFonts(lit.current ? 'all' : 'first'), loadBookImages(book, [0])])
+    from.then(() => Promise.all([loadFlipbookFonts(lit.current ? 'all' : 'first'), loadBookImages(book, [0])]))
       .then(([, images]) => { if (live) setState({ slug: book.slug, images, error: null }); })
       .catch((error: unknown) => { if (live) setState({ slug: book.slug, images: null, error: error instanceof Error ? error.message : 'The book could not be loaded.' }); });
     return () => { live = false; };
@@ -590,6 +605,8 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   const stageActs = useRef<{ prop(id: string | null): void; book(): void; hover(id: string | null): void }>({ prop() {}, book() {}, hover() {} });
   /** The live book has been set in the engine (its inside can be handed over as it lands), was picked up, is all drawn. */
   const [setFor, setSetFor] = useState<string | null>(null);
+  const setForRef = useRef(setFor);
+  setForRef.current = setFor;
   const [wanted, setWanted] = useState<string | null>(null);
   const wantedRef = useRef<string | null>(null);
   const [filled, setFilled] = useState<string | null>(null);
@@ -605,7 +622,15 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   }, [arrival]);
   // the home stage lights up on the closed cover; a book opened on its own page waits for all of itself, as before
   const eager = useBookImages(book, !staged);
-  const cover = useCoverFirst(book, staged, litRef);
+  /**
+   * The live book lies closed in its stack, on page 2 of most windows. The light then does not wait for it: the table is
+   * laid with nothing drawn on the book, its cover is fetched as the light comes up, and the book is set in the first
+   * still moment after that, or the moment a book is clicked (`bookDue`).
+   */
+  const [bookDue, setBookDue] = useState(() => !staged || booksSeen());
+  const coverFrom = useMemo(() => (bookDue ? Promise.resolve() : lightBegun.current!.promise), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const stageLaid = useRef<{ spec: StageSpec | null; bare: boolean }>({ spec: null, bare: false });
+  const cover = useCoverFirst(book, staged, litRef, coverFrom);
   const { images, error } = staged ? cover : eager;
   const reducedMotion = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
   /** The 3D board, loaded in a same-origin iframe over the home before it is wanted (hidden, drawing slowly), and whether it is up. */
@@ -819,7 +844,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     floppyRef.current?.remove();
     const layer = createFloppyLayer({
       x: target.x, y: target.y, turn: (-FLOPPY_AT.turn * Math.PI) / 180, repos: FLOPPY_REPOS, canvas, reduced: reducedMotion,
-      target: target.image as HTMLCanvasElement, after: lightBegun.current!.promise, onHeld: setFloppyAt,
+      target: target.image as HTMLCanvasElement, after: onFirstScreen(FLOPPY_AT.y, FLOPPY_SIZE * matStage.booklet.w) ? lightBegun.current!.promise : litGate.shut, onHeld: setFloppyAt,
     });
     floppyRef.current = { layer, engine, remove: engine.addLayer(layer) };
     layer.present(modeRef.current === 'wide' || modeRef.current === 'poster' || modeRef.current === 'vault');
@@ -979,7 +1004,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       x: target.x + trayFootFor().dy * Math.sin(TRAY_TURN), y: target.y - trayFootFor().dy * Math.cos(TRAY_TURN), books: FLIP_BOOKS.map(trayBook), target: target.image as HTMLCanvasElement,
       land: { x: 0, y: 0, turn: (-BOOK_LAND.turn * Math.PI) / 180 }, turn: TRAY_TURN, reducedMotion,
       // (the covers under the top one come once the room is lit: before that only their title bands show)
-      coversAfter: litGate.shut,
+      coversAfter: litGate.shut, topCoverAfter: booksSeen() ? undefined : lightBegun.current!.promise,
       canHover: () => modeRef.current === 'wide',
       onHover: (slug) => stageActs.current.hover(slug ? `book:${slug}` : null),
     });
@@ -1410,21 +1435,58 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     };
   }, [bagOpen, staged]);
 
+  // what nobody sees yet (the insides of the bags, the lower decks) is not made while the room is still dark
   useEffect(() => {
-    if (!images) return;
+    if (!staged || fallback) return undefined;
+    holdBackground(!lit);
+    return () => holdBackground(false);
+  }, [fallback, lit, staged]);
+  useEffect(() => {
+    if (!lit || bookDue) return undefined;
+    let live = true;
+    const look = () => whenStill(() => { if (!live) return; if (modeRef.current === 'wide') setBookDue(true); else window.setTimeout(look, 1000); }, 500);
+    look();
+    return () => { live = false; };
+  }, [bookDue, lit]);
+  // page 2's pictures: the clipboards', asked for as the light begins and put on their boards once it is full, one a frame
+  useEffect(() => {
+    if (!staged || fallback || !stageSpec) return undefined;
+    let live = true;
+    void lightBegun.current!.promise.then(askClips).then(async (pictures) => {
+      await litGate.shut;
+      for (let i = 0; live && i < DESIGN_CARDS.length; i += 1) {
+        const id = `design:${DESIGN_CARDS[i].id}`;
+        const image = clipboardPicture(i, pictures);
+        if (stageSpec.props.find((prop) => prop.id === id)?.image !== image) engineRef.current?.setPropImage(id, image);
+        await new Promise<void>((next) => { window.setTimeout(next, 32); });
+      }
+    }).catch(() => undefined);
+    return () => { live = false; };
+  }, [fallback, litGate, stageSpec, staged]);
+
+  useEffect(() => {
+    const bare = staged && !bookDue;
+    if (!images && !bare) return;
     if (staged && !stageSpec) return;
-    setPage(0);
     const engine = engineRef.current;
-    if (!engine || fallback) { setReady(true); return; }
-    if (staged && stageSpec) {
+    if (!engine || fallback) { setPage(0); setReady(true); return; }
+    const laid = staged && stageLaid.current.spec === stageSpec;
+    if (laid && bare) return;
+    setPage(0);
+    if (staged && stageSpec && !laid) {
+      stageLaid.current = { spec: stageSpec, bare };
       engine.setStage(stageSpec, litRef.current);
       // (laid out again, e.g. for a narrower window: the pictures that had come in go on again)
       late.current.put.clear();
       putLateRef.current();
     }
     let live = true;
+    if (bare) {
+      engine.setBook(book, new Map(), 0, true).then(() => { if (live) setReady(true); }).catch(() => { if (live) setFallback(true); });
+      return () => { live = false; };
+    }
     // (on the home stage only the cover is drawn now: the rest of the book as it lands)
-    engine.setBook(book, images, 0, staged).then(() => {
+    engine.setBook(book, images!, 0, staged).then(() => {
       if (!live) return;
       setReady(true);
       if (staged) setSetFor(book.slug);
@@ -1437,7 +1499,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       }
     }).catch(() => { if (live) setFallback(true); });
     return () => { live = false; };
-  }, [book, images, fallback, staged, stageSpec]);
+  }, [book, bookDue, images, fallback, staged, stageSpec]);
 
   // the heading moves a little when its own typeface arrives, and when the page gains a scrollbar: measure again then
   const [settled, setSettled] = useState(0);
@@ -1791,6 +1853,13 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       const tray = trayRef.current?.layer;
       if (stowedRef.current && tray) {
         if (tray.busy) return;
+        if (setForRef.current !== book.slug) {
+          // (clicked before it was set: it is set while it comes out of the stack, then opened, as another book is)
+          landing.current = tray.takeOut(book.slug).then(handOver);
+          openAfter.current = book.slug;
+          setBookDue(true);
+          return;
+        }
         void tray.takeOut(book.slug).then(() => { handOver(); if (modeRef.current === 'wide') openBook(); });
         return;
       }
@@ -1901,6 +1970,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
           if (slug === book.slug) { stageActs.current.book(); return; }
           landing.current = (tray ? tray.takeOut(slug) : Promise.resolve()).then(handOver);
           openAfter.current = slug;
+          setBookDue(true);
           // (out of the click's own task: the whole page is drawn again for the new book, and done at once in the click
           // it held the frame the click is answered in; as a transition React does it in short slices)
           React.startTransition(() => onSelectBook(slug));

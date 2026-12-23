@@ -21,6 +21,15 @@ interface HomeLayout {
 /** On a narrower window his words are set larger and run further down: what lies under them starts lower. */
 const LOWER = typeof window !== 'undefined' && window.innerWidth < WORDS_BIG_BELOW ? 56 : 0;
 /** Page 1: him and his jobs. Page 2: everything he made. The Timeline closes. (Results: data/resume-2026.json) */
+/**
+ * Is a thing seen before the page is scrolled? (Its middle and height in the 1440 by 900 drawing, which is laid out by the
+ * window's width.) What is not can be fetched and built once the room is lit: the light never waits for page 2.
+ * index.html's first-frame picture list asks the same question (`below`).
+ */
+export function onFirstScreen(y: number, h: number, win: { w: number; h: number } = { w: window.innerWidth, h: window.innerHeight }): boolean {
+  return ((y - h / 2) * win.w) / 1440 < win.h;
+}
+
 export const HOME: HomeLayout = {
   self: { x: 690, y: 350, turn: 0 }, zomato: { x: 966, y: 312, turn: 0 }, snapdeal: { x: 1246, y: 340, turn: 3 },
   clips: [{ x: 172, y: 1119 + LOWER, turn: -1.4 }, { x: 376, y: 1123 + LOWER, turn: 0.8 }, { x: 580, y: 1118 + LOWER, turn: 1.6 }], clipScale: 1.2,

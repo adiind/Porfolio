@@ -352,13 +352,11 @@
         '/images/self-logo.svg',
         '/images/mat/tool-marks.webp',
         '/images/mat/resume-p1-small.webp',
-        '/images/mat/clipboards/familysync.webp',
-        '/images/mat/clipboards/squad-up.webp',
-        '/images/mat/clipboards/pg.webp',
-        '/images/pg/pg-logo-official.svg',
-        '/images/flipbook/surya/cover/still.webp',
-        '/images/flipbook/surya/parts/product.webp',
       ];
+      // (page 2's pictures only in a window tall enough to show them: lib/mat/homeLayout.ts onFirstScreen, the same sum. The
+      // clipboards' tops are at 982 of the 1440-wide drawing, the books' at 935.)
+      if (innerHeight > innerWidth * 935 / 1440) pictures.push('/images/flipbook/surya/cover/still.webp', '/images/flipbook/surya/parts/product.webp');
+      if (innerHeight > innerWidth * 982 / 1440) pictures.push('/images/mat/clipboards/familysync.webp', '/images/mat/clipboards/squad-up.webp', '/images/mat/clipboards/pg.webp', '/images/pg/pg-logo-official.svg');
       // port-home:END first-frame
       // (also read by the 3D home, lib/mat/caseStudyHandoff.ts warmCaseStudies: the branch page's code is what a case study needs)
       window.__shipCode = code;
