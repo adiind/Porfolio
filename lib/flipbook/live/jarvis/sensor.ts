@@ -34,6 +34,7 @@ import { SENSOR, drawSensorHead, sensorPoint, sensorView } from '../jarvisWire';
 import { tintSheet, type Stage } from '../stage';
 import { AREA, SANS, label, tracking, type Copy, type Drawing, type Kit } from '../suryaStory';
 import { AMBER, PHOTO, arrive, drawWholePrints, firstWhen, type JarvisStoryPage, type WholePrint } from './kit';
+import { SENSOR_WORDS } from './words';
 
 /** The sensor head: its plate's top left corner and width, in page units (65% of the drawing area's width). */
 const HEAD = { x: 400, y: 112, w: 680 };
@@ -168,19 +169,10 @@ const drawSensor: Drawing = (kit, ctx, t, clock) => {
   drawWholePrints(kit, COPY, PRINTS);
 };
 
-const COPY: Copy = {
-  kicker: '01 · PIR SENSOR',
-  title: ['Walk up.', 'It wakes.'],
-  body: 'A PIR sensor sits behind the white dome and senses when someone is in the room. When it senses me, Jarvis starts listening for my voice. When I walk away, it stops.',
-  note: {
-    label: 'The choice',
-    head: 'Presence first, then voice.',
-    text: 'It only listens when someone is there, so fewer false triggers. The cost: two steps, not one.',
-  },
-};
+const COPY: Copy = SENSOR_WORDS.copy;
 
 export const SENSOR_PAGE: JarvisStoryPage = {
-  id: 'jarvis-sensor',
+  id: SENSOR_WORDS.id,
   tone: AMBER,
   copy: COPY,
   drawing: drawSensor,
@@ -188,5 +180,5 @@ export const SENSOR_PAGE: JarvisStoryPage = {
   rest: SETTLE,
   sources: [PHOTO.sensor, PHOTO.back, MAN_SHEET],
   words: [...Object.values(LABELS), ...PRINTS.map((item) => item.caption)],
-  alt: 'A line drawing of the sensor head: a plate with a white dome and four LEDs. It draws itself and a small figure walks in, all in about two seconds; as he comes in range the rings from the dome turn solid, the four LEDs fill one after another and a bar marked listening fills, labelled 6 s. Then it holds, the figure looking up and the rings still pulsing. Beside it, two photographs: the PIR sensor\'s dome from the front, and its board from behind.',
+  alt: SENSOR_WORDS.alt,
 };

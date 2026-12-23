@@ -195,6 +195,10 @@
    a click lands on the piece on the mat, and keyboard focus is shown as a ring round that piece (FlipBookApp). */
 .mh-root.mh-laid { opacity: 0; }
 .mh-root.mh-laid .mh-a, .mh-lit:not(.mh-off).mh-laid .mh-a { pointer-events: none; }
+/* Unseen, it needs no typeface of its own: it takes the faces the mat has already loaded, so the first screen does not
+   download Bricolage Grotesque and Instrument Serif for words nobody sees (speed plan step 2, 2026-12-03). The Work section
+   below the first screen still draws with Bricolage Grotesque, and asks for it when it is put on the page. */
+.mh-root.mh-laid { --mh-disp: 'FB Bricolage', 'FB Geist', Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif; --mh-serif: 'FB Geist', 'Times New Roman', serif; }
 
 /* Reduced motion: nothing moves, the words just fade in together. */
 @media (prefers-reduced-motion: reduce) {

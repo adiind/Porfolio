@@ -310,26 +310,29 @@ async function loadStage(active: FlipBook, windowWidth = 1440, holdGreeting = fa
   const place = (slug: string) => bookPlace(Math.max(0, FLIP_BOOKS.findIndex((item) => item.slug === slug)));
   const here = place(active.slug);
   const at = (x: number, y: number) => ({ x: (x - here.x) / px, y: -(y - here.y) / px });
-  // Everything the stage needs is asked for in one go: the posters, the Food Rescue card's pictures and typefaces, and
-  // the covers of the books lying closed. (One after another, each waited for the one before.) The typefaces are the
-  // 'first' ones, the cards' own (Geist and Bricolage): the rest are only drawn inside the books and come later.
-  const others = FLIP_BOOKS.filter((item) => item.slug !== active.slug);
+  // Everything the stage needs is asked for in one go: the posters, the Food Rescue card's pictures and typefaces.
+  // (One after another, each waited for the one before.) The typefaces are the 'first' ones, the cards' own (Geist and
+  // Bricolage): the rest are only drawn inside the books and come later. The covers of the books in the stack are not
+  // waited for here: the stack draws them itself (lib/mat/bookTrayLayer.ts), and only its top cover shows before the
+  // light (speed plan step 2, 2026-12-03: the light waited for Jarvis's, Muse's and Bambu's covers, 320 KB nobody saw).
   // the Zomato bag's pictures start coming now, beside the stage's (not waited for: the bag is built when they are in)
   void preloadZomatoBag().catch(() => undefined);
   const hasRescue = STAGE_POSTERS.some((poster) => poster.id === 'rescue');
-  const [posterPictures, rescuePictures, , selfLogo, toolMarks, resumePage, clipPictures] = await Promise.all([
+  const [posterPictures, rescuePictures, selfLogo, toolMarks, resumePage, clipPictures] = await Promise.all([
     Promise.all(STAGE_POSTERS.map((poster) => loadPicture(poster.src))),
     hasRescue ? Promise.all([loadPicture(RESCUE_SOURCES.bag), loadPicture(RESCUE_SOURCES.logo), loadPicture(RESCUE_SOURCES.offer)]) : Promise.resolve(null),
-    Promise.all(others.map((item) => loadPicture(item.pages[0].art.src))),
     loadPicture('/images/self-logo.svg'),
     loadPicture('/images/mat/tool-marks.webp'),
     // The résumé sheet is about 120 px wide in the wide view: it lies with a small copy of the page (17 KB), and the full
     // page (RESUME_PAGE, 215 KB) is swapped in when it is about to be read (fullResume). (Written out, not a constant: the
     // ship kit's first-frame preloads read loadStage's literal pictures.)
     loadPicture('/images/mat/resume-p1-small.webp'),
-    // the three clipboards' pictures and P&G's mark: they lie on the mat from the first light, so they come with the stage
-    // (the same pictures as lib/mat/designCards.ts DESIGN_PICTURES and DESIGN_PG_MARK, written out for the ship kit)
-    Promise.all([loadPicture('/images/familysync_jpmorgan_chase.webp'), loadPicture('/images/mcdonalds_order.webp'), loadPicture('/images/pg/rooms/room-hero.webp'), loadPicture('/images/pg/pg-logo-official.svg')]),
+    // the three clipboards' pictures and P&G's mark: they lie on the mat from the first light, so they come with the stage.
+    // Each picture is the part of lib/mat/designCards.ts DESIGN_PICTURES the clipboard shows (drawClipboard's crop), at twice
+    // the pixels its canvas draws it at: 147 KB for the three, where the whole pictures were 331 KB (speed plan step 2,
+    // 2026-12-03; made from those pictures, which stay as they are for the Work section). A clipboard opens its case
+    // study, never a close-up of itself. (Written out for the first-frame preloads in index.html.)
+    Promise.all([loadPicture('/images/mat/clipboards/familysync.webp'), loadPicture('/images/mat/clipboards/squad-up.webp'), loadPicture('/images/mat/clipboards/pg.webp'), loadPicture('/images/pg/pg-logo-official.svg')]),
     loadFlipbookFonts('first'),
   ]);
   const posters = STAGE_POSTERS.map((poster, index) => {
@@ -975,12 +978,14 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     const layer = createBookTrayLayer({
       x: target.x + trayFootFor().dy * Math.sin(TRAY_TURN), y: target.y - trayFootFor().dy * Math.cos(TRAY_TURN), books: FLIP_BOOKS.map(trayBook), target: target.image as HTMLCanvasElement,
       land: { x: 0, y: 0, turn: (-BOOK_LAND.turn * Math.PI) / 180 }, turn: TRAY_TURN, reducedMotion,
+      // (the covers under the top one come once the room is lit: before that only their title bands show)
+      coversAfter: litGate.shut,
       canHover: () => modeRef.current === 'wide',
       onHover: (slug) => stageActs.current.hover(slug ? `book:${slug}` : null),
     });
     trayRef.current = { layer, engine, remove: engine.addLayer(layer) };
     if (debug) (window as unknown as { __tray?: unknown }).__tray = layer;
-  }, [debug, fallback, reducedMotion, stageSpec, staged]);
+  }, [debug, fallback, litGate, reducedMotion, stageSpec, staged]);
   useEffect(() => () => { trayRef.current?.remove(); trayRef.current = null; }, []);
 
   // The summary card's bold line wears his hats in turn (lib/mat/wordPieces.ts ROLES): one held for a while, then it rolls

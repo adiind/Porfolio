@@ -8,16 +8,12 @@
  */
 
 import type { BookTheme, FlipBook, FlipPage, PageTone } from '../lib/flipbook/types';
-import type { JarvisPictureCopy, JarvisStoryPage } from '../lib/flipbook/live/jarvis/kit';
-import { BLUE, GREEN, PLUM, RED, ROSE } from '../lib/flipbook/live/jarvis/kit';
 import type { StoryTone } from '../lib/flipbook/live/suryaStory';
-import { PAGES as JARVIS_STORY_PAGES } from '../lib/flipbook/live/jarvisStory';
-import { COPY as ANSWER_COPY } from '../lib/flipbook/live/jarvisAnswer';
-import { COPY as CONTROL_COPY } from '../lib/flipbook/live/jarvisControl';
-import { COPY as DIY_COPY } from '../lib/flipbook/live/jarvisDiy';
-import { COPY as HERE_COPY } from '../lib/flipbook/live/jarvisHere';
-import { COPY as LISTEN_COPY } from '../lib/flipbook/live/jarvisListen';
-import { COPY as PRESENT_COPY } from '../lib/flipbook/live/jarvisPresent';
+// (the Jarvis pages' words and colours only: their drawing code is a chunk of its own, fetched once the room is lit)
+import {
+  ANSWER_COPY, BLUE, CONTROL_COPY, DIY_COPY, GREEN, HERE_COPY, LISTEN_COPY, PLUM, PRESENT_COPY, RED, ROSE, STORY_WORDS as JARVIS_STORY_WORDS,
+  type JarvisPictureCopy, type JarvisStoryWords,
+} from '../lib/flipbook/live/jarvis/words';
 
 const GEIST = '"FB Geist", "Geist", system-ui, sans-serif';
 const BRICOLAGE = '"FB Bricolage", "Bricolage Grotesque", "FB Geist", system-ui, sans-serif';
@@ -440,8 +436,8 @@ const toneOf = ({ paper, ink, mid }: StoryTone): PageTone => ({
   pale: hex(paper),
 });
 
-/** A story page's entry, with its words read from the page's own module (lib/flipbook/live/jarvis/<word>.ts). */
-const storyPage = (id: string, word: string, page: JarvisStoryPage, tone: StoryTone | PageTone): FlipPage => {
+/** A story page's entry, with its words read from lib/flipbook/live/jarvis/words.ts (its page: jarvis/<word>.ts). */
+const storyPage = (id: string, word: string, page: JarvisStoryWords, tone: StoryTone | PageTone): FlipPage => {
   const { copy } = page;
   const note = copy.note ? `${copy.note.label}: ${[copy.note.head, copy.note.text].filter(Boolean).join(' ')}` : '';
   return {
@@ -457,7 +453,7 @@ const storyPage = (id: string, word: string, page: JarvisStoryPage, tone: StoryT
     art: { src: jarvis(id), w: 1600, h: 960, alt: page.alt },
   };
 };
-/** A picture page's entry, with its words read from the page's own module (lib/flipbook/live/jarvis<Word>.ts). */
+/** A picture page's entry, with its words read from lib/flipbook/live/jarvis/words.ts (its page: jarvis<Word>.ts). */
 const picturePage = (id: string, word: string, copy: JarvisPictureCopy, tone: StoryTone | PageTone): FlipPage => ({
   id,
   kicker: copy.kicker,
@@ -469,7 +465,7 @@ const picturePage = (id: string, word: string, copy: JarvisPictureCopy, tone: St
   tone: 'paper' in tone ? toneOf(tone) : tone,
   art: { src: jarvis(id), w: 1600, h: 960, alt: copy.alt },
 });
-const storyOf = (id: string) => JARVIS_STORY_PAGES.find((page) => page.id === `jarvis-${id}`)!;
+const storyOf = (id: string) => JARVIS_STORY_WORDS.find((page) => page.id === `jarvis-${id}`)!;
 
 /**
  * Jarvis as a flip book, bound like Surya's: a cover, then a story page facing

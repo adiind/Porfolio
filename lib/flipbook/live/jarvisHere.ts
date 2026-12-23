@@ -3,7 +3,7 @@
  * (hopping in when the page lands, then swaying) and one person standing. Nothing else happens yet.
  *
  * To build it, edit only this file (see lib/flipbook/live/jarvis/README.md): replace the story in
- * `create` and `draw`, and fill in `COPY` (data/flipbooks.ts reads it). Jarvis's box, its lights, rings and
+ * `create` and `draw`, and fill in its words (HERE_COPY in jarvis/words.ts, which data/flipbooks.ts reads). Jarvis's box, its lights, rings and
  * the man are in jarvisProps.ts; jarvisPresent.ts is the finished example of this same pattern.
  *
  * Rule for every Jarvis page: the play that carries the idea runs ONCE and is complete within 2.0 s of
@@ -32,6 +32,7 @@ import { HERE_SPRITES } from './sprites/here';
 import { STAGE_W, createStage, drawLetter, drawSprite, hopInTurn, loopPage, makeLetters, onLetter, restPose, spriteNamed, stepLetters, tintSheet, withLetter, wordSpan } from './stage';
 import type { LivePage, LiveScene } from './types';
 import { GREEN, type JarvisPictureCopy } from './jarvis/kit';
+import { HERE_COPY } from './jarvis/words';
 
 const DIR = '/images/flipbook/jarvis/here';
 const SRC = { plate: `${DIR}/plate.webp`, letters: `${DIR}/letters.webp`, people: `${DIR}/people.webp`, parts: `${DIR}/parts.webp` };
@@ -56,12 +57,7 @@ const MINT: [number, number, number] = [214, 240, 222];
 const CREAM: [number, number, number] = [255, 246, 226];
 
 /** What data/flipbooks.ts shows for this page: the small line, the sentence, a line or two, and what moves. */
-export const COPY: JarvisPictureCopy = {
-  kicker: 'Jarvis · local',
-  title: 'Everything happens here.',
-  body: 'My words go to the box in the room and stop there. Nothing is sent to a cloud.',
-  alt: 'The word Here as four letters that are the walls of a house, in a garden at dusk. In about two seconds a roof drops onto the letters and they hop in turn; a man on the path speaks and three small word tokens fly from his mouth across the letters into a small box on the face of the R, lighting its four LEDs one by one; the letters hop again and he looks pleased. Afterwards a mint cloud keeps drifting over the roof, stars twinkle, the letters sway and he rocks a little.',
-};
+export const COPY: JarvisPictureCopy = HERE_COPY;
 
 const quad = (a: number, b: number, c: number, u: number): number => (1 - u) * (1 - u) * a + 2 * (1 - u) * u * b + u * u * c;
 

@@ -29,6 +29,7 @@ import { SENSOR, drawSensorHead, sensorView } from '../jarvisWire';
 import { JARVIS_FIRMWARE } from '../sprites/jarvisFirmware';
 import { AREA, SANS, tracking, wrap, print, type Copy, type Drawing } from '../suryaStory';
 import { PLUM, arrive, type JarvisStoryPage } from './kit';
+import { MESSAGES_WORDS } from './words';
 
 /** The play is complete at this moment, and this is the still. */
 const SETTLE = 2;
@@ -269,19 +270,10 @@ const drawMessages: Drawing = (kit, ctx, t, clock) => {
   }
 };
 
-const COPY: Copy = {
-  kicker: '05 · MESSAGES',
-  title: ['One short', 'message.'],
-  body: 'When Jarvis hears a phrase, it sends ON or OFF to Home Assistant, which runs on a Raspberry Pi in my home. Home Assistant does the rest.',
-  note: {
-    label: 'THE CHOICE',
-    head: 'Messages, not direct wiring.',
-    text: 'New devices are easy to add. The cost: more parts that all have to keep running.',
-  },
-};
+const COPY: Copy = MESSAGES_WORDS.copy;
 
 export const MESSAGES_PAGE: JarvisStoryPage = {
-  id: 'jarvis-messages',
+  id: MESSAGES_WORDS.id,
   tone: PLUM,
   copy: COPY,
   drawing: drawMessages,
@@ -289,5 +281,5 @@ export const MESSAGES_PAGE: JarvisStoryPage = {
   rest: SETTLE,
   sources: [DESK],
   words: [LABELS.jarvis, LABELS.pi, LABELS.lamp, LABELS.pill, ...LABELS.rows, CAPTION],
-  alt: 'A line drawing in three parts joined by thin lines: Jarvis (the small sensor head), a Raspberry Pi 5 running Home Assistant, and a lamp. Below it, a table of four phrases and what each sends: Jarvis Lights On sends light: ON, Lights Off Jarvis sends light: OFF, Cooking Mode sends cooking: toggle, Goodnight Jarvis sends goodnight: toggle. In about two seconds everything draws itself, the first row lights up, a small pill reading light: ON travels from Jarvis to the Pi and on to the lamp, and the lamp fills. Beside it, a photograph of the finished case on my cutting mat.',
+  alt: MESSAGES_WORDS.alt,
 };

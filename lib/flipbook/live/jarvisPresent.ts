@@ -22,18 +22,14 @@ import type { BookImages } from '../pageArt';
 import { clamp, lerp, rgba, smoothstep, springTo, type Rgb, type Spring } from './motion';
 import { MAN_SHEET, drawBoxLights, drawMan, drawSensingRings, drawWallBox, walkPose, wallBox, type ManPose } from './jarvisProps';
 import type { JarvisPictureCopy } from './jarvis/kit';
+import { PRESENT_COPY } from './jarvis/words';
 import { SENSOR } from './jarvisWire';
 import { PRESENT_SPRITES } from './sprites/present';
 import { STAGE_W, createStage, drawLetter, loopPage, makeLetters, restPose, stepLetters, tintSheet, wordSpan } from './stage';
 import type { LiveInput, LivePage, LiveScene } from './types';
 
 /** What data/flipbooks.ts shows for this page. */
-export const COPY: JarvisPictureCopy = {
-  kicker: 'Jarvis · the idea',
-  title: 'It knows when someone is there.',
-  body: 'Walk up and the lights answer. Walk away and it goes dark.',
-  alt: 'The word Present as theatre-sign letters in a hallway at night, under a small black box on the wall. In about two seconds a man steps in from the doorway; as he nears the box its four lights come on, the hallway brightens and the letters light one after another, each hopping. He looks up and waves, and keeps waving. Rings pulse from the box and a moth circles it. If the reader moves the pointer off the page the hallway goes dark, and when the pointer comes back the letters light again.',
-};
+export const COPY: JarvisPictureCopy = PRESENT_COPY;
 
 const DIR = '/images/flipbook/jarvis/present';
 const SRC = { plate: `${DIR}/plate.webp`, letters: `${DIR}/letters.webp`, people: MAN_SHEET };

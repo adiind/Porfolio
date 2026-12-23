@@ -303,6 +303,12 @@ export function createBookTrayLayer(opts: {
   /** the stack's turn on the mat, radians counter-clockwise */
   turn?: number;
   canHover(): boolean; onHover?(slug: string | null): void; reducedMotion?: boolean;
+  /**
+   * The covers of the books under the top one are fetched once this settles (the room is lit), or at once when the pointer
+   * comes onto the stack or that book is taken out: before the light only their title bands show, and those are drawn
+   * without the picture. Absent: every cover is fetched at once.
+   */
+  coversAfter?: Promise<unknown>;
 }): BookTrayLayer {
   let ctx: MatLayerContext | null = null;
   const root = new Group();
@@ -315,7 +321,11 @@ export function createBookTrayLayer(opts: {
   const n = opts.books.length;
   const plan = stackPlan(n);
   const turn = opts.turn ?? 0;
-  interface Slot { book: TrayBook; j: number; obj: Group; hit: Mesh; rim: Mesh | null; shadow: ShaderMaterial | null; cover: ShaderMaterial | null; p: number; out: number; plain(): void }
+  interface Slot {
+    book: TrayBook; j: number; obj: Group; hit: Mesh; rim: Mesh | null; shadow: ShaderMaterial | null; cover: ShaderMaterial | null; p: number; out: number; plain(): void;
+    /** ask for the cover's picture (once); `loaded` settles when it is in (or has failed) */
+    want(): void; loaded: Promise<void>;
+  }
   const slots: Slot[] = [];
   let hover: Slot | null = null;
   const pointer = { x: 0, y: 0, in: false, moved: false };
@@ -325,6 +335,8 @@ export function createBookTrayLayer(opts: {
     s: Slot; dir: 1 | -1; t: number; start: number; from: { p: Vector3; q: Quaternion }; to: { p: Vector3; q: Quaternion }; done?: () => void; phase: 'slide' | 'air';
   } = null;
   let out: Slot | null = null;
+  /** A book asked for while its cover was still coming: it waits for it (takeOut) before it moves. */
+  let taking: Slot | null = null;
   let flyShadow: ShaderMaterial | null = null;
   let flyMeshShadow: Mesh | null = null;
 
@@ -409,7 +421,7 @@ export function createBookTrayLayer(opts: {
       const hit = new Mesh(hitGeo, hitMat);
       const bp = plan.books[j];
       hit.position.set(bp.c.x, bp.c.y, bp.z + T / 2); hit.rotation.z = bp.a; root.add(hit);
-      const s: Slot = { book: b, j, obj, hit, rim, shadow: null, cover: coverMat, p: 0, out: 0, plain: () => undefined };
+      const s: Slot = { book: b, j, obj, hit, rim, shadow: null, cover: coverMat, p: 0, out: 0, plain: () => undefined, want: () => undefined, loaded: Promise.resolve() };
       // slid clear of the books on it and of the string, before it lifts
       const yb = stringAt.y;
       const tail = bp.c.y - D / 2;
@@ -427,13 +439,28 @@ export function createBookTrayLayer(opts: {
       };
       s.plain = () => { if (plainDrawn || !ctx) return; plainDrawn = true; drawPlain(); };
       const loaded = new Promise<void>((done) => { img.onload = () => done(); img.onerror = () => done(); });
-      img.src = b.cover;
-      void Promise.all([loaded, document.fonts?.ready]).then(() => {
+      s.loaded = loaded;
+      let asked = false;
+      s.want = () => { if (!asked) { asked = true; img.src = b.cover; } };
+      const drawTitled = () => {
         if (!ctx) return;
         (coverMat.uniforms.tMap.value as Texture).dispose();
         coverMat.uniforms.tMap.value = texture(titledCover(b, pic()));
-        if (plainDrawn) drawPlain();
         ctx.invalidate();
+      };
+      // The top book's cover shows whole from the first light: its picture comes at once and it is drawn once, with it.
+      // The books under it show only their title bands until one slides out, so the light does not wait for their pictures:
+      // the full-size band is drawn as soon as the typefaces are in, and the cover again with its picture once that comes.
+      const later = j > 0 && Boolean(opts.coversAfter);
+      if (!later) s.want();
+      else {
+        void opts.coversAfter!.then(() => s.want(), () => s.want());
+        void document.fonts?.ready.then(() => { if (!pic()) drawTitled(); });
+      }
+      void Promise.all([loaded, document.fonts?.ready]).then(() => {
+        if (!ctx) return;
+        drawTitled();
+        if (plainDrawn) drawPlain();
       });
     });
 
@@ -525,7 +552,7 @@ export function createBookTrayLayer(opts: {
   const onDown = (e: PointerEvent) => {
     pointer.x = e.clientX; pointer.y = e.clientY; pointer.in = true; pointer.moved = true;
     // a finger has no hover: its tap slides the book out a little, as the pointer resting on it would
-    if (e.pointerType !== 'mouse' && !flight && !out && opts.canHover()) { const s = pick(); if (s !== hover) { hover = s; s?.plain(); opts.onHover?.(s?.book.slug ?? null); } }
+    if (e.pointerType !== 'mouse' && !flight && !out && !taking && opts.canHover()) { const s = pick(); if (s) slots.forEach((each) => each.want()); if (s !== hover) { hover = s; s?.plain(); opts.onHover?.(s?.book.slug ?? null); } }
     ctx?.invalidate();
   };
   const onLeave = () => { pointer.in = false; pointer.moved = true; ctx?.invalidate(); };
@@ -565,24 +592,31 @@ export function createBookTrayLayer(opts: {
 
   const layer: BookTrayLayer = {
     ready,
-    get busy() { return Boolean(flight || out); },
+    get busy() { return Boolean(flight || out || taking); },
     attach(c) {
       ctx = c; build(c);
       const el = c.renderer.domElement;
       el.addEventListener('pointermove', onMove); el.addEventListener('pointerdown', onDown); el.addEventListener('pointerleave', onLeave);
       resolveReady(); c.invalidate();
     },
-    pickAt() { if (flight || out) return null; return (hover ?? pick())?.book.slug ?? null; },
+    pickAt() { if (flight || out || taking) return null; return (hover ?? pick())?.book.slug ?? null; },
     takeOut(slug) {
       const s = slots.find((each) => each.book.slug === slug);
       if (!s || !ctx) return Promise.resolve();
-      s.plain();
+      // (its cover is in long before a click in practice: it is asked for once the room is lit, or when the pointer comes
+      // onto the stack. Should it not be, the book waits for it, at most a second and a half, rather than fly without it.)
+      s.want();
       if (hover) { hover = null; opts.onHover?.(null); }
-      return new Promise<void>((resolve) => {
+      const coverIn = Promise.race([s.loaded, new Promise<void>((done) => window.setTimeout(done, 1500))]);
+      taking = s;
+      return coverIn.then(() => new Promise<void>((resolve) => {
+        taking = null;
+        if (!ctx) { resolve(); return; }
+        s.plain();
         if (opts.reducedMotion) { detach(s); if (s.cover) s.cover.uniforms.uMix.value = 1; const f = flatPose(); s.obj.position.copy(f.p); s.obj.quaternion.copy(f.q); out = s; flight = null; ctx?.invalidate(); resolve(); return; }
         flight = { s, dir: 1, t: 0, start: s.p * HOVER, phase: 'slide', from: worldPose(s, s.p * HOVER), to: worldPose(s, s.out), done: resolve };
         ctx?.invalidate();
-      });
+      }));
     },
     release() {
       if (!out) return;
@@ -614,7 +648,8 @@ export function createBookTrayLayer(opts: {
       // the pointer: which book it rests on (only at the wide view, and not while a book is out)
       if (pointer.moved) {
         pointer.moved = false;
-        const next = !flight && !out && opts.canHover() ? pick() : null;
+        const next = !flight && !out && !taking && opts.canHover() ? pick() : null;
+        if (next) slots.forEach((each) => each.want());
         if (next !== hover) { hover = next; hover?.plain(); opts.onHover?.(hover?.book.slug ?? null); }
       }
       const k = 1 - Math.exp(-dt * 13);   // moves at once, settles on a long soft tail, no overshoot
