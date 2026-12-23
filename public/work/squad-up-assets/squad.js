@@ -207,12 +207,13 @@
   function track() {}
 
   // ---------- Ambient light leans on scroll position; its colour follows the phase (CSS, data-amb) ----------
-  let aFrame = 0, ambientRange = 1;
+  let aFrame = 0, ambientRange = 1, apNow = '';
   const ambient = document.querySelector('.ambient');
   const sizeAmbient = () => { ambientRange = Math.max(1, root.scrollHeight - innerHeight); };
   const setAmbient = () => {
     aFrame = 0;
-    ambient?.style.setProperty('--ap', clamp(scrollY / ambientRange).toFixed(2));
+    const ap = clamp(scrollY / ambientRange).toFixed(2);
+    if (ap !== apNow) ambient?.style.setProperty('--ap', apNow = ap);
   };
   on(window, 'scroll', () => { if (!aFrame && !still()) aFrame = requestAnimationFrame(setAmbient); }, { passive: true });
   sizeAmbient();

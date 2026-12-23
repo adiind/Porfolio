@@ -53,12 +53,17 @@
     }
   }
 
-  window.addEventListener('scroll', function () {
-    if (!ticking) {
-      ticking = true;
-      window.requestAnimationFrame(measureScroll);
-    }
-  }, { passive: true });
+  // (four times a second at most, and never again once the end was reached: reading the page's height on every frame of a
+  // scroll made the browser lay the page out again there and then)
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    window.setTimeout(function () {
+      measureScroll();
+      if (reached[100]) window.removeEventListener('scroll', onScroll);
+    }, 250);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
 
   // 2. Section views via IntersectionObserver (deduplicated once per section)
   function observeSections() {
