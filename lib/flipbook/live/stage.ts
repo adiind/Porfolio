@@ -40,6 +40,35 @@ export const context = (canvas: HTMLCanvasElement, opaque = false): CanvasRender
   return ctx;
 };
 
+/**
+ * A page's backdrop, cut and scaled to the page once and copied after that. The picture never changes, but the page is
+ * painted sixty times a second, and enlarging a 1536 x 1024 picture at high quality each time cost more than everything
+ * else on the page together: Surya and Jarvis ran at about 30 frames a second for as long as they were open.
+ */
+export const createBackdrop = (width: number, height: number) => {
+  let sheet: HTMLCanvasElement | null = null;
+  let of: HTMLImageElement | null = null;
+  let at = -1;
+  return {
+    /** The sheet for this picture. `anchor` 0 keeps the picture's top, 1 its foot. */
+    get(image: HTMLImageElement, anchor: number): HTMLCanvasElement {
+      if (sheet && of === image && at === anchor) return sheet;
+      sheet ??= makeCanvas(width, height);
+      const cropH = image.naturalWidth * (STAGE_H / STAGE_W);
+      const sy = Math.max(0, (image.naturalHeight - cropH) * anchor);
+      context(sheet, true).drawImage(image, 0, sy, image.naturalWidth, Math.min(cropH, image.naturalHeight), 0, 0, width, height);
+      of = image;
+      at = anchor;
+      return sheet;
+    },
+    dispose(): void {
+      if (sheet) { sheet.width = 1; sheet.height = 1; }
+      sheet = null;
+      of = null;
+    },
+  };
+};
+
 /** A copy of a sprite sheet in one flat colour (same shapes): for thickness edges, glows and masks. */
 export const tintSheet = (sheet: CanvasImageSource & { width?: number; height?: number; naturalWidth?: number; naturalHeight?: number }, colour: string): HTMLCanvasElement => {
   const w = sheet.naturalWidth ?? sheet.width ?? 1;
@@ -103,6 +132,7 @@ export function createStage(width: number, height: number): Stage {
     c.putImageData(data, 0, 0);
   }
   const grainPattern = base.createPattern(grain, 'repeat');
+  const backdrop = createBackdrop(width, height);
   const kept: HTMLCanvasElement[] = [canvases.base, canvases.word, canvases.fg, canvases.shadow, blurA, blurB, grain];
 
   const reset = (ctx: CanvasRenderingContext2D): void => {
@@ -119,9 +149,7 @@ export function createStage(width: number, height: number): Stage {
       fg.clearRect(0, 0, width, height);
     },
     backdrop(image, anchor = 0.6) {
-      const cropH = image.naturalWidth * (STAGE_H / STAGE_W);
-      const sy = Math.max(0, (image.naturalHeight - cropH) * anchor);
-      base.drawImage(image, 0, sy, image.naturalWidth, Math.min(cropH, image.naturalHeight), 0, 0, width, height);
+      base.drawImage(backdrop.get(image, anchor), 0, 0);
     },
     tooth(strength = 0.07) {
       if (!grainPattern) return;
@@ -178,7 +206,7 @@ export function createStage(width: number, height: number): Stage {
       ctx.drawImage(canvases.fg, 0, 0);
     },
     keep(canvas) { kept.push(canvas); return canvas; },
-    dispose() { kept.forEach((canvas) => { canvas.width = 1; canvas.height = 1; }); },
+    dispose() { backdrop.dispose(); kept.forEach((canvas) => { canvas.width = 1; canvas.height = 1; }); },
   };
 }
 
