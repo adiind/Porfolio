@@ -184,7 +184,7 @@
 .fb-look[data-shown='true'] {
   opacity: 1;
   pointer-events: auto;
-  transition: opacity 0.45s ease 0.7s;
+  transition: opacity 0.3s ease 0.42s;
 }
 
 /* a set of cards fills the view: only the way back shows, under the row */
@@ -435,7 +435,7 @@
 .fb-exit[data-shown='true'] {
   opacity: 1;
   pointer-events: auto;
-  transition: opacity 0.45s ease 0.7s;
+  transition: opacity 0.25s ease 0.12s;
 }
 
 /* the shelf: a small pile of three books, the open one pulled out */

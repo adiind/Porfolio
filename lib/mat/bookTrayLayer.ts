@@ -323,8 +323,9 @@ export function createBookTrayLayer(opts: {
   const n = opts.books.length;
   const plan = stackPlan(n);
   const turn = opts.turn ?? 0;
+  /** (`alpha`: its own, since a book taken out stays whole while the stack it came from fades) */
   interface Slot {
-    book: TrayBook; j: number; obj: Group; hit: Mesh; rim: Mesh | null; shadow: ShaderMaterial | null; cover: ShaderMaterial | null; p: number; out: number; plain(): void;
+    alpha: { value: number }; book: TrayBook; j: number; obj: Group; hit: Mesh; rim: Mesh | null; shadow: ShaderMaterial | null; cover: ShaderMaterial | null; p: number; out: number; plain(): void;
     /** ask for the cover's picture (once); `loaded` settles when it is in (or has failed) */
     want(): void; loaded: Promise<void>;
   }
@@ -388,7 +389,6 @@ export function createBookTrayLayer(opts: {
     const pagesW = W / 2 - 0.3 - (X0 + BT - 0.1);
     const pagesGeo = new RoundedBoxGeometry(pagesW, T - 2 * BT - 0.04, D - 0.6, 2, 0.05); parts.push(pagesGeo);
     const coverGeo = new PlaneGeometry(W - 1.2, D - 0.5); parts.push(coverGeo);
-    const pagesMat = mat({ uColor: { value: hex('#efe5d0') } });
     const hitMat = new MeshBasicMaterial({ visible: false }); parts.push(hitMat);
     const hitGeo = new BoxGeometry(W, D, T + 0.04); parts.push(hitGeo);
     const rimGeo = new PlaneGeometry(W + 2.4, D + 2.4); parts.push(rimGeo);
@@ -396,11 +396,13 @@ export function createBookTrayLayer(opts: {
     const blankPicture = document.createElement('canvas'); blankPicture.width = 1; blankPicture.height = 1;
     const blank = texture(blankPicture);
     opts.books.forEach((b, j) => {
-      const boardMat = mat({ uColor: { value: hex(b.bg) } });
+      const alpha = { value: shown.value };
+      const pagesMat = mat({ uColor: { value: hex('#efe5d0') } }, alpha);
+      const boardMat = mat({ uColor: { value: hex(b.bg) } }, alpha);
       const plainCover = (img: HTMLImageElement | null) => { const p = document.createElement('canvas'); p.width = 1200; p.height = 720; const g = p.getContext('2d'); if (g) { g.fillStyle = b.bg; g.fillRect(0, 0, 1200, 720); if (img) g.drawImage(img, 0, 0, 1200, 720); } return p; };
       // (a small titled cover until the picture and the fonts are in, then one full-size drawing; the plain cover the book
       // turns into while it flies is only drawn when it is first hovered or taken out: none of it is made on load)
-      const coverMat = mat({ tMap: { value: texture(titledCover(b, null, 400, 240)) }, uUseMap: { value: 1 }, tPlain: { value: blank }, uMix: { value: 0 } });
+      const coverMat = mat({ tMap: { value: texture(titledCover(b, null, 400, 240)) }, uUseMap: { value: 1 }, tPlain: { value: blank }, uMix: { value: 0 } }, alpha);
       coverMat.fragmentShader = COVER_FRAGMENT;
       const obj = new Group();
       const inner = new Group(); inner.position.y = -T / 2; obj.add(inner);
@@ -423,7 +425,7 @@ export function createBookTrayLayer(opts: {
       const hit = new Mesh(hitGeo, hitMat);
       const bp = plan.books[j];
       hit.position.set(bp.c.x, bp.c.y, bp.z + T / 2); hit.rotation.z = bp.a; root.add(hit);
-      const s: Slot = { book: b, j, obj, hit, rim, shadow: null, cover: coverMat, p: 0, out: 0, plain: () => undefined, want: () => undefined, loaded: Promise.resolve() };
+      const s: Slot = { alpha, book: b, j, obj, hit, rim, shadow: null, cover: coverMat, p: 0, out: 0, plain: () => undefined, want: () => undefined, loaded: Promise.resolve() };
       // slid clear of the books on it and of the string, before it lifts
       const yb = stringAt.y;
       const tail = bp.c.y - D / 2;
@@ -561,8 +563,9 @@ export function createBookTrayLayer(opts: {
 
   /* ---------- the trip out and back ---------- */
   const tmpP = new Vector3(), tmpQ = new Quaternion(), tmpS = new Vector3();
+  /** Where it lands: the engine's own book, which straightens as the camera comes down (`shown` is how far up it still is). */
   const flatPose = () => {
-    const q = FLAT_Q.clone().premultiply(new Quaternion().setFromAxisAngle(Z_AXIS, opts.land.turn));
+    const q = FLAT_Q.clone().premultiply(new Quaternion().setFromAxisAngle(Z_AXIS, opts.land.turn * shown.value));
     return { p: new Vector3(opts.land.x, opts.land.y, (T / 2) * S), q };
   };
   /** Where a book lies in the mat's own space when slid `slide` cm out of its place. */
@@ -585,7 +588,7 @@ export function createBookTrayLayer(opts: {
     if (s.shadow) s.shadow.uniforms.uStrength.value = 0.78;
     if (s.cover) s.cover.uniforms.uMix.value = 0;
   };
-  const SLIDE_S = 0.26, AIR_S = 0.5;
+  const SLIDE_S = 0.17, AIR_S = 0.4;
   const easeOut = (k: number) => 1 - (1 - k) ** 3;
   const easeInOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
 
@@ -661,6 +664,8 @@ export function createBookTrayLayer(opts: {
         if (Math.abs(want - s.p) > 1e-3) { s.p += (want - s.p) * k; moving = true; } else s.p = want;
         place(s, s.p * HOVER);
       }
+      if (out && !flight && out.obj.visible) { const f = flatPose(); out.obj.position.copy(f.p); out.obj.quaternion.copy(f.q); }
+      for (const s of slots) s.alpha.value = flight?.s === s || out === s ? 1 : shown.value;
       if (flight) {
         moving = true;
         const f = flight;
@@ -669,7 +674,7 @@ export function createBookTrayLayer(opts: {
           const kk = Math.min(1, f.t / SLIDE_S);
           if (f.dir === 1) {
             // out: from wherever the pointer had slid it, out from under the books on it and the string
-            const sl = f.start + (f.s.out - f.start) * easeInOut(kk);
+            const sl = f.start + (f.s.out - f.start) * (1 - (1 - kk) ** 2);
             place(f.s, sl);
             if (kk >= 1) {
               detach(f.s);
@@ -683,7 +688,8 @@ export function createBookTrayLayer(opts: {
           }
         } else {
           const kk = Math.min(1, f.t / AIR_S);
-          const e = f.dir === 1 ? easeOut(kk) : easeInOut(kk);
+          if (f.dir === 1) f.to = flatPose();
+          const e = easeOut(kk);
           const pos = f.from.p.clone().lerp(f.to.p, e);
           pos.z += Math.sin(Math.PI * e) * 0.3;
           f.s.obj.position.copy(pos);

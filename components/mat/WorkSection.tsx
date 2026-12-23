@@ -4,6 +4,7 @@ import { PROJECTS as ALL_PROJECTS } from '../../data/projects';
 import { projectPath } from '../../lib/workRoutes';
 import { layBento } from './workBento';
 import { whenQuiet } from '../../lib/flipbook/quiet';
+import { openCaseStudy } from '../../lib/mat/caseStudyHandoff';
 
 /**
  * More projects on the mat, as one board of things lying on it: every project the old home page listed, in tiles of
@@ -33,6 +34,20 @@ const STATUS: Record<string, string> = { shipped: 'Shipped', 'in-progress': 'In 
 /** (Where each project lies on the board is worked out by layBento, workBento.ts, from the projects that are present.) */
 /** A small, steady turn for each tile, so they look laid down by hand and not printed on a grid. */
 const TURN = [-0.7, 0.5, -0.3, 0.8, -0.6, 0.4, -0.8, 0.3, -0.4, 0.7, -0.5, 0.6];
+
+/**
+ * A tile opens its page under the clipboards' own splash (caseStudyHandoff.ts), in the page's own colour: without it the
+ * window went black, then an empty page, for 0.3 s and more on its way there.
+ */
+const BAND: Record<string, string> = { glyph: '#161616', 'zero-my-ai': '#0f1f15', solopump: '#0b1a1f', helios: '#1c1309', plotter: '#3a0d0a' };
+const openTile = (event: React.MouseEvent<HTMLAnchorElement>, id: string, title: string, partner: string) => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const r = event.currentTarget.getBoundingClientRect();
+  // (from under the pointer; from the tile's middle when it was the keyboard)
+  const from = event.detail ? { x: event.clientX, y: event.clientY } : { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  openCaseStudy({ href: projectPath(id), title, partner, band: BAND[id] ?? '#10151c' }, from, window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+};
 
 export default function WorkSection() {
   const root = useRef<HTMLElement>(null);
@@ -102,7 +117,7 @@ export default function WorkSection() {
           const size = place.w * place.h >= 4 ? 'big' : place.w >= 2 ? 'wide' : 'chip';
           return (
             <li key={project.id} className="wk-cell" data-w={place.w} data-h={place.h} style={{ '--c': place.c, '--r': place.r, '--w': place.w, '--h': place.h } as React.CSSProperties}>
-              <a className={`wk-card wk-${size}`} href={projectPath(project.id)} style={{ '--t': `${TURN[index % TURN.length]}deg`, '--d': `${(index % 4) * 80}ms` } as React.CSSProperties} aria-label={`${project.hero.title}. ${project.hero.oneLiner} Opens the project.`}>
+              <a className={`wk-card wk-${size}`} href={projectPath(project.id)} onClick={(event) => openTile(event, project.id, name, rest)} style={{ '--t': `${TURN[index % TURN.length]}deg`, '--d': `${(index % 4) * 80}ms` } as React.CSSProperties} aria-label={`${project.hero.title}. ${project.hero.oneLiner} Opens the project.`}>
                 {project.heroImage ? <img className="wk-pic" src={project.heroImage} alt="" loading="lazy" decoding="async" /> : <span className="wk-pic" />}
                 <span className="wk-label">
                   <span className="wk-name">{name}</span>
