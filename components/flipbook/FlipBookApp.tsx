@@ -148,6 +148,14 @@ const selfTarget = () => { if (!selfTargetPicture) { selfTargetPicture = documen
 const SNAPDEAL_AT = { x: 625, y: 662, turn: 4 };
 const SNAPDEAL_LOOK: StagePoster = { ...(matStage.posters as StagePoster[]).find((poster) => poster.id === SNAPDEAL_ID)!, label: 'Snapdeal, Data Analyst' };
 let snapdealTargetPicture: HTMLCanvasElement | null = null;
+/** The move into the Bot page (its code is fetched when the visitor goes for the tablet, or once the home has long been still). */
+type BotHandoff = typeof import('../../lib/mat/bot/handoff');
+let botHandoffCode: Promise<BotHandoff | null> | null = null;
+const botHandoff = () => (botHandoffCode ??= import('../../lib/mat/bot/handoff').catch(() => { botHandoffCode = null; return null; }));
+const botOut = () => Boolean(document.querySelector('[data-bot-handoff]'));
+/** Whether a key that means "in a new tab" was down at the last press. */
+let keyHeld = false;
+if (typeof window !== 'undefined') ['pointerdown', 'keydown', 'keyup'].forEach((type) => window.addEventListener(type, (event) => { const e = event as PointerEvent; keyHeld = e.metaKey || e.ctrlKey || e.shiftKey; }, { capture: true, passive: true }));
 let botTabletTargetPicture: HTMLCanvasElement | null = null;
 const botTabletTarget = () => { if (!botTabletTargetPicture) { botTabletTargetPicture = document.createElement('canvas'); botTabletTargetPicture.width = 8; botTabletTargetPicture.height = 8; } return botTabletTargetPicture; };
 const snapdealTarget = () => { if (!snapdealTargetPicture) { snapdealTargetPicture = document.createElement('canvas'); snapdealTargetPicture.width = 8; snapdealTargetPicture.height = 8; } return snapdealTargetPicture; };
@@ -741,7 +749,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   // Back from the 3D board can bring this page back as it was left (the browser keeps it): the camera comes back up off the record.
   useEffect(() => {
     const back = (event: PageTransitionEvent) => {
-      if (!event.persisted || !diving.current) return;
+      if (!event.persisted || !diving.current || botOut()) return;
       diving.current = false;
       setMode('wide'); modeRef.current = 'wide';
       void fly(null);
@@ -798,7 +806,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   }, [debug, fallback, reducedMotion, stageSpec, staged]);
   useEffect(() => () => { floppyRef.current?.remove(); floppyRef.current = null; }, []);
   // (in a book or the record's dive the disks are out of the scene; in another close-up they sink with the mat)
-  useEffect(() => { floppyRef.current?.layer.present(mode === 'wide' || mode === 'poster' || mode === 'vault'); }, [mode, stageSpec]);
+  useEffect(() => { floppyRef.current?.layer.present(mode === 'wide' || mode === 'poster' || mode === 'vault' || botOut()); }, [mode, stageSpec]);
 
   // Bot's tablet in its birch stand (lib/mat/botTabletLayer.ts), built in 3D on its empty click target.
   useEffect(() => {
@@ -829,7 +837,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   // Self's box is drawn only while the wide view or its own vault is the view. In a close-up of anything else (the Zomato
   // bag unpacks onto the ground the box stands on; a book; the record) the box is out of the scene, not just out of sight
   // of the camera, so it can never lie over another piece (a leak reported 2026-12-01; e2e/mat-piece-teardown.spec.ts).
-  useEffect(() => { selfRef.current?.play.lockbox.present(mode === 'wide' || mode === 'vault'); }, [mode, stageSpec]);
+  useEffect(() => { selfRef.current?.play.lockbox.present(mode === 'wide' || mode === 'vault' || botOut()); }, [mode, stageSpec]);
   // Half a second after the room is lit (or the moment the pointer reaches the box, if that is sooner), everything the
   // play needs is built and sent to the graphics card, unseen, a little a frame: the click then makes nothing (measured:
   // scripts/perf/self-frames.mjs).
@@ -1246,7 +1254,9 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   useEffect(() => {
     if (!staged || fallback || !lit) return undefined;
     const later = window.setTimeout(() => whenQuiet(() => warmCaseStudies(), 12000), 3000);
-    return () => window.clearTimeout(later);
+    // (the Bot page's files the same way, well after: a touch screen has no pointer to rest on the tablet first)
+    const last = window.setTimeout(() => whenQuiet(() => { void botHandoff().then((handoff) => handoff?.warmBot()); }, 12000), 14000);
+    return () => { window.clearTimeout(later); window.clearTimeout(last); };
   }, [fallback, lit, staged]);
   // Back from a branch (a case study, a timeline page): the mat comes back where it was left, not at its top. The browser
   // often keeps the page as it was and nothing is needed; when it loads the mat afresh instead, its own scroll restore
@@ -1900,8 +1910,29 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
         // Bot's tablet: its page, /work/bot/ (public/work/bot/)
         if (id === BOT_TABLET.id) {
           if (modeRef.current !== 'wide') return;
+          if (diving.current) return;
           trackEvent('mat_case_study_opened', { project: 'bot' });
-          window.location.assign(BOT_TABLET.href);
+          if (keyHeld) { window.open(BOT_TABLET.href, '_blank'); return; } // (a click with a key held opens a new tab, as on any link)
+          // the tablet leaves its stand and becomes the Bot page's panel, while the camera comes down to the mat
+          // (lib/mat/bot/handoff.ts). Without its code or its place on the screen the page simply opens.
+          const layer = botTabletRef.current?.layer;
+          const box = canvasRef.current?.getBoundingClientRect();
+          const from = layer?.corners()?.map(([x, y]) => [x + (box?.left ?? 0), y + (box?.top ?? 0)] as const);
+          diving.current = true;
+          const plain = window.setTimeout(() => { diving.current = false; window.location.assign(BOT_TABLET.href); }, 400);
+          void botHandoff().then((handoff) => {
+            if (!handoff || !from || !layer) return;
+            window.clearTimeout(plain);
+            hoverRingsRef.current?.layer.hide();
+            handoff.warmBot();
+            handoff.leaveForBot({
+              href: BOT_TABLET.href, from, reduced: reducedMotion,
+              started: () => { if (reducedMotion) return; setMode('dive'); modeRef.current = 'dive'; layer.out(true); void fly(id); },
+              // back on this page: the camera goes up again and the tablet returns to its stand
+              returned: () => { if (reducedMotion) return; setMode('wide'); modeRef.current = 'wide'; void fly(null); },
+              ended: () => { layer.out(false); diving.current = false; },
+            });
+          });
           return;
         }
         // the yellow record: the interactive 3D board as one continuous move. The camera flies down onto the record as it
@@ -1995,6 +2026,8 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
         // resting on Self's box: its play is made ready now, if it is not yet
         if (id === SELF_ID && litRef.current) void selfRef.current?.play.warmUp();
         if (id === SOUND_RECORD_PROP) ensureEmbed();
+        // resting on Bot's tablet: what its page needs is fetched (nothing of it runs here)
+        if (id === BOT_TABLET.id) void botHandoff().then((handoff) => handoff?.warmBot());
         const activeHover = modeRef.current === 'wide' && !diving.current
           ? (id === TRAY_ID ? (trayRef.current?.layer.pickAt() ? `book:${trayRef.current.layer.pickAt()}` : TRAY_ID) : id)
           : null;
@@ -2199,7 +2232,10 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
             <li key={card.id}><a href={card.href} tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => ringOn(`design:${card.id}`, event)} onBlur={ringOff}>{card.title}, {card.partner}. {card.line} Open the case study.</a></li>
           ))}
           <li><a href={SOUND_RECORD.href} tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => ringOn(SOUND_RECORD_PROP, event)} onBlur={ringOff}>{SOUND_RECORD.title}: a yellow record. Opens an interactive 3D board where you drag keys into records and layer real music.</a></li>
-          <li><a href={BOT_TABLET.href} tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => ringOn(BOT_TABLET.id, event)} onBlur={ringOff}>Bot, an AI parts helper: a tablet on a birch stand. Opens the parts rack where a student asks Bot for a part and its bin lights up, with a 10-second voiced demo.</a></li>
+          <li><a href={BOT_TABLET.href} tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => { void botHandoff().then((handoff) => handoff?.warmBot()); ringOn(BOT_TABLET.id, event); }} onBlur={ringOff} onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+            event.preventDefault(); ringOff(); stageActs.current.prop(BOT_TABLET.id);
+          }}>Bot, an AI parts helper: a tablet on a birch stand. Opens the parts rack where a student asks Bot for a part and its bin lights up, with a 10-second voiced demo.</a></li>
           {/* the books in the tied stack: each comes out, lands on the mat and opens */}
           {FLIP_BOOKS.map((item) => (
             <li key={item.slug}><button type="button" tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => { if (item.slug !== book.slug) fetchOpeningSpread(item.slug); ringOn(TRAY_ID, event); }} onBlur={ringOff} onClick={() => { ringOff(); stageActs.current.prop(`book:${item.slug}`); }}>{item.title}, a flip book in the stack. {item.meta}. Opens the book.</button></li>

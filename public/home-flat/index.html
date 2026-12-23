@@ -64,7 +64,7 @@
       <a class="bx-a bx-link" href="https://www.linkedin.com/in/adiind" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       <a class="bx-a bx-link" href="https://github.com/adiind" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a class="bx-a bx-link bx-rec" href="/work/sound-youve-been-wearing" data-sound-record aria-label="The Sound You've Been Wearing, an interactive 3D board. Opens it."><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12.5" fill="#1c1b1e"/><circle cx="13" cy="13" r="9.6" fill="none" stroke="#141316" stroke-width=".8"/><circle cx="13" cy="13" r="7.4" fill="none" stroke="#141316" stroke-width=".8"/><circle cx="13" cy="13" r="5.6" fill="#facc15"/><path d="M11.6 10.9 15.4 13l-3.8 2.1z" fill="#16204a"/></svg><span>The Sound You’ve Been Wearing</span></a>
-      <a class="bx-a bx-link bx-rec" href="/work/bot" aria-label="Bot, an AI parts helper on a tablet. Opens it."><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1.5" y="17" width="23" height="6.5" rx="2" fill="#e9d5b2"/><rect x="3" y="3.5" width="20" height="15" rx="2.4" fill="#1d1f22"/><rect x="4.6" y="5.1" width="16.8" height="11.8" rx="1.4" fill="#f2e6d3"/><ellipse cx="10.4" cy="11" rx="1.2" ry="1.9" fill="#121212"/><ellipse cx="15.6" cy="11" rx="1.2" ry="1.9" fill="#121212"/></svg><span>Bot</span></a>
+      <a class="bx-a bx-link bx-rec" style="-webkit-tap-highlight-color:transparent" href="/work/bot" aria-label="Bot, an AI parts helper on a tablet. Opens it."><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1.5" y="17" width="23" height="6.5" rx="2" fill="#e9d5b2"/><rect x="3" y="3.5" width="20" height="15" rx="2.4" fill="#1d1f22"/><rect x="4.6" y="5.1" width="16.8" height="11.8" rx="1.4" fill="#f2e6d3"/><ellipse cx="10.4" cy="11" rx="1.2" ry="1.9" fill="#121212"/><ellipse cx="15.6" cy="11" rx="1.2" ry="1.9" fill="#121212"/></svg><span>Bot</span></a>
     </div>
   </div>
 
@@ -195,6 +195,22 @@ var p=document.createElement("div");p.textContent="Interactive 3D board";p.style
 addEventListener("pageshow",function(ev){if(ev.persisted&&d.parentNode)d.parentNode.removeChild(d)});
 void d.offsetWidth;d.style.clipPath="circle("+reach+"px at "+x+"px "+y+"px)";
 setTimeout(function(){location.assign(href)},600)})})();
+</script>
+<script>
+/* The Bot link: its little tablet lifts out and becomes the Bot page's panel, the same move as on the 3D mat
+   (bot-handoff.js, made from lib/mat/bot/handoff.ts). Its code comes once this page has loaded; until then, or with a
+   key held, it is a plain link. */
+(function(){var a=document.querySelector('a[href="/work/bot"]'),icon=a&&a.querySelector("svg"),asked=0;if(!icon)return;
+function code(){if(asked)return;asked=1;var s=document.createElement("script");s.src="/home-flat/bot-handoff.js";s.onerror=function(){asked=0;s.remove()};document.head.appendChild(s)}
+function warm(){code();if(window.BotHandoff)BotHandoff.warmBot()}
+if(document.readyState==="complete")setTimeout(code,1500);else addEventListener("load",function(){setTimeout(code,1500)});
+a.addEventListener("pointerenter",warm);a.addEventListener("pointerdown",warm);a.addEventListener("focus",warm);
+a.addEventListener("click",function(e){
+if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0||!window.BotHandoff||!a.animate)return;
+e.preventDefault();var r=icon.getBoundingClientRect(),k=r.width/26,x0=r.left+3*k,x1=r.left+23*k,y0=r.top+3.5*k,y1=r.top+18.5*k;
+BotHandoff.warmBot();
+BotHandoff.leaveForBot({href:a.getAttribute("href"),from:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],reduced:matchMedia("(prefers-reduced-motion: reduce)").matches,
+started:function(){icon.style.visibility="hidden"},ended:function(){icon.style.visibility=""}})})})();
 </script>
   <!-- Speed plan step 1 (2026-12-02): public/sw.js keeps this site's files on the device. Registered after the page has
        loaded, then handed the list of what was loaded (again when the tab is hidden), so the next visit asks for nothing. -->

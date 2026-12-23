@@ -7,8 +7,8 @@
 <title>Bot · Adi Agarwal</title>
 <meta name="description" content="Bot, an AI parts helper for the Camp EDI electronics rack: a student says what they want to build and Bot lights up the bin with the right part.">
 <link rel="canonical" href="https://adidesign.org/work/bot">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script src="/shared/clickstream.js" defer></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='4' width='28' height='24' rx='8' fill='%230a0b10'/%3E%3Ccircle cx='11.5' cy='16' r='3.6' fill='%23fbf6ea'/%3E%3Ccircle cx='20.5' cy='16' r='3.6' fill='%23fbf6ea'/%3E%3C/svg%3E" type="image/svg+xml">
 <style>
   html,body{margin:0;height:100%;background:#1b62d4;overflow:hidden;font-family:"Geist","Inter",system-ui,sans-serif}
   canvas{display:block}
@@ -168,34 +168,52 @@
     #chat{bottom:68px;top:auto}
   }
 </style>
+<!--preload:start-->
+<link rel="preload" as="image" href="/work/bot/still/mat.webp" fetchpriority="high">
+<link rel="preload" as="image" href="/work/bot/still/rack.webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/flipbook/Geist-Variable.woff2" crossorigin>
+<link rel="modulepreload" href="vendor/three.module.js">
+<link rel="modulepreload" href="vendor/three.core.js">
+<link rel="modulepreload" href="vendor/agent-robot-avatar/agent-robot-avatar.js">
+<link rel="modulepreload" href="vendor/agent-robot-avatar/src/agent-robot-avatar-extension-host.js">
+<link rel="modulepreload" href="vendor/agent-robot-avatar/src/agent-robot-avatar-core.js">
+<link rel="modulepreload" href="vendor/agent-robot-avatar/src/agent-robot-avatar-actions.js">
+<link rel="modulepreload" href="vendor/agent-robot-avatar/src/agent-robot-avatar-antenna.js">
+<link rel="modulepreload" href="vendor/agent-robot-avatar/src/agent-robot-avatar-geometry.js">
+<link rel="modulepreload" href="vendor/agent-robot-avatar/src/agent-robot-avatar-waiting.js">
+<link rel="modulepreload" href="vendor/agent-robot-avatar/src/agent-robot-avatar-antenna-flash.js">
+<link rel="modulepreload" href="vendor/agent-robot-avatar/src/agent-robot-avatar-inspect.js">
+<link rel="modulepreload" href="vendor/agent-robot-avatar/src/agent-robot-avatar-failure.js">
+<link rel="modulepreload" href="vendor/agent-robot-avatar/src/agent-robot-avatar-head-roundness.js">
+<link rel="modulepreload" href="vendor/agent-robot-avatar/src/agent-robot-avatar-version.js">
+<link rel="modulepreload" href="vendor/agent-robot-avatar/src/agent-robot-avatar-runtime.js">
+<link rel="modulepreload" href="vendor/jsm/geometries/RoundedBoxGeometry.js">
+<link rel="modulepreload" href="vendor/jsm/environments/RoomEnvironment.js">
+<link rel="modulepreload" href="vendor/jsm/postprocessing/EffectComposer.js">
+<link rel="modulepreload" href="vendor/jsm/shaders/CopyShader.js">
+<link rel="modulepreload" href="vendor/jsm/postprocessing/ShaderPass.js">
+<link rel="modulepreload" href="vendor/jsm/postprocessing/Pass.js">
+<link rel="modulepreload" href="vendor/jsm/postprocessing/MaskPass.js">
+<link rel="modulepreload" href="vendor/jsm/postprocessing/RenderPass.js">
+<link rel="modulepreload" href="vendor/jsm/postprocessing/GTAOPass.js">
+<link rel="modulepreload" href="vendor/jsm/shaders/GTAOShader.js">
+<link rel="modulepreload" href="vendor/jsm/shaders/PoissonDenoiseShader.js">
+<link rel="modulepreload" href="vendor/jsm/math/SimplexNoise.js">
+<link rel="modulepreload" href="vendor/jsm/postprocessing/UnrealBloomPass.js">
+<link rel="modulepreload" href="vendor/jsm/shaders/LuminosityHighPassShader.js">
+<link rel="modulepreload" href="vendor/jsm/postprocessing/OutputPass.js">
+<link rel="modulepreload" href="vendor/jsm/shaders/OutputShader.js">
+<link rel="modulepreload" href="vendor/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="printer-lab/x2d.js">
+<!--preload:end-->
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/jsm/" } }
 </script>
 </head>
 <body class="split t-bot">
-<!-- A soft copy of this scene, on screen from the first paint until the 3D draws its first frame (Adi, 2026-12-04: the page
-     was plain blue for 1 to 2 s after the click). Tiny pictures of the page's own first frame, at three screen shapes, placed
-     by the same camera rules as fit() below so the 3D lands exactly on top of them. -->
-<div id="soft" aria-hidden="true" style="position:fixed;z-index:0;pointer-events:none;background-size:100% 100%;background-color:#1b62d4"></div>
-<script>
-(() => {
-  // d: wide screens, t: tall screens over 700 px, p: phones upright, l: small phones on their side (their own layout)
-  const SOFT = {d:{w:2560,h:900,tw:288,src:'data:image/webp;base64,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'},t:{w:1000,h:1180,tw:100,src:'data:image/webp;base64,UklGRkIGAABXRUJQVlA4IDYGAACQHgCdASpkAHYAPrVUo02nJKMjJ3dpIOAWiWQAzQSPEzfK80r0RLheU/FW+S8w/nKelP/C75lvODAFQDquhvIfckKdfr1Rfl0RZyC0BZP3tdBGRAhphdKpasbicYeuWiAMn8siVsBbhYB1n6rIkDDqD2ElGRoKTrLMXtTu8c2/U2+6z6/holWMdNljj0dkItSOxzZAEww1EDW8+xrlVVQZHIk079ZM/Q/FBLPYTrbxSFTKJqX3N+kI2vOVdPUla/1Vs/JsA9Ijxv/DxOnCFTx6NDS9+oT8aYu8m6LEEcMKtGG6e3pAugJejHDFuGj/i6kyivM1Sj5eURF2kwHAAP7xC5mGpu0HydpJGaOYVr//LU0+Avkitn/+FjngrwVKRR+tp+Dmx8bIEUzQ4gGDugRGefhRJMNHDAeQ89cTqqA+TqcCvWfaiFIkYceYVYPYWFh79kRUkibfZT6VqQmrLWAlS6psJuW0f0KT+OeLPG/C/Xf5DiGPFYDQCyTEPUMRlJn1coSQJtZPg075BUvXe//hjgN2wd3mnU+G0B2SAko5vIPFWVL6S1h/NDGdll0Ppj85ngFgWEds8cE3e4LB+wUAG9ut/AWm6EzROiVpj4MEJOZgaIUz7sNTiGBJ5gagaAVL7nqnq2XrfmB1dHR2OgiJ0d/mAj0rESHFOCvEzA3v+j7hbBlnaFvqiJ7lFVDSoZVQaEHSqAH/Akb1d80vQm6mWL9/UrFLl/IePuEVpn5rBEwc6q7m4js/1lyQ8A26wVerm+A17r1NihocvjrDK7D03CBnkQW6VovViEgkXQ2kRlQcdfJ+l/wE3qTM9Aw2Cl6GkDi1FHzBkLswMaLoDYx23f5MfgUHBcMeMR5Rjq8eV73TxBVa/D7apjxIMSdDQOB9TPFPf9rUux42sqw4MXbSVaC/bdXrGdthZNrtZzi47KQkrfwt2Gci1k1LkOncbEr7HM04JGJg19y/0lnUa0y1Lh3Q92XN1E1d90AWi0KCFev49IMC6V7f+JwxSMlwX6SHoYgB+HGNvIhxVoRGVW+PqZwKb4R22LHWp+S3oPNYaGQr4Ndf+27rI1Wd6YA1bjaKgWJ4Q3Ai1NCkOVC3snXxheogNOeXhWqWYrwgZa0MSJXKgtk96Giack96Gj6IwEheLilkJKU/7phueWg2fcC1ca8F0Ee1jutZw3tF9EiqeqOym36ButP1AUe/uNmehKhK11ZHOxNudfwIlT/s23m3u4JvtW0wVDuVyZvrMJ9fCYwXzDRg7y9IuQFZzHhyIDyYY/kH2MeyX0rxndEqy8gEtEWLbGf/cA33j3RZemiIYmdS/6E68aZl0+VQqlQIzHRnhS/iuOx27yQsNMG4QK63gBx0TFsFzGUGXNWTjzertjQSxt/yWoOoiz000d/q35d43s6A4KHdU/0fX4iDavQj/M/699x+pQDvUSBgR5ch0O4JeAFECt/suNrbu3MJMBJ5hdL2CfSexW3SOasHCWrhJzQHW1fsd8jDXxzDpzimvMJIsXUJhTIUDqZj3ooxj8T8cZuaLd2PmiL7L08OlZDpGoqrSVMP1VrLqhGgzzUZkG5nGgwyjE1v8BYI+7IAaqTgIc8t2URYRGzqiImzeXv1NoZZvsUJWWVNTOdSHZ0vEtBv68GXEbYQmUILL/uXJWwoZr7YUHYAU+4Cb09YSIShmN1sduJ0bTPb4tgr8Ng9e7G7rsFW+9+txPHVLLZPXUDvxTqMwMwmtOIe0RLlSL+VtPll2aSnEgisdcSz4eg3KkYZfuiVL4PvXiqUi6ieJ9EKZf2upmtnu9spiGSBcEb8xlMsTk30PRc9rzKEtkbEki1ZXQOoupY+7bGSYEZNFwTXZ2lCDf3JL4EhpGMjMVylpUbXznMzdNAHUyG+WhMe7MzQdLwsAv2LeOs4HfaAKGATsUyQ5A1XbHigWOnAVNCSWYPV7w3COvoLZtwRJH9ni6sPThnxVR/8wL7FMRCc7I14B++ey4/NxukVl4plR+pBBGkW6nv1HkLMh2QpUF/uaocs/wQcwgKxI8+5LjpMV2dCK9Qew6D964fFmzsKZm0JTKPBUlAHVybaPViD5eb717YUMtm0n2OadJJJLAzGs65PhUwAAAA='},p:{w:700,h:844,tw:96,src:'data:image/webp;base64,UklGRrQFAABXRUJQVlA4IKgFAADQHgCdASpgAHQAPrVSoU0nJCKiKLiZmOAWiWQAyQh3UQfPc0r0Rjd8uvxfq4/KW9O8x/7Res36P/9dvqW85f49hICiNFbS6M8/3gU2g/5+y4MNOQzJp95fZdWuf36AVCtDkQ7hE/joL94F6VxFqQ4QbukHfZFJ8/+5d9sSFgUwxHrbnyA67ak3nfVcXPv1HKTqH0zn/40Mf7W3xsNJzJ+ltGc1WqUFnDzLhuwOILMUqIxTxJPo8Fc7C0XmSic+MZQxc+KymZpfWi1NvWiIHYYuXL2aiB0CRnQfCytqmDe8PtXa33/4zeBW78V1y0R0tusfAEbq0Qqz35Y3//WO+KAA/sygougc7FEi1VDIfmPOcPrJxIBySGig5CjdsU2rVS9znJmhR3BPv/43jbvJzPugWZIjbC7Hd/+AsMYrLwg72mW//YYbe2RiF0pWbmAi56j1o4JEvZrfOtnSymzbS9fQ0KhS11yvmAZD/e2u+m61qEJStIVE5n1agYoVKRTpDmHKFcN0i7z7+Ilz5YZAldxqHo3wRf+4elQYK2D9stlh+w32rGQJVLedDt70gWf7RW6ZXi+L2+fRBX/NCmSzYYmQO9zFR9Su0mFRv142tZFuT0KDOQSpkk5rnhZ2t9xuVYG2M7Oywdo+Z/t4mq8XkWya42CkBqjJ5VvO5FIwDd9o1l6KdJnfRkpHiKKvf87g+Ca12V80LenawBkyJ1XlARRMjpNDJdqqeWehwUyuudBYBC9Fs1O91Yl4dyc03dJi+KpQJmXNUNCtlFLOFbyf6C0XWtIm+p75dWxIxIkDa9/dVRrX2CFzDSpHxtIYKNmar/A1JGiMbjCZ4SpXNcm5PxO4/lRGngGihbM5kez3RdmwQW4XeP3MvbFUhM+IltlLkhX+N6JJNrUbWy7VPH1gh2wLyEZeNfFIIBc12Uv7UDeDjUS5zayQOH/7DKMQO6EuMxDkARMRHrc5hBMxwB0VxeKL78GeQCH2sgVVKKW7MPfLAgDfQtzA3y1Y2TOFcaSiubUg+3ZH7EC3Nl1XDxHKIFvuAptblbZnBuzc2yIQBU+yifs8LzLT0GFf9PrWmXWMDb/bUe+3aHOsz0HGW52QeUd+Qz0bAKIlwJKnNXAS4NmsCASDCOqZ0wYi+I0USKSlivQ5ZeShS6UjzL7oQFGf6/9iEha170+V8AdIktlIKqgI/7eP2tRSwdO+etF5TIdBEHpavzhCf2rJgE95PSij/jyYvSGhNw88uMBFG33qBYOlR0OPwLnrNkrbfpRobH0PF6VoWHVGaP1X2qxxMonUCq9EN9ehM2U2l0+JIsIEWKA3F66c9euXFPbsCry4rYoBN5YH86fvKWpaeFuT4pl4sukl/uMZIZGwbWviG9K3T+ftk9u/k1XR2xspx+bZTpSQdQz76KBHNATfbGplCPKCvyh3ry3mdVwgkHUBNK3Q0MfhRRsDs34Bz9shPgCs0V8HyLFzTd27M1j+wy3tO15hXsQF4qRh4SDHl4Qm0ZLOvP2gI+XJAbDDpVOzBQnP7cmt73SFrClgaLl3TAKrjkLWA+jsxDHUblX3VLbek1Q6bZA1SURP0hn8xB3m4QrHM83B8f591+fWgQ5tkRpdvHFDUNF/CLQnRZm9H/E5/mtLUNWw903gtKiNl9iWiRCst1evDmPPDEHq9HdVwO4XKBVN7wywIc9SDRt4F0hX5uGSe8B5QchAkbXvoNUwysVYPDIWHsMskHSe8cJK7r7h2yQ1Ph0M9hTnGkIdmkEXznxZBkKAL7tfuVCnAibQ/m5rN5AFtIEo3fp2Z69wwzxhsjcTVGsFfT51P2w4hTSGjCNVOuXDyFvy4EWOgvSQb8F3OEeambfQ8my9yxHw72Iy4iWLN6K7JlTpUN9iyTISJbCal5Jl5uZY36X9aYoG/gzgQccjYGl2D/xo+cgAAA=='},l:{w:700,h:324,tw:150,src:'data:image/webp;base64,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'}};
-  const el = document.getElementById('soft');
-  const pad = () => 0; // the view is no longer shifted for the chat
-  const lift = (w) => (w > 700 ? .02 : .2);                        // the view's upward shift, as in fit()
-  const place = () => {
-    if (!el.isConnected) return removeEventListener('resize', place);
-    const w = innerWidth, h = innerHeight, s = SOFT[w / h < 1 ? (w > 700 ? 't' : 'p') : (w > 700 ? 'd' : 'l')], k = h / s.h;
-    el.style.backgroundImage = `url(${s.src})`;
-    el.style.width = `${s.w * k}px`; el.style.height = `${h}px`;
-    el.style.left = `${w / 2 - pad(w) / 2 - (s.w / 2 - pad(s.w) / 2) * k}px`;
-    el.style.top = `${(lift(s.w) - lift(w)) * h}px`;
-    el.style.filter = `blur(${(1.1 * s.w / s.tw * k).toFixed(1)}px)`; // about one tiny pixel wide: soft, never blocky
-  };
-  place(); addEventListener('resize', place);
-})();
-</script>
+<!-- What is on screen until the 3D has drawn itself: the page's own first frame as pictures, placed by the page's own camera
+     (lib/mat/bot/handoff.ts, written in below by scripts/bot/make-first-frame.mjs). It also carries the move from the home page. -->
+<div id="soft" aria-hidden="true" style="position:fixed;inset:0;z-index:0;pointer-events:none;background:#1b62d4"></div>
 
 <style>
   /* Split (Adi 2026-12-09): the rack, in 3D, on the left. On the right, the Bot's search: find a part, its drawer lights.
@@ -203,7 +221,7 @@
   body:not(.talking) #chat{display:none}
   body.split{--L:55vw;background:#1b62d4}
   body.split canvas{position:fixed;left:0;top:0}
-  body.split #soft,body.split #open,body.split #mctl,body.split #hint,body.split #back,body.split #live,body.split #lead,body.split #tag{display:none!important}
+  body.split #open,body.split #mctl,body.split #hint,body.split #back,body.split #live,body.split #lead,body.split #tag{display:none!important}
   body.split #close{position:fixed;left:22px;top:18px;right:auto;bottom:auto;z-index:9;border-radius:999px;background:#0a0b10;color:#fbf6ea;font:600 15px "Geist",system-ui,sans-serif;padding:10px 18px;text-decoration:none;box-shadow:-5px 8px 14px -4px rgba(2,10,44,.55)}
   body.split #close:focus-visible{outline:2px solid #ffb066;outline-offset:3px}
   #side{display:none}
@@ -279,7 +297,7 @@
   /* the right panel, Adi 2026-12-09: top = the studio site's rack (2 parts) + the list (1 part), then a big search, Talk to bot centred, the 7 printer lights */
   #pick{overflow:auto;justify-content:flex-start;gap:14px;padding:18px 20px 18px}
   #pick .mock{flex:none;display:flex;flex-direction:column;gap:8px;min-width:0}
-  #pick .grid{height:clamp(200px,calc(100vh - 520px),400px);display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr);gap:6px;padding:8px;border-radius:20px;background:#1b1a17;box-shadow:inset 0 0 0 4px #2a2823,0 10px 24px -12px rgba(0,0,0,.45)}
+  #pick .grid{height:clamp(300px,calc(100vh - 538px),400px);display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr);gap:6px;padding:8px;border-radius:20px;background:#1b1a17;box-shadow:inset 0 0 0 4px #2a2823,0 10px 24px -12px rgba(0,0,0,.45)}
   #pick .grid button{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;overflow:hidden;border:0;border-radius:9px;background:#f6efdf;padding:12px 7px 9px;text-align:left;cursor:pointer;color:#1d2230;font:550 13px/1.15 "Geist",system-ui,sans-serif;transition:opacity .25s,background .25s,box-shadow .35s,transform .25s}
   #pick .grid button:before{content:"";position:absolute;left:50%;top:5px;width:34%;height:3px;border-radius:3px;background:#2f2d28;transform:translateX(-50%)}
   #pick .grid button:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--c)}
@@ -316,13 +334,24 @@
     #pick .prn{font-size:15px}#pick .prn .dots{gap:6px}#pick .prn .pi{width:30px;height:30px}
   }
 
+  /* a short window: the drawer names always fit, so the search and Talk to bot give up the height instead */
+  @media (min-width:901px) and (max-height:930px){
+    #pick{gap:10px;padding:14px 18px 10px}
+    #pick .grid button{padding:11px 7px 7px}
+    #pick .srch{height:54px}#pick .cta{height:48px;font-size:17px}#pick .foot{gap:4px}#pick .prn{padding:4px 14px}#pick .prn .pi{width:28px;height:28px}
+    #pick .lst{min-height:74px}
+  }
+  @media (min-width:901px) and (max-width:1240px){#pick .grid{gap:4px}#pick .grid button{padding-left:5px;padding-right:3px;font-size:11px;letter-spacing:-.01em}#pick .grid button small{font-size:11px}}
+  @media (min-width:901px) and (max-height:770px){#pick .prn .dots{display:none}#pick .lst{min-height:66px}#pick .mock{gap:6px}#pick{gap:8px;padding-top:12px}}
+  #pick .lst .res{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent);padding-bottom:26px}
+
   /* the switch lives on the left, above the rack, with what each side does (Adi 2026-12-09) */
   #intro{display:none}
   body.split.t-bot #sbar{display:none}
   body.split #intro{position:fixed;left:22px;top:70px;width:calc(var(--L) - 44px);z-index:8;display:block;color:#fbf6ea}
   #intro h1{margin:0;font:700 30px/1.1 "Geist",system-ui,sans-serif;letter-spacing:-.02em}
   #intro p{margin:6px 0 14px;max-width:60ch;font:450 17px/1.45 "Geist",system-ui,sans-serif;color:rgba(251,246,234,.92);text-shadow:0 1px 8px rgba(2,10,44,.35)}
-  body.split #intro #tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;background:rgba(251,246,234,.95);box-shadow:-5px 8px 18px -6px rgba(2,10,44,.5);border-radius:18px;padding:5px}
+  body.split #intro #tabs{display:grid;grid-template-columns:1fr 1fr;box-sizing:border-box;width:100%;background:rgba(251,246,234,.95);box-shadow:-5px 8px 18px -6px rgba(2,10,44,.5);border-radius:18px;padding:5px}
   body.split #intro #tabs:before{border-radius:14px;top:5px;bottom:5px;left:5px;width:calc(50% - 5px)}
   body.split #intro #tabs button{justify-content:flex-start;text-align:left;border-radius:14px;padding:11px 14px;gap:12px;white-space:normal}
   body.split #intro #tabs button span{display:flex;flex-direction:column;gap:2px}
@@ -331,36 +360,212 @@
   @media (max-width:900px){
     body.split #intro{left:10px;right:10px;width:auto;top:52px}
     #intro h1{display:none}#intro p{display:none}
-    body.split #intro #tabs button{padding:8px 10px}body.split #intro #tabs button small{display:none}body.split #intro #tabs button b{font-size:15px}
+    body.split #intro #tabs button{padding:8px 8px;gap:7px;white-space:nowrap}body.split #intro #tabs button small{display:none}body.split #intro #tabs button b{font-size:15px}
+  }
+  /* 2026-12-12: no hard cut to the live studio. It loads behind the search, its still picture covers it while it starts up,
+     and the search fades away over it; the address bar sits over a fixed strip so the pane never changes size (Adi: "worst transition") */
+  body.split #side .win{position:relative;--sb:46px}
+  body.split #sbar{position:absolute;left:0;right:0;top:0;height:var(--sb);box-sizing:border-box;z-index:3;transition:opacity .3s,transform .3s}
+  body.split.t-bot #sbar{display:flex;opacity:0;transform:translateY(-8px);pointer-events:none}
+  body.split #site{display:block!important;top:var(--sb)!important;height:calc(100% - var(--sb))!important;z-index:0;background:#1b1b1b}
+  body.split #site:before{content:"Opening the live studio…";position:absolute;left:0;right:0;top:42%;text-align:center;font:500 17px "Geist",system-ui,sans-serif;color:#8d887c}
+  body.split #site iframe{opacity:0;transition:opacity .5s}body.split #site.ready iframe{opacity:1}
+  body.split #pick{display:flex;z-index:2;transition:opacity .3s,visibility .3s}
+  body.split:not(.t-bot) #pick,body.split.talking #pick{opacity:0;visibility:hidden;pointer-events:none}
+  body.split #chat{z-index:2}
+  /* Bot's own face: the real Bot avatar (agent-robot-avatar, the black squarish head with two eyes, as on studio.adidesign.org) */
+  #pick .cta .bf.av{width:auto;height:auto;background:none;border-radius:0}#pick .cta .bf.av:before,#pick .cta .bf.av:after{display:none}
+  #pick .cta agent-robot-avatar{pointer-events:none}
+  #pick .cta:has(.bf.av){height:76px;padding:0 30px 0 14px;gap:14px}
+  #bfh{display:none}body.split.talking #bfh{display:flex;justify-content:center;padding:18px 14px 0}
+  @media (max-width:900px){ body.split #side .win{--sb:38px} #pick .cta:has(.bf.av){height:62px} body.split.talking #bfh{padding:8px 8px 0} }
+  /* "Not connected to live rack" switch: the word Not sits inside the switch beside the circle; switched on, the circle slides over where Not was */
+  .lrw{display:flex;margin:0 0 12px}
+  .lrt{position:relative;display:flex;align-items:center;height:34px;padding:0 16px 0 70px;border:0;border-radius:17px;background:#e2dccf;cursor:pointer;font:600 17px/1 "Geist",system-ui,sans-serif;color:#18204f;white-space:nowrap;transition:background .3s,color .3s}
+  .lrt .not{position:absolute;left:35px;top:0;bottom:0;display:flex;align-items:center;padding-top:1px;transition:opacity .2s .08s}
+  .lrt .kn{position:absolute;left:5px;top:5px;width:24px;height:24px;border-radius:50%;background:#18204f;transition:transform .32s cubic-bezier(.2,.8,.2,1),background .12s}
+  .lrt .tx{padding-top:1px}
+  .lrt[aria-checked=true]{background:#2f9e5b;color:#fff}.lrt[aria-checked=true] .kn{transform:translateX(34px);background:#fff}.lrt[aria-checked=true] .not{opacity:0;transition-delay:0s}
+  .lrt .c1,.lrt[aria-checked=true] .c0{display:none}.lrt[aria-checked=true] .c1{display:inline}
+  .lrt:focus-visible{outline:3px solid rgba(255,160,70,.8);outline-offset:3px;border-radius:8px}
+  .lrc{flex:none;padding:10px 18px 0}.lrc .lrw{margin:0}
+  #pick .sec{padding-top:16px}
+  .lrw,.lrc{display:none} /* the public page has no live-rack switch yet: the studio does not take visitors' requests, so it could only say "offline" (2026-12-19) */
+
+  /* Thin middle printer simulator (Check the printers tab): sits on the blue mat right beside the studio website */
+  #sim{display:none;position:fixed;left:calc(var(--L) - 216px);width:200px;top:var(--sim-top,258px);z-index:8;box-sizing:border-box;
+    padding:14px 13px 13px;border-radius:18px;background:rgba(251,246,234,.96);color:#18204f;
+    box-shadow:-5px 8px 18px -6px rgba(2,10,44,.52),0 0 0 1px rgba(24,32,79,.08);
+    font-family:"Geist",system-ui,sans-serif;
+    opacity:0;transform:translateY(12px);pointer-events:none;
+    transition:opacity .26s cubic-bezier(.2,.8,.2,1),transform .32s cubic-bezier(.2,.8,.2,1)}
+  body.split #sim{display:flex;flex-direction:column;gap:10px}
+  body.split.t-status #sim{opacity:1;transform:translateY(0);pointer-events:auto}
+  #sim .sim-h{margin:0;padding:0 2px;font:700 15px/1.1 "Geist",system-ui,sans-serif;color:#18204f}
+  #sim .sim-list{display:flex;flex-direction:column;gap:5px}
+  #sim .sim-btn{display:flex;align-items:center;gap:9px;width:100%;border:0;border-radius:12px;background:#ece5d6;color:#18204f;
+    padding:9px 11px;font:600 14px/1.2 "Geist",system-ui,sans-serif;text-align:left;cursor:pointer;
+    transition:background .18s,color .18s,transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+  #sim .sim-btn:hover,#sim .sim-btn:focus-visible{background:#e2dac7;outline:0;transform:translateY(-1px)}
+  #sim .sim-btn:focus-visible{outline:2px solid #ffb066;outline-offset:1px}
+  #sim .sim-btn .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px rgba(24,32,79,.1)}
+  #sim .sim-btn[aria-checked=true]{background:#18204f;color:#fbf6ea;box-shadow:0 4px 12px -4px rgba(2,10,44,.45)}
+  #sim .sim-btn[aria-checked=true] .dot{box-shadow:0 0 9px 1px var(--c)}
+  #sim .sim-prog-wrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .24s cubic-bezier(.2,.8,.2,1),opacity .2s,margin .24s cubic-bezier(.2,.8,.2,1)}
+  #sim .sim-prog-wrap>label{overflow:hidden;min-height:0}
+  #sim[data-state]:not([data-state="printing"]) .sim-prog-wrap{grid-template-rows:0fr;opacity:0;margin-top:-10px;pointer-events:none;visibility:hidden}
+  #sim[data-state]:not([data-state="printing"]) .sim-prog{padding-top:0;padding-bottom:0}
+  #sim .sim-prog{display:flex;flex-direction:column;gap:6px;padding:9px 10px 10px;border-radius:12px;background:#efe9db}
+  #sim .sim-prow{display:flex;justify-content:space-between;align-items:center;font:600 13px/1 "Geist",system-ui,sans-serif;color:#18204f}
+  #sim .sim-prow output{font-variant-numeric:tabular-nums;color:#c24b18}
+  #sim input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;
+    background:linear-gradient(to right,#ff5c24 0%,#ff5c24 var(--p,60%),#d8d0be var(--p,60%),#d8d0be 100%);outline:0;cursor:pointer}
+  #sim input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:17px;height:17px;border-radius:50%;
+    background:#18204f;border:2px solid #fbf6ea;box-shadow:0 2px 6px rgba(2,10,44,.38);cursor:pointer;transition:transform .16s}
+  #sim input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.12)}
+  #sim input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#18204f;border:2px solid #fbf6ea;cursor:pointer}
+  #sim .sim-note{margin:0;padding:0 2px;font:450 13.5px/1.38 "Geist",system-ui,sans-serif;color:#4a4e63}
+
+  @media (max-width:900px) and (max-aspect-ratio:999/1000){
+    body.split.t-status #site{top:calc(var(--sb) + var(--sim-h, 88px))!important;height:calc(100% - var(--sb) - var(--sim-h, 88px))!important}
+    #sim{left:9px;right:9px;width:auto;top:calc(44vh + 46px);padding:8px 10px;border-radius:0;gap:7px;
+      background:#f3eee4;box-shadow:none;border-bottom:1px solid #e4ded2;transform:translateY(6px)}
+    #sim .sim-h,#sim .sim-note{display:none}
+    #sim .sim-list{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+    #sim .sim-btn{justify-content:center;padding:7px 4px;gap:5px;font-size:11.5px;line-height:1.15;border-radius:9px}
+    #sim .sim-btn .dot{width:7px;height:7px}
+    #sim .sim-prog{flex-direction:row;align-items:center;gap:10px;padding:6px 8px;border-radius:9px}
+    #sim .sim-prow{gap:6px;font-size:12px;flex:none}
+    #sim[data-state]:not([data-state="printing"]) .sim-prog-wrap{margin-top:-7px}
+  }
+  /* his own photographs of the real rack and printers, as prints lying on the mat beside the 3D ones (Adi 2026-12-19) */
+  #prints{position:fixed;z-index:7;left:0;top:0;width:0;height:0}
+  .print{position:absolute;display:block;margin:0;padding:calc(var(--w)*.026);border:0;border-radius:3px;background:#fbf6ea;width:var(--w);left:var(--x);top:var(--y);cursor:zoom-in;
+    box-shadow:-8px 12px 20px -7px rgba(2,10,44,.6),0 0 0 1px rgba(24,32,79,.07);transform:translateY(0) rotate(var(--r));opacity:0;visibility:hidden;
+    transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility 0s .2s}
+  .print img{display:block;width:100%;aspect-ratio:var(--ar);object-fit:cover;border-radius:1px;background:#c9c3b4}
+  body.split.t-bot .print[data-on=bot],body.split.t-status .print[data-on=status]{opacity:1;visibility:visible;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .16s}
+  body.split:not(.t-bot) .print[data-on=bot],body.split:not(.t-status) .print[data-on=status]{transform:translate(26px,34px) rotate(calc(var(--r) + 4deg))}
+  .print:hover,.print:focus-visible{transform:translateY(-6px) rotate(calc(var(--r)*.4)) scale(1.07)!important;box-shadow:-13px 22px 30px -9px rgba(2,10,44,.55);z-index:5;outline:0}
+  .print:focus-visible{outline:3px solid #ffb066;outline-offset:2px}
+  .print.up{opacity:0!important;visibility:hidden!important;transition:none!important}
+  #big{position:fixed;inset:0;z-index:60;display:none;place-items:center;cursor:zoom-out}#big.on{display:grid}
+  #big figure{margin:0;padding:12px;border-radius:5px;background:#fbf6ea;box-shadow:-26px 44px 80px -14px rgba(2,10,44,.75),0 0 0 1px rgba(24,32,79,.08);transform-origin:50% 50%;will-change:transform}
+  #big img{display:block;max-width:min(92vw,1500px);max-height:88vh;border-radius:2px}
+  #big button{position:absolute;top:50%;width:48px;height:48px;margin-top:-24px;border:0;border-radius:999px;background:#fbf6ea;color:#18204f;font:600 20px "Geist",system-ui,sans-serif;cursor:pointer;box-shadow:-5px 8px 18px -6px rgba(2,10,44,.6)}
+  #big button:hover,#big button:focus-visible{background:#18204f;color:#fbf6ea;outline:0}#big .pv{left:14px}#big .nx{right:14px}#big.one button{display:none}
+  /* the light's states sit in one row under the printer, so the photographs get the space beside it */
+  @media (min-width:901px),(min-aspect-ratio:1/1){
+    body.split #sim{left:22px;width:calc(var(--L) - 44px);top:auto;bottom:var(--sim-b,130px);flex-direction:row;align-items:center;gap:8px;padding:6px;border-radius:16px}
+    #sim .sim-h{display:none}#sim .sim-list{flex-direction:row;flex:none;gap:4px}
+    #sim .sim-btn{width:auto;white-space:nowrap;padding:10px 12px;gap:8px;font-size:14px}#sim .sim-btn:hover{transform:none}
+    #sim .sim-prog-wrap{display:block;flex:1;min-width:0}#sim[data-state]:not([data-state="printing"]) .sim-prog-wrap{margin:0}
+    #sim .sim-prog,#sim[data-state]:not([data-state="printing"]) .sim-prog{flex-direction:row;align-items:center;gap:10px;padding:10px 12px}
+    #sim .sim-prow{flex:none;gap:6px}#sim .sim-prog input{flex:1;min-width:40px}
+  }
+  @media (min-width:901px) and (max-width:1240px){#sim .sim-btn{padding:9px 8px;gap:6px;font-size:13px}#sim .sim-prow>span{display:none}}
+  @media (prefers-reduced-motion:reduce){.print{transition:none}}
+  /* a short header, so the 3D gets the height */
+  @media (min-width:901px){
+    body.split #intro{top:66px}
+    #intro h1{position:absolute;left:184px;top:-48px;height:39px;line-height:39px;font-size:28px}
+    #intro .say{display:grid;margin:0 0 12px}#intro .say p{grid-area:1/1;margin:0;max-width:66ch;font-size:16.5px;line-height:1.4;align-self:end;visibility:hidden}
+    body.split.t-bot #intro p[data-on=bot],body.split.t-status #intro p[data-on=status]{visibility:visible}
+    body.split #intro #tabs{border-radius:15px;padding:4px}body.split #intro #tabs:before{border-radius:12px;top:4px;bottom:4px;left:4px;width:calc(50% - 4px)}
+    body.split #intro #tabs button{padding:8px 13px;border-radius:12px}body.split #intro #tabs button b{font-size:16px}
+    body.split #sim{padding:4px;border-radius:14px}#sim .sim-btn{padding:8px 11px;border-radius:10px}#sim .sim-prog,#sim[data-state]:not([data-state="printing"]) .sim-prog{padding:8px 11px;border-radius:10px}
+  }
+  /* a phone on its side: the same two halves as a wide window, in a smaller hand (the 3D rule is the same one: lib/mat/bot/handoff.ts stacked) */
+  @media (max-width:900px) and (min-aspect-ratio:1/1){
+    body.split{--L:55vw}body.split #side{top:0}
+    body.split #intro{left:102px;right:auto;width:calc(var(--L) - 112px);top:12px}
+    body.split #intro #tabs{border-radius:14px;padding:4px}body.split #intro #tabs:before{border-radius:11px;top:4px;bottom:4px;left:4px;width:calc(50% - 4px)}
+    body.split #intro #tabs button{padding:8px 8px;border-radius:11px}body.split #intro #tabs button b{font-size:14px}
+    body.split #sim{left:10px;width:calc(var(--L) - 20px);padding:4px;border-radius:13px;gap:5px}#sim .sim-btn{padding:8px 7px;gap:5px;font-size:12px;border-radius:9px}
+    #sim .sim-prog,#sim[data-state]:not([data-state="printing"]) .sim-prog{padding:8px 8px;gap:6px}#sim .sim-prow>span{display:none}
+    #pick .srch{height:48px}#pick .grid button{font-size:10px;padding-left:3px;padding-right:2px}
+  }
+  /* the smallest phones: the drawers' names fit their cards, and Talk to bot shows without scrolling */
+  @media (max-width:900px) and (max-aspect-ratio:999/1000){
+    body.split #side{top:44dvh}body.split #sim{top:calc(44dvh + 46px)}
+    #pick .sec{padding-top:0}#pick{gap:9px}
+  }
+  @media (max-width:380px){#pick .grid{gap:3px;padding:5px}#pick .grid button{font-size:9.3px;padding-left:3px;padding-right:1px;letter-spacing:-.02em}}
+  @media (max-width:900px) and (max-aspect-ratio:999/1000) and (max-height:880px){#pick .srch{height:50px}#pick .grid{height:clamp(150px,calc(56vh - 246px),236px)}#pick .cta:has(.bf.av){height:56px}#pick .prn .dots{display:none}#pick .prn{padding:2px 14px}#pick .foot{gap:4px}}
+  @media (max-width:900px) and (max-height:700px){#pick .grid button{padding:7px 2px 4px 3px}#pick .grid button small{font-size:9px;margin-bottom:0}#pick .grid button{line-height:1.05}}
+  /* each photograph's own soft copy, under it until it has come */
+  .print[data-k=rack] img{background:url(data:image/webp;base64,UklGRtAAAABXRUJQVlA4IMQAAACwBACdASoYABAAPtFUo0uoJKMhsAgBABoJQBbZZYJy0W+CMdwCQoczsABn9sSAAP72k4xqDMhdSmJshf5XSNiqZbJGeoU45WJ/HFLUuH+FdhOaGtheLgWWsBaE22dBDAkMNIp3M30lo2+KFbgm37u3vDSpjCvs7w2ozv/C91+/2+v72XYjOG9YUtcrHK0a5gAza0BwunTdCBVOhFcSRgK5e+WGApIn+tMzm5//xsnqe7F15B2TIT/nGO6kZ0TygnogAAAA) center/cover}
+  .print[data-k=printers] img{background:url(data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAADwAwCdASoYABAAPtFUo0uoJKMhsAgBABoJZwDCgYxO30H/scBOw99kAP6qDWm4xmOvhO+wyAUY1lg/L10SXg3kp3MqQK3q/QVTMmb5eYqDcJKDxqBWXYpqCRVtn3Op+wemTtCGG0ZH51t7mz5J27SFRL5dDw6nj+FVd6eVHyg6JOKDhPXQsfhL/N6kLN4AAAA=) center/cover}
+  .print[data-k=printer] img{background:url(data:image/webp;base64,UklGRkIBAABXRUJQVlA4IDYBAAAwBwCdASoYACQAPtFgp0+oJaMiJWsxABoJQBTo8vwAIoGazrBBhR9U1Pa2aZ06/LZCxjaWPFiSAJ8KDbBNCobXyAAA3SiQ+8cMtMpd7MXQWLG90Q0CG1I7H43L4pudB0TnDuiX42Jwcxp3RD+Q9ITyeWzXEcW3/RripZpWQZ8vWNRtY2DV2d/YniRRppbjRJ4ZsbTarrtLZtmea8AF3N0y2TH6qFVHfYKiEefdpkoKt4wD2bEMSY5ZZPmY2bl6lLMe/R2e70C95Nf80Ni14joKFkxwJr4+JdsHDTkG4lNjpJnxOG1yWwPmCrG8ZBbR7CQL2ayRAQGr4ahzAI70c8EFwXsTwRURKSPItNJQ8y1i8Q+fNBgMxwt6XZ20fUWj3VZ1APmdb/XfCU1TMOW+FYEyjeYw3eAA) center/cover}
+  .print[data-k=light] img{background:url(data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAACQBQCdASoYACQAPtFYo00oJSMiKrgN+QAaCUAZGooYb67Wzu4L8ypgyKc6uxY3i5w2x7eIIAD+dpz869mMG8hPSNMmjjrBaQ31sw6E2nk5PhXABzNazejFdGI9yVRZdpB8DSxNT0PeIDpb1+cKKRZyoYcZ7sunyfJ9xSuc8xQ5p3mRj6/5EBwqNeevdG7xSvwvPan/e/gRrPkYzXzUk72LgLVtuBnCxXpqf8l8Bc5pQ5ZcQF4AAA==) center/cover}
+  @media (min-width:901px) and (max-width:1100px),(max-width:900px) and (min-aspect-ratio:1/1){#sim .sim-prog,#sim[data-state]:not([data-state="printing"]) .sim-prog{padding:8px 6px;gap:5px}#sim .sim-prog input{min-width:22px}}
+  @media (max-width:900px) and (max-aspect-ratio:999/1000) and (max-height:700px){#pick .grid{height:174px}#pick .grid button{padding:6px 2px 4px 3px}}
+  /* a phone on its side: the search, the drawers and Talk to bot in one view */
+  @media (max-height:560px) and (min-aspect-ratio:1/1){#pick{gap:7px}#pick .srch{height:42px}#pick .grid{height:max(140px,calc(100dvh - 184px))}#pick .cta:has(.bf.av){height:48px}#pick .prn .dots{display:none}#pick .foot{gap:2px}#pick .prn{padding:1px 14px}}
+  /* a thin line fills along the chosen tab while the 3D is on its way (taken away the moment it lands) */
+  #load{position:absolute;z-index:1;left:20px;bottom:8px;width:calc(50% - 34px);height:3px;border-radius:3px;background:rgba(251,246,234,.2);overflow:hidden;opacity:0;pointer-events:none;transition:transform .34s cubic-bezier(.2,.8,.2,1)}
+  #load i{display:block;height:100%;border-radius:3px;background:#fbf6ea;transform:scaleX(0);transform-origin:0 0}body.t-status #load{left:calc(50% + 14px)}
+  agent-robot-avatar[size="52"]{display:inline-block;width:52px;height:52px}
+  @media (min-width:1320px){ /* wide enough: the sentence sits beside the name, so the header is one row shorter */
+    #intro .say{position:absolute;left:254px;right:0;top:-50px;height:43px;margin:0;align-items:center}#intro .say p{font-size:15.5px;line-height:1.35;align-self:center;max-width:none;text-wrap:balance}
   }
 </style>
-<section id="pick" aria-label="Find a part">
-  <div class="mock" role="group" aria-label="The parts rack, as the studio site shows it"><div class="grid"></div><div class="key"><span><i style="background:#ff1f6b"></i>Inputs &amp; sensing</span><span><i style="background:#1ad1e5"></i>Actuators &amp; outputs</span><span><i style="background:#6a1cf2"></i>Control &amp; prototyping</span></div></div>
-  <div class="sec"><label class="srch"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="pq" type="search" placeholder="Stepper, LED, drawer 22" aria-label="Search the rack" autocomplete="off"></label></div>
-  <div class="lst"><div class="res"></div><p class="none" hidden>No drawer in this rack matches that.</p></div>
-  <div class="foot"><button class="cta" id="talkGo" type="button"><span class="bf" aria-hidden="true"></span>Talk to bot</button>
-    <button class="prn" id="toPrinters" type="button"><span class="dots" aria-hidden="true"></span><span class="pt">or check out the printers →</span></button></div>
-</section>
 <svg id="lead"><path fill="none" stroke="#fbf8f2" stroke-width="1.5" stroke-dasharray="3 4" opacity=".9"/><circle r="4" fill="#fbf8f2"/><path class="t2" fill="none" stroke="#fbf8f2" stroke-width="1.5" stroke-dasharray="3 4"/><circle class="t2" r="4" fill="#ffb066"/></svg>
 <div id="tag" class="ov" style="opacity:0"><small>Lit now</small><span></span></div>
 <a id="close" href="/" aria-label="Back to the mat">← Back<span> to the mat</span></a>
-<section id="intro"><h1>Bot</h1><p>A parts rack for the EDI makerspace. Every drawer has its own light: ask Bot for a part and its drawer lights up. The same screen shows the studio’s 3D printers.</p><div id="tabs" role="radiogroup" aria-label="View"><button type="button" role="radio" data-t="bot" aria-checked="true"><i></i><span><b>Find a part</b><small>Search it, and its drawer lights up</small></span></button><button type="button" role="radio" data-t="status" aria-checked="false" tabindex="-1"><i></i><span><b>Check the printers</b><small>The studio’s seven 3D printers, live</small></span></button></div></section>
+<section id="intro"><h1>Bot</h1><div class="say"><p data-on="bot">The EDI makerspace keeps 42 drawers of electronics. Ask Bot for a part and its drawer lights up.</p><p data-on="status">Every printer has a light on the wall. It fills up as the print goes, turns green when it’s ready to pick up, and red when it fails.</p></div><div id="tabs" role="radiogroup" aria-label="View"><i id="load" aria-hidden="true"><i></i></i><button type="button" role="radio" data-t="bot" aria-checked="true"><i></i><span><b>Find a part</b></span></button><button type="button" role="radio" data-t="status" aria-checked="false" tabindex="-1"><i></i><span><b>Check the printers</b></span></button></div></section>
+<div id="prints">
+  <button class="print" data-on="bot" data-k="rack" type="button" style="--ar:3/2;--r:2.2deg"><img src="photos/rack.jpg" alt="The real parts rack: clear drawers on two metal boards behind the soldering bench"></button>
+  <button class="print" data-on="status" data-k="printers" type="button" style="--ar:3/2;--r:1.8deg"><img src="photos/printers.jpg" alt="The studio’s row of 3D printers, each with a glowing light on the wall above it"></button>
+  <button class="print" data-on="status" data-k="printer" type="button" style="--ar:2/3;--r:-3deg"><img src="photos/printer.jpg" alt="One printer and its wall light, the tube running down behind it"></button>
+  <button class="print" data-on="status" data-k="light" type="button" style="--ar:2/3;--r:4deg"><img src="photos/light.jpg" alt="The wall light up close: a black nozzle with a glowing tube"></button>
+</div>
+<div id="big" role="dialog" aria-modal="true" aria-label="Photograph"><figure><img alt=""></figure><button class="pv" type="button" aria-label="Previous photograph">←</button><button class="nx" type="button" aria-label="Next photograph">→</button></div>
+<aside id="sim" data-state="printing" aria-label="Printer wall light simulator">
+  <h2 class="sim-h">Wall light</h2>
+  <div class="sim-list" role="radiogroup" aria-label="Printer state">
+    <button class="sim-btn" type="button" role="radio" data-st="printing" aria-checked="true"><i class="dot" style="--c:#ff5c24" aria-hidden="true"></i><span>Printing</span></button>
+    <button class="sim-btn" type="button" role="radio" data-st="available" aria-checked="false" tabindex="-1"><i class="dot" style="--c:#8f8b80" aria-hidden="true"></i><span>Available</span></button>
+    <button class="sim-btn" type="button" role="radio" data-st="printed" aria-checked="false" tabindex="-1"><i class="dot" style="--c:#00ae42" aria-hidden="true"></i><span>Ready to pick up</span></button>
+    <button class="sim-btn" type="button" role="radio" data-st="failed" aria-checked="false" tabindex="-1"><i class="dot" style="--c:#ff2a1c" aria-hidden="true"></i><span>Failed</span></button>
+  </div>
+  <div class="sim-prog-wrap"><label class="sim-prog">
+    <span class="sim-prow"><span>Progress</span><output id="simPct">60%</output></span>
+    <input id="simRange" type="range" min="0" max="100" value="60" aria-label="Print progress" style="--p:60%">
+  </label></div>
+</aside>
+
 <button id="back" type="button">← Back to the studio</button>
+<main id="side"><div class="win"><div id="sbar"><a id="sopen" href="https://studio.adidesign.org" target="_blank" rel="noopener"><span class="lg">studio.adidesign.org</span><span class="sm">Open</span> ↗</a></div><div id="spane">
 <div id="site"><iframe title="EDI Studio, live" allow="autoplay" referrerpolicy="no-referrer"></iframe></div>
-<main id="side"><div class="win"><div id="sbar"><a id="sopen" href="https://studio.adidesign.org" target="_blank" rel="noopener" hidden><span class="lg">studio.adidesign.org</span><span class="sm">Open</span> ↗</a></div><div id="spane"></div></div></main>
-<div id="mctl"><button id="mplay" type="button">▶ Play the demo · 10 s</button><button id="msnd" type="button" aria-pressed="true">Sound on</button></div>
+<section id="pick" aria-label="Find a part">
+  <div class="mock" role="group" aria-label="The parts rack, as the studio site shows it"><div class="grid"><!--grid:start--><button type="button" data-n="19" aria-label="Drawer 19, MAX98357A I2S mono amplifier" style="--c: #1ad1e5;"><small>19</small><span>MAX98357A I2S mono amplifier</span><span class="sh">MAX98­357A</span></button><button type="button" data-n="20" aria-label="Drawer 20, Passive piezo buzzer" style="--c: #1ad1e5;"><small>20</small><span>Passive piezo buzzer</span><span class="sh">Piezo buzzer</span></button><button type="button" data-n="21" aria-label="Drawer 21, 5 mm diffused LED assortment" style="--c: #1ad1e5;"><small>21</small><span>5 mm diffused LED assortment</span><span class="sh">LEDs 5 mm</span></button><button type="button" data-n="22" aria-label="Drawer 22, 5 V geared stepper motor" style="--c: #1ad1e5;"><small>22</small><span>5 V geared stepper motor</span><span class="sh">Geared stepper</span></button><button type="button" data-n="23" aria-label="Drawer 23, 5 V push-pull mini solenoid" style="--c: #1ad1e5;"><small>23</small><span>5 V push-pull mini solenoid</span><span class="sh">Mini solenoid</span></button><button type="button" data-n="24" aria-label="Drawer 24, Coin vibration motor" style="--c: #1ad1e5;"><small>24</small><span>Coin vibration motor</span><span class="sh">Vibration motor</span></button><button type="button" data-n="25" aria-label="Drawer 25, US-100 ultrasonic distance sensor" style="--c: #ff1f6b;"><small>25</small><span>US-100 ultrasonic distance sensor</span><span class="sh">US-100</span></button><button type="button" data-n="26" aria-label="Drawer 26, AHT20 temperature and humidity breakout" style="--c: #ff1f6b;"><small>26</small><span>AHT20 temperature and humidity breakout</span><span class="sh">AHT20</span></button><button type="button" data-n="27" aria-label="Drawer 27, MAX4466 electret microphone amplifier" style="--c: #ff1f6b;"><small>27</small><span>MAX4466 electret microphone amplifier</span><span class="sh">MAX44­66</span></button><button type="button" data-n="28" aria-label="Drawer 28, MPR121 12-channel capacitive-touch breakout" style="--c: #ff1f6b;"><small>28</small><span>MPR121 12-channel capacitive-touch breakout</span><span class="sh">MPR121</span></button><button type="button" data-n="29" aria-label="Drawer 29, 1:48 TT gearmotor, 3–6 V" style="--c: #1ad1e5;"><small>29</small><span>1:48 TT gearmotor, 3–6 V</span><span class="sh">TT gear­motor</span></button><button type="button" data-n="30" aria-label="Drawer 30, 130-size hobby DC motor" style="--c: #1ad1e5;"><small>30</small><span>130-size hobby DC motor</span><span class="sh">DC motor</span></button><button type="button" data-n="31" aria-label="Drawer 31, Magnetic reed contact" style="--c: #ff1f6b;"><small>31</small><span>Magnetic reed contact</span><span class="sh">Reed contact</span></button><button type="button" data-n="32" aria-label="Drawer 32, Roller-lever microswitch" style="--c: #ff1f6b;"><small>32</small><span>Roller-lever microswitch</span><span class="sh">Micro­switch</span></button><button type="button" data-n="33" aria-label="Drawer 33, Force-sensitive resistor, 0.5 in" style="--c: #ff1f6b;"><small>33</small><span>Force-sensitive resistor, 0.5 in</span><span class="sh">Force sensor</span></button><button type="button" data-n="34" aria-label="Drawer 34, Photoresistor assortment" style="--c: #ff1f6b;"><small>34</small><span>Photoresistor assortment</span><span class="sh">Photo­resistors</span></button><button type="button" data-n="35" aria-label="Drawer 35, Dual-axis analog thumb joystick" style="--c: #ff1f6b;"><small>35</small><span>Dual-axis analog thumb joystick</span><span class="sh">Joystick</span></button><button type="button" data-n="36" aria-label="Drawer 36, Rotary encoder with push switch" style="--c: #ff1f6b;"><small>36</small><span>Rotary encoder with push switch</span><span class="sh">Rotary encoder</span></button><button type="button" data-n="37" aria-label="Drawer 37, Raspberry Pi Pico 2 W" style="--c: #6a1cf2;"><small>37</small><span>Raspberry Pi Pico 2 W</span><span class="sh">Pico 2 W</span></button><button type="button" data-n="38" aria-label="Drawer 38, Full-size solderless breadboard" style="--c: #6a1cf2;"><small>38</small><span>Full-size solderless breadboard</span><span class="sh">Bread­board</span></button><button type="button" data-n="39" aria-label="Drawer 39, Insulated alligator clip lead set" style="--c: #6a1cf2;"><small>39</small><span>Insulated alligator clip lead set</span><span class="sh">Alli­gator clips</span></button><button type="button" data-n="40" aria-label="Drawer 40, 6 mm tactile pushbutton pack" style="--c: #ff1f6b;"><small>40</small><span>6 mm tactile pushbutton pack</span><span class="sh">Push­buttons</span></button><button type="button" data-n="41" aria-label="Drawer 41, Tactile switch assortment" style="--c: #ff1f6b;"><small>41</small><span>Tactile switch assortment</span><span class="sh">Tactile switches</span></button><button type="button" data-n="42" aria-label="Drawer 42, 10 kΩ linear potentiometer" style="--c: #ff1f6b;"><small>42</small><span>10 kΩ linear potentiometer</span><span class="sh">Potentio­meter</span></button><!--grid:end--></div><div class="key"><span><i style="background:#ff1f6b"></i>Inputs &amp; sensing</span><span><i style="background:#1ad1e5"></i>Actuators &amp; outputs</span><span><i style="background:#6a1cf2"></i>Control &amp; prototyping</span></div></div>
+  <div class="sec"><div class="lrw"><button class="lrt" type="button" role="switch" aria-checked="false" aria-label="Connected to live rack"><span class="not" aria-hidden="true">Not</span><i class="kn" aria-hidden="true"></i><span class="tx" aria-hidden="true"><span class="c0">c</span><span class="c1">C</span>onnected to live rack</span></button></div><label class="srch"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="pq" type="search" placeholder="Stepper, LED, drawer 22" aria-label="Search the rack" autocomplete="off"></label></div>
+  <div class="lst"><div class="res"><!--res:start--><button type="button" data-n="19"><b>19</b><span>MAX98357A I2S mono amplifier<small>Speaker amp</small></span></button><button type="button" data-n="20"><b>20</b><span>Passive piezo buzzer<small>8 in the drawer</small></span></button><button type="button" data-n="21"><b>21</b><span>5 mm diffused LED assortment<small>2 in the drawer</small></span></button><button type="button" data-n="22"><b>22</b><span>5 V geared stepper motor<small>5 V · 28BYJ-48</small></span></button><button type="button" data-n="23"><b>23</b><span>5 V push-pull mini solenoid<small>10 in the drawer</small></span></button><button type="button" data-n="24"><b>24</b><span>Coin vibration motor<small>10 in the drawer</small></span></button><button type="button" data-n="25"><b>25</b><span>US-100 ultrasonic distance sensor<small>10 in the drawer</small></span></button><button type="button" data-n="26"><b>26</b><span>AHT20 temperature and humidity breakout<small>8 in the drawer</small></span></button><button type="button" data-n="27"><b>27</b><span>MAX4466 electret microphone amplifier<small>8 in the drawer</small></span></button><button type="button" data-n="28"><b>28</b><span>MPR121 12-channel capacitive-touch breakout<small>12-key touch</small></span></button><button type="button" data-n="29"><b>29</b><span>1:48 TT gearmotor, 3–6 V<small>1:48 · 3–6 V</small></span></button><button type="button" data-n="30"><b>30</b><span>130-size hobby DC motor<small>12 in the drawer</small></span></button><button type="button" data-n="31"><b>31</b><span>Magnetic reed contact<small>10 in the drawer</small></span></button><button type="button" data-n="32"><b>32</b><span>Roller-lever microswitch<small>20 in the drawer</small></span></button><button type="button" data-n="33"><b>33</b><span>Force-sensitive resistor, 0.5 in<small>FSR · 0.5 in</small></span></button><button type="button" data-n="34"><b>34</b><span>Photoresistor assortment<small>Light level</small></span></button><button type="button" data-n="35"><b>35</b><span>Dual-axis analog thumb joystick<small>Two-axis</small></span></button><button type="button" data-n="36"><b>36</b><span>Rotary encoder with push switch<small>10 in the drawer</small></span></button><button type="button" data-n="37"><b>37</b><span>Raspberry Pi Pico 2 W<small>Microcontroller</small></span></button><button type="button" data-n="38"><b>38</b><span>Full-size solderless breadboard<small>4 in the drawer</small></span></button><button type="button" data-n="39"><b>39</b><span>Insulated alligator clip lead set<small>Insulated leads</small></span></button><button type="button" data-n="40"><b>40</b><span>6 mm tactile pushbutton pack<small>4 in the drawer</small></span></button><button type="button" data-n="41"><b>41</b><span>Tactile switch assortment<small>25 styles</small></span></button><button type="button" data-n="42"><b>42</b><span>10 kΩ linear potentiometer<small>12 in the drawer</small></span></button><!--res:end--></div><p class="none" hidden>No drawer in this rack matches that.</p></div>
+  <div class="foot"><button class="cta" id="talkGo" type="button"><span class="bf av" aria-hidden="true"><agent-robot-avatar size="52" motion="auto" wake-on="manual"><svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true"><circle cx="120" cy="18" r="17" fill="#08090b"/><rect x="26" y="35" width="188" height="170" rx="58" fill="#08090b"/><ellipse cx="86" cy="126" rx="27" ry="29" fill="#fff"/><ellipse cx="154" cy="126" rx="27" ry="29" fill="#fff"/></svg></agent-robot-avatar></span>Talk to bot</button>
+    <button class="prn" id="toPrinters" type="button"><span class="dots" aria-hidden="true"><!--dots:start--><svg viewBox="0 0 34 34" class="pi" style="--c: #ff3b30;"><title>Athena: error</title><rect x="3" y="3" width="28" height="28" rx="6" fill="#2a2823"></rect><rect x="7" y="7" width="20" height="16" rx="3" fill="#4a463d"></rect><path d="M8 11h18" stroke="#8c8576" stroke-width="1.6"></path><path d="M15 11h4v3l-2 2-2-2z" fill="#d9d1bf"></path><rect x="10" y="19" width="14" height="2" rx="1" fill="#8c8576"></rect><rect class="lamp" x="9" y="25.5" width="16" height="2.6" rx="1.3"></rect></svg><svg viewBox="0 0 34 34" class="pi" style="--c: #ff3b30;"><title>Hephaestus: error</title><rect x="3" y="3" width="28" height="28" rx="6" fill="#2a2823"></rect><rect x="7" y="7" width="20" height="16" rx="3" fill="#4a463d"></rect><path d="M8 11h18" stroke="#8c8576" stroke-width="1.6"></path><path d="M15 11h4v3l-2 2-2-2z" fill="#d9d1bf"></path><rect x="10" y="19" width="14" height="2" rx="1" fill="#8c8576"></rect><rect class="lamp" x="9" y="25.5" width="16" height="2.6" rx="1.3"></rect></svg><svg viewBox="0 0 34 34" class="pi" style="--c: #ff3b30;"><title>Charon: error</title><rect x="3" y="3" width="28" height="28" rx="6" fill="#2a2823"></rect><rect x="7" y="7" width="20" height="16" rx="3" fill="#4a463d"></rect><path d="M8 11h18" stroke="#8c8576" stroke-width="1.6"></path><path d="M15 11h4v3l-2 2-2-2z" fill="#d9d1bf"></path><rect x="10" y="19" width="14" height="2" rx="1" fill="#8c8576"></rect><rect class="lamp" x="9" y="25.5" width="16" height="2.6" rx="1.3"></rect></svg><svg viewBox="0 0 34 34" class="pi" style="--c: #2fd16b;"><title>Prometheus: finished</title><rect x="3" y="3" width="28" height="28" rx="6" fill="#2a2823"></rect><rect x="7" y="7" width="20" height="16" rx="3" fill="#4a463d"></rect><path d="M8 11h18" stroke="#8c8576" stroke-width="1.6"></path><path d="M15 11h4v3l-2 2-2-2z" fill="#d9d1bf"></path><rect x="10" y="19" width="14" height="2" rx="1" fill="#8c8576"></rect><rect class="lamp" x="9" y="25.5" width="16" height="2.6" rx="1.3"></rect></svg><svg viewBox="0 0 34 34" class="pi" style="--c: #6d6a62;"><title>Persephone: offline</title><rect x="3" y="3" width="28" height="28" rx="6" fill="#2a2823"></rect><rect x="7" y="7" width="20" height="16" rx="3" fill="#4a463d"></rect><path d="M8 11h18" stroke="#8c8576" stroke-width="1.6"></path><path d="M15 11h4v3l-2 2-2-2z" fill="#d9d1bf"></path><rect x="10" y="19" width="14" height="2" rx="1" fill="#8c8576"></rect><rect class="lamp" x="9" y="25.5" width="16" height="2.6" rx="1.3"></rect></svg><svg viewBox="0 0 34 34" class="pi" style="--c: #2fd16b;"><title>Talos: finished</title><rect x="3" y="3" width="28" height="28" rx="6" fill="#2a2823"></rect><rect x="7" y="7" width="20" height="16" rx="3" fill="#4a463d"></rect><path d="M8 11h18" stroke="#8c8576" stroke-width="1.6"></path><path d="M15 11h4v3l-2 2-2-2z" fill="#d9d1bf"></path><rect x="10" y="19" width="14" height="2" rx="1" fill="#8c8576"></rect><rect class="lamp" x="9" y="25.5" width="16" height="2.6" rx="1.3"></rect></svg><svg viewBox="0 0 34 34" class="pi" style="--c: #ff3b30;"><title>Icarus: error</title><rect x="3" y="3" width="28" height="28" rx="6" fill="#2a2823"></rect><rect x="7" y="7" width="20" height="16" rx="3" fill="#4a463d"></rect><path d="M8 11h18" stroke="#8c8576" stroke-width="1.6"></path><path d="M15 11h4v3l-2 2-2-2z" fill="#d9d1bf"></path><rect x="10" y="19" width="14" height="2" rx="1" fill="#8c8576"></rect><rect class="lamp" x="9" y="25.5" width="16" height="2.6" rx="1.3"></rect></svg><!--dots:end--></span><span class="pt">or check out the printers →</span></button></div>
+</section>
 <aside id="chat" class="open" aria-label="Chat with the Bot">
   <header class="sh"><button id="toSearch" type="button">← Back to search</button><span class="bw">bot</span></header>
-  <div id="log" role="log" aria-live="polite"></div>
+  <div id="bfh"><agent-robot-avatar id="botAv" size="132" motion="auto" wake-on="manual" aria-label="Bot"></agent-robot-avatar></div>
+  <div class="lrc"><div class="lrw"><button class="lrt" type="button" role="switch" aria-checked="false" aria-label="Connected to live rack"><span class="not" aria-hidden="true">Not</span><i class="kn" aria-hidden="true"></i><span class="tx" aria-hidden="true"><span class="c0">c</span><span class="c1">C</span>onnected to live rack</span></button></div></div>
+  <div id="log" class="ph-no-capture" role="log" aria-live="polite"></div>
   <button id="live" type="button" hidden>Ask Bot <small>sample answers</small></button>
   <form id="dock" autocomplete="off">
     <div class="chips"></div>
     <div class="ask"><input id="q" placeholder="Ask the studio…" aria-label="Talk to the Bot"><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   </form>
 </aside>
+</div></div></main>
+<div id="mctl"><button id="mplay" type="button">▶ Play the demo · 10 s</button><button id="msnd" type="button" aria-pressed="true">Sound on</button></div>
 <a id="open" href="https://studio.adidesign.org" target="_blank" rel="noopener">Open the live studio ↗</a>
+<!--handoff:start-->
+<script>var BotHandoff=(()=>{var at=Object.defineProperty;var zt=Object.getOwnPropertyDescriptor;var Rt=Object.getOwnPropertyNames;var Ft=Object.prototype.hasOwnProperty;var Ot=(t,e)=>{for(var n in e)at(t,n,{get:e[n],enumerable:!0})},Ut=(t,e,n,o)=>{if(e&&typeof e=="object"||typeof e=="function")for(let r of Rt(e))!Ft.call(t,r)&&r!==n&&at(t,r,{get:()=>e[r],enumerable:!(o=zt(e,r))||o.enumerable});return t};var Gt=t=>Ut(at({},"__esModule",{value:!0}),t);var ee={};Ot(ee,{BOT_PAGE:()=>dt,Play:()=>Y,T:()=>b,arrive:()=>te,buildStage:()=>ht,buildTablet:()=>bt,leaveForBot:()=>$t,panelBox:()=>nt,playLine:()=>ft,stacked:()=>S,warmBot:()=>Qt});var yt={ref:{w:1440,h:900,top:115},mat:{box:[-560,-260,2652,1745],tiny:"data:image/webp;base64,UklGRkYFAABXRUJQVlA4IDoFAAAwJwCdASrIAIQAPt1oq1Copi2nJtKbebAbiWVs0zAM587Q+rPj/tx/bld5O0ZrDzNk/bsu0B3UMtoo1V6vlRNRMrBDz2KFq4APLSTeA4u9v3NNO4ehVZNtazNUG8I+GC0qVgse4oe6iS4NOjGR3vXmVX3JCh9Z07h29gxNcoBH1poJ14g/X3GdFG52Fv5mE0IrLF2f10kp+miGD+vgxJSosmHlR21b7j6ALnxJ1ULtRNcGVX31Q9LZdj37s2Sbs1I07Cq4O609DF0utz8nFhoPiYdD8AeG3a8GnlpUW9pOKiYTFCikocejGq0ewAVk+XAvW26k08BbkYj71ie8dJJEVfx8XjJfP+o/5jsqSLvc0SHlz9r5WzaJGuO6hcdSenKKtN5M325pnxk/h86JtmYM34652iyQ3iPQXoo7dd+CcdsYAP7pkGzB73/dsdu/62Ojf+kdpkZPeKhYit9MSKxkBZwFLyMmlQ0SfA924lY7VPELcu6oHQMYbCyVfhrTumhRGV21r2TiEKXh5phO8vUUlthROxldcCtkq0DuSivmU4AWx7JT/ji+wZbFyqkRO7WHTekKFLqVoH828fHWebssY2vaKWe2ZSBv9alhNM0tLuovfgpomeRppYGEhSCzJHkCQxvoi+PefcrwoB+Dr+PTu4u6JjfIK92t2ALiVe5mDy4H4LJ+FovnmnVFoNqoz8aH/oxewawLjFnVwNjbeTKITiFtm3PDNOGslHwO6ifnWJdnj3qvWtR4dWT28zVFlAX/1tWQ4nyMuUaEhT8HPYFJRpVN8LcnlbIp71uqI3PFIitbL228ljNCRY+rByGh1XTLCAKaeck5Z7M+NuwrK8m57BXw96o65EcDm3wVVZnXvXLF6qEZm8D8F9jZUE1e19XBau++WMBGH7AZdzLmc6y9hENcu+NbHb3pk2ilCKqxXmU7gAYQCteCg6Ptc7CawehJjejK614hO9Hw5A46Fi8wAGRPGHvldEbUbnZRb8qbgcuEi5syLOTpzHXIdOZa9mfB9COwry/Vy+DBSlRWaIx53RvwqfZ0Pj+eCMghk7vytrni+9YfxBgsA6JIHiTdHSwx8eVhMNiYdmM0SNEudV359us0gNAmjLbS7F8r1daUTSJbzAyTb4Cku4szp2EeIwYwMx9MJDckd1wdE4hkOjvK+t80uIQmN0cW1RPlheGXrK3/6m+e6BqfdnJb94FPkJRUsYd2SI3s8Rnux9hQHigtU0rJvyVJVe7mHs6OOwvof8aA2eurA9tG8+y5JwFxZM68I7FayTSPa+7F3qUHdcHb8xQtBbnJjAr7KDSymXHKsfVCCrNG+w3xV7PFNhtAPMwpjaN05x8446aGdFUGixwsIinWnFjm5Mu6NwRcIn0jpJdO4nutdTItmYsbL5emEGOBodAVem3zp2qiEuewF/t28SvF/uTuCHeBY/SLbt/3OKYCwkaqFyRMC7ceyqDi5sLcwSkACB7n6WGF+BMVZSqbqX6K6kkaIZlngTdcCMXxr26YetvBfT48/hcswdsWppxcEz0+CpLOAT3Fxs+pJFVY0+kTo1KEnx6oNL++LHYqapoGavh8pznE3Mtn+/OGfAJ1AHp6tU3aQ4DCRd+AKfCV7ucTT3eAm3rJOwTjRMvIydZP8E8GoGEOQASjK0ZzgRvgZlxMeRRExG/muA88Ku+nyIGtCj6/r/o6y6s3LxiQc1eII4/3EmMBoMVhbOJu4caOpyhhIgfVQoU/jmxwM6eXH9FiVDfv1fGxRBRkd1CaaCPzG2MmKiIAAAA="},rack:{box:[16,54,746,608],tiny:"data:image/webp;base64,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"},printers:{wide:{ref:[792,785],tiny:"data:image/webp;base64,UklGRsYEAABXRUJQVlA4ILoEAAAQGgCdASpuAG4APtFYokuoLaMhsPTsKbAaCWIAyYUM+uJEt7Tfr5Yr6v+dmJRqh6ACgm7/F9E05Jr+yeFwn+ADXmbA2G/bPrs62rlJiMEJ+Jix50x1TuK4Ba+bOIEihMg/L+GaK0IG1L5ML7bUtGbLFzE/Rig4KKB++okEN48jB+8DejABgXQrD1A+yRu3sNT0my69O3cCMZpmqSOnE9IJYhcKX6dMe+Xx41HSDzmiLFkBX0n1CXpDNsq8tDuFPStdzKHIbVokMpTkdAE/tGuPN+atcykHqrAAAP7sI4WSmjAFP4DUHGpecDBTbdVfyW5BkxBKrB2PrDzjBqzFWebVVXAVBRRK/kC7iKwLdol4ZI+r0utSepxLmWHAjvOYdYAanu2wYUfGWz1rrTIhAzS5qGY/Ftd451z7+MpxSa/ojHtzSrlEXzyaUxJ+ZhsmH+/9CuUK31JABE7Av/YDg7kcATRa3yEaUKRt3X7VzqDE3xgqQHXc3epzmDOQlUtBWDYAH7N0iqWqJc8tOQO5FEV6058TEUV3IEpvWoQcdNF/vA26sZIsQ69IP22FyOXOcSPnRO42F21kJx0WUR7ybKQaXSMjww6Iv0w/m4PJrVmMxpeuG9odviQQjyjnkeN7UIG97L3J5jG2CBbW3STUCKBoIIP33ChN7YflIZiganTE8agtXpcHuwTPjvu21zZ0NNG2ZFnqmRwNqDgmjhraShq9WtIW6u/mxkCfMIbrc+RrpMgTMyyFDlU52m06JoeH9rH4XIlqGchU7O99WdlCsVv+hoEtxqowOEKDj6In3efyoUulmdeMnlTBIRUW/nrwYkmQi+dhsMiwWSR9ITTX+Wx4vCUinDL+BGlHIoFOkR6LRBpQBYSCxvGQUm9fF3ZK3gojHRVDCxeupk432K0rynkq7SSBZKxTKXcDlPtXsHUDWHP2GYcimzEGpJRCsmLTzV7ddSWCPFt2hrMIVRn1jTGAQSCUh7DAJW4rILo/rlAom40/0NDCm8zmDAkJXSYXBmnUgJrCKfDa2/Bfr6BCelEIuMgf2hIpl/aLRmjAljXT4mMXXMjiPjV4Qs2iwdhgPc2ijl3i8r0rQqODHKolHbsFKbe9O6Fzvb5dPQvqND7Qi6+T8z1w/DRDLZXt2E8mDcB7q4P1MfbVPkOM3tRlMM0EhB1q9jXA71gZH/SLJh7qgUarjxGbTEU+gINk223fJrNDzqhtv4GvFDuHy3hcV7wMDDSR/agapDUfxoeiiMHNK11hrg6EX/t7hTEcksproTo5KF46wcya0gZgp8UOovjunw4klmBhnfpXPOx4Rx+6vUUOOnCCagN9wf1JacZGOtdsUWkUSYr1AAokJ7S0OptMKE0eg7r6p3S8T3RL1cE9v3VkCMj/kDwSJxlG40+uO08lqOh7UoitT7/rbwsyMS30JtmkvjARLRHw0lDTVLRUMAvJxdWPWUtdJBldBENX2CHh04t5KHYD0JOVaYdwjXmUhTytVUv8c54xNSoAwQWK7XikE0DSuOpgBM3MmIOh1i5+fCzK1Wciw7b3TS6aAsT58vfGNvtR94UivQ8yGMNcCd/UQz9XIgroaij1wgmGjbCvXgzSThSMAAAA"},tall:{ref:[390,270],tiny:"data:image/webp;base64,UklGRpwEAABXRUJQVlA4IJAEAABwGgCdASpuAE0APtFWn0uoJKKhszPckQAaCWIAxnoZft3TaUO3a/6sw+SqmoGYXx39/91HnALOx6DwZMRhHW1lGE8L0fkOqKkooKY6jiZOykhcPz/8DGF29mvc8k7Fzodj4XzbXUJlfRkqUsZMnXov1u5nQcZCjryUdWJyM8WjWetswo1nB/MmxK2dIyPz07eWe1xJ/qg46dQA0reDd4j7xrrKy88bYySziZJm7Pa10NQywcgCfnscyZnW1/uP3Gm2jFi1pr0h1a/CeASk2Iw1txY8772JRuISR+0gAP7jiM4/RiNuDfwYCHcarkaUhP1btoa5qFXvIal+QI05cD3edmI0ZBx9KtdBBzTVkZEYeZ1sz7D2lg7QSBzNQPLjRFF3gVSYVhB8BzfQA17l0LV5NYJp6vHbgChCpmwyUM9eC0OC6o4PesCiL+l/6/Eylp52FIEH84cVT0yJfHwD7crnnz7dEayERvd9bzwnsMbzmZVBvtq3KAPzi6k/LoFhepOSYRrwVFJPvLegQ1NJ1bPMXRC2A45jNgkJAQBWscPxhv0DETrtaThmVDh1mYaZHW7Xrdc1jlcba6YCC7kcAkMepDEg2opDSHy82RANnruyDg4uuLjsVcH7DlOXrLtBkYHRWP33z0b6gXvrGrq5PPCc1LHPZQ8qhM/UcKVV5JhBXiPzbba3xebnq9cGxrLJ49+dsaEznMc/naU8VhoJJKNeF24gfNliLq0axQZyd/RZ4SuBfM8h2rcWM56o2du9r1QxrWQQ5An+lgJPG21FBafgsZS1JtNLisq2c4cWiWPmPF+eaFoSBex+CyGYWnBZhIJW0AnUmn1bq9tTLv+kiiJb23LxOPEzYKW1mT8JhtfTqJlmHfxV6Fo/LL5kbvwKQS3QYWgqQOYf/v3iq4KsNHSx/K2s6MBFS/bk0pTMBrFrYo/28MpM1f2Kjnslwvw8drFEbg/Y0X21M6etwAGJ43BS/0IT1jgpMusg+91N4oLqjQxCbMj+aHykoDeroQyhPs5VDc0e7NA400TdNGGk4tRBzoaUtXltbJ8aKIC0hZtvg+EbUOva/D6JQRT0+FzaS6MmRUGIWlcCIx1ptDreDniv1XyFgDdshchnIZrW6HUNvF7EaEO4ctcCFk00MoGW6TSEC/8V7SEMnOyQGXCarK7UozOjIOn5CTLMX4ho8UZahaZdNwrvO7WTjuWVJfwJ3RTRsTotXz8kjdiWTu+ZPEXDJA0zYlUKhTikDfl3AXq/vNJzRP7SjkZkRnBMhIS1W/VeBMf4FUROz64nwqMb+Hmn0mmLknBQOIxN7fi4mOmwP0wcDgWwl5wk2pA9LM1lrm5TKdUpA9oUFE+2fbjGqszVbYj8EbMsiGxtul0likkU2YFLgFhylPicA8WzdHFbquIwl5CqcDDjr8xR9waj6h6UFG55KQVFflxhG6gSAF7e43d7OZV0G9vixiKZv+0SixpH0VCVxYkAvO82s0PrS3hvnoZFrLOK9uKywInNaszS8Qf6CE5bNKym7sDs7XbcAfZKH3OaC094swQUQbNKWAAA"}}};var U=yt,dt="/work/bot",_="bot-handoff",Et="/work/bot/still/",b={tablet:1250,ask:560,matIn:170,matSet:520,camFrom:130,cam:1200,show:600},Kt="#efe9de",Wt="#faf6ef",jt="#16191c",tt="#1b62d4",rt=(t,e)=>t[0]*e[0]+t[1]*e[1]+t[2]*e[2],wt=(t,e)=>[t[1]*e[2]-t[2]*e[1],t[2]*e[0]-t[0]*e[2],t[0]*e[1]-t[1]*e[0]],At=t=>{let e=Math.hypot(...t);return[t[0]/e,t[1]/e,t[2]/e]},G=(t,e,n)=>t+(e-t)*n,Z=(t,e,n)=>Math.min(n,Math.max(e,t)),J=(t,e)=>[0,1,2].flatMap(n=>[0,1,2].map(o=>t[n*3]*e[o]+t[n*3+1]*e[o+3]+t[n*3+2]*e[o+6])),Mt=t=>{let[e,n,o,r,a,s,i,d,m]=t,u=a*m-s*d,p=s*i-r*m,w=r*d-a*i,M=e*u+n*p+o*w;return[u,o*d-n*m,n*s-o*a,p,e*m-o*i,o*r-e*s,w,n*i-e*d,e*a-n*r].map(g=>g/M)},j=t=>{let e=t.map(n=>n/t[8]);return`matrix3d(${[e[0],e[3],0,e[6],e[1],e[4],0,e[7],0,0,1,0,e[2],e[5],0,1].map(n=>+n.toFixed(9)).join(",")})`};function gt(t,e,n){let[[o,r],[a,s],[i,d],[m,u]]=t,p=o-a+i-m,w=r-s+d-u,M=a-i,g=m-i,E=s-d,v=u-d,C=M*v-g*E,c=(p*v-g*w)/C,l=(M*w-p*E)/C;return J([a-o+c*a,m-o+l*m,o,s-r+c*s,u-r+l*u,r,c,l,1],[1/e,0,0,0,1/n,0,0,0,1])}var Pt=(t,e,n,o)=>r=>{let a=0,s=1,i=(d,m,u)=>3*d*u*(1-u)**2+3*m*u*u*(1-u)+u**3;for(let d=0;d<22;d++){let m=(a+s)/2;i(t,n,m)<r?a=m:s=m}return i(e,o,(a+s)/2)},S=(t,e)=>t<=900&&t<e,Yt=(t,e)=>S(t,e)?95:t<=900?60:t>=1320?114:0;function nt(t,e){return S(t,e)?{x:0,y:Math.round(e*.44),w:t,h:e-Math.round(e*.44),pad:8}:{x:t*.55,y:0,w:t*.45,h:e,pad:t<=900?8:14}}var st=[-3,20.5,0],Tt=Math.asin(.7);function pt(t,e,n,o=Tt,r=1){let a=S(t,e),s=a?t:Math.round(t*.55),i=(a?Math.round(e*.44):e)-n,d=s/i,m=Z(146/(a?d:Math.min(d,1.2))*(a?1.26:e/(i+n)*Math.min(1.3,(i+n)/i)*.97*.89),118,460)*r,u=[st[0],st[1]+(a?9:0),st[2]];return{cw:s,ch:i,top:n,f:i/2/Math.tan(Math.PI/12),look:u,eye:[u[0],u[1]+m*Math.sin(o),u[2]+m*Math.cos(o)],ox:a?Math.round(s*.27)*.5:s*.004,oy:a?-i*.03:-i*.08}}function mt(t,e,n,o){let r=At([t.eye[0]-t.look[0],t.eye[1]-t.look[1],t.eye[2]-t.look[2]]),a=At(wt([0,1,0],r)),s=wt(r,a),i=[e[0]-t.eye[0],e[1]-t.eye[1],e[2]-t.eye[2]],d=w=>{let M=-rt(r,w);return[(t.cw/2-t.ox)*M+t.f*rt(a,w),(t.ch/2-t.oy)*M-t.f*rt(s,w),M]},[m,u,p]=[d(n),d(o),d(i)];return[m[0],u[0],p[0],m[1],u[1],p[1],m[2],u[2],p[2]]}var B=.22,N=Math.PI/9,it=1.9,ct=(t,e,n)=>{let o=e*Math.cos(N)+n*Math.sin(N),r=-e*Math.sin(N)+n*Math.cos(N);return[it*(t*Math.cos(B)+r*Math.sin(B)),it*o,it*(-t*Math.sin(B)+r*Math.cos(B))]},q={o:ct(0,0,2.2),u:ct(1,0,0),v:ct(0,1,0)},Q={o:[0,0,0],u:[1,0,0],v:[0,0,1]},xt=pt(U.ref.w,U.ref.h,U.ref.top),Bt={mat:Mt(mt(xt,Q.o,Q.u,Q.v)),rack:Mt(mt(xt,q.o,q.u,q.v))},ut=(t,e)=>{let n=e==="mat"?Q:q,[o,r]=U[e].box;return J(J(mt(t,n.o,n.u,n.v),Bt[e]),[1,0,o,0,1,r,0,0,1])},k=(t,e="")=>{let n=document.createElement("div");return n.setAttribute("aria-hidden","true"),n.style.cssText=t,n.innerHTML=e,n},H="position:absolute;left:0;top:0;";function kt(t,e=`${Et}${t}.webp`){let[,,n,o]=U[t].box,r=k(`${H}width:${n}px;height:${o}px;transform-origin:0 0;will-change:transform`),a=k(`${H}width:100%;height:100%;background:url(${U[t].tiny}) 0 0/100% 100%;filter:blur(${t==="mat"?5:3}px)`),s=new Image;s.alt="",s.decoding="sync",s.style.cssText=`${H}width:100%;height:100%;opacity:0`;let i=()=>{s.style.opacity="1",a.remove()};s.src=e,r.append(a,s),t==="mat"&&r.append(k(`${H}width:100%;height:100%;z-index:1;background:linear-gradient(0deg,${tt},rgba(27,98,212,0) 26%),linear-gradient(270deg,${tt},rgba(27,98,212,0) 14%)`)),(e.startsWith("data:")||s.complete&&s.naturalWidth)&&i();let d=s.decode().then(()=>{s.dataset.late&&a.parentNode?(s.style.transition="opacity .25s",s.offsetWidth,s.style.opacity="1",window.setTimeout(i,260)):i()},()=>{});return r.come=d,r}var et={};function ht(t={}){let e=k(`${H}width:100%;height:100%;background:${tt};overflow:hidden`),n=k("position:absolute;left:0");e.append(n);let o=[kt("mat",t.mat),kt("rack",t.rack)];n.append(...o);let r=k(`${H}width:100%;height:0;background:${tt}`);e.append(r);let a=[1,1,0],s=null,i=(m,u,p)=>{a=[m,u,p];let w=pt(m,u,p);if(r.style.height=`${p}px`,n.style.top=`${p}px`,n.style.width=`${w.cw}px`,n.style.height=`${w.ch}px`,o[0].style.transform=j(ut(w,"mat")),o[1].style.transform=j(ut(w,"rack")),s){let M=U.printers[S(m,u)?"tall":"wide"],[g,E]=M.ref,v=w.ch/E;s.style.cssText=`position:absolute;left:${(w.cw-g*v)/2}px;top:0;width:${g*v}px;height:${E*v}px;background:url(${M.tiny}) 0 0/100% 100%;filter:blur(${g*v/190}px);transform:scale(1.02)`}},d=Promise.all(o.map(m=>m.come));return{el:e,place:i,parts:o,band:r,ready:d,late:()=>o.forEach(m=>{let u=m.querySelector("img");u&&(u.dataset.late="1")}),tab(m){m&&!s&&(s=k(""),n.append(s)),s&&(s.hidden=!m,i(a[0],a[1],a[2]),m||(s.remove(),s=null))}}}var Nt=Pt(.24,.1,.12,1),Xt=Pt(.16,.3,.1,1),lt=46,W=(t,e)=>Array.from({length:lt+1},(n,o)=>({...e(o/lt*t),offset:o/lt,easing:"linear"})),Y=class{constructor(e){this.at=e;this.all=[]}add(e,n,o,r=0,a="linear"){let s=e.animate(n,{duration:o,delay:r,easing:a,fill:"both"});return s.currentTime=Date.now()-this.at,this.all.push(s),s}back(e,n){this.all.forEach(o=>{o.pause(),o.currentTime=n,o.playbackRate=-e,o.play()})}};function Dt(t,e,n,o,r){let a=s=>W(b.cam,i=>{let d=Xt(i/b.cam);return{transform:j(ut(pt(n,o,r,G(1.42,Tt,d),G(1.9,1,d)),s))}});t.add(e.parts[0],a("mat"),b.cam,b.camFrom),t.add(e.parts[1],a("rack"),b.cam,b.camFrom)}var Lt=[.357,.623],$={w:.066,h:.118,y:.5};function bt(t,e){let n=nt(t,e),o=n.w-n.pad*2,r=o*$.w,a=o*$.h,s=k(`${H}width:100%;height:100%;background:${Kt}`),i=k(`${H}width:100%;height:100%;background:${jt};border-radius:34px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)`),d=k(`${H}width:100%;height:100%;z-index:9;background:linear-gradient(160deg,#f2e5d4,#eaddca)`),m=Lt.map(p=>k(`position:absolute;left:${p*100}%;top:${$.y*100}%;width:${r}px;height:${a}px;margin:${-a/2}px 0 0 ${-r/2}px;z-index:10;border-radius:50%;background:#14171a`)),u=k(`position:absolute;left:50%;top:calc(50% + ${a*1.5}px);width:120px;height:4px;margin-left:-60px;z-index:10;border-radius:4px;background:rgba(24,32,79,.14);overflow:hidden;opacity:0`,'<div style="width:100%;height:100%;border-radius:4px;background:#18204f;transform:scaleX(0);transform-origin:0 0"></div>');return{under:[s,i],screen:d,eyes:m,line:u}}var Zt=t=>[(t[0][0]+t[1][0]+t[2][0]+t[3][0])/4,(t[0][1]+t[1][1]+t[2][1]+t[3][1])/4],qt=t=>[(Math.hypot(t[1][0]-t[0][0],t[1][1]-t[0][1])+Math.hypot(t[2][0]-t[3][0],t[2][1]-t[3][1]))/2,(Math.hypot(t[3][0]-t[0][0],t[3][1]-t[0][1])+Math.hypot(t[2][0]-t[1][0],t[2][1]-t[1][1]))/2];function St(t,e,n,o,r,a,s){let i=nt(r,a),d=Zt(o),m=[i.x+i.w/2,i.y+i.h/2],[u,p]=qt(o),w=o.map(([c,l])=>[(c-d[0])/u,(l-d[1])/p]),M=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]],g=c=>{let l=Nt(Z(c/b.tablet,0,1)),A=u*(i.w/u)**l,f=p*(i.h/p)**l,h=1-(1-l)**1.6,x=Math.sin(Math.PI*l),T=G(d[0],m[0],l)-x*i.w*(S(r,a)?.02:.1),L=G(d[1],m[1],l)-x*i.h*(S(r,a)?.16:-.02),z=x*.05,R=w.map(([V,F],y)=>{let D=G(V,M[y][0],h),I=G(F,M[y][1],h);return[T+D*A*(1-I*2*z),L+I*f]});return{e:l,W:A,H:f,q:R}},E=J([1,0,-i.x,0,1,-i.y,0,0,1],[1,0,0,0,1,0,0,0,1]);e.style.transformOrigin="0 0",t.add(e,W(b.tablet,c=>({transform:j(J(E,gt(g(c).q,i.w,i.h)))})),b.tablet);let v=(c,l)=>W(b.tablet,A=>({opacity:Z((g(A).e-c)/(l-c),0,1)}));t.add(n.under[0],v(.955,.995),b.tablet),t.add(n.under[1],v(.95,.72),b.tablet);let C=W(b.tablet,c=>{let{W:l,H:A}=g(c),f=Math.exp(-(((c-150)/48)**2))*.9;return{transform:`scaleY(${(l/i.w/(A/i.h)*(1-f)).toFixed(4)})`}});n.eyes.forEach(c=>t.add(c,C,b.tablet)),s&&t.add(s,W(b.tablet,c=>{let l=g(c),A=Math.sin(Math.PI*Math.min(1,l.e*1.15));return{transform:j(J(E,gt(l.q.map(([f,h])=>[f-l.W*.16*A-4,h+l.H*.12*A+4]),i.w,i.h))),opacity:.5*(1-Z((l.e-.6)/.35,0,1))}}),b.tablet)}function ft(t,e){let n=Date.now(),o=r=>(r.currentTime=n-e,r);return[o(t.animate([{opacity:0},{opacity:1}],{duration:250,fill:"both"})),o(t.firstElementChild.animate([{transform:"scaleX(0)"},{transform:"scaleX(.6)",offset:.25},{transform:"scaleX(.94)"}],{duration:9e3,easing:"cubic-bezier(.2,.6,.4,1)",fill:"both"}))]}var vt=!1;function Qt(){if(vt||(vt=!0,navigator.connection?.saveData))return;let e=n=>fetch(n,{credentials:"same-origin",priority:"low"});["mat","rack"].forEach(n=>{fetch(`${Et}${n}.webp`).then(o=>o.blob()).then(o=>{let r=new FileReader;r.onload=()=>{et[n]=String(r.result);let a=new Image;a.src=et[n]},r.readAsDataURL(o)}).catch(()=>{})}),e(dt).then(n=>n.text()).then(async n=>{let o=new DOMParser().parseFromString(n,"text/html"),r=`${location.origin}${dt}/`,a=[...o.querySelectorAll('link[rel="modulepreload"],link[rel="preload"]')].map(s=>new URL(s.getAttribute("href")||"",r).href);await Promise.all([0,1,2,3].map(async()=>{for(let s=a.shift();s;s=a.shift())await e(s).then(i=>i.arrayBuffer()).catch(()=>{})}))}).catch(()=>{})}var X=null;function $t(t){if(X)return;let e=innerWidth,n=innerHeight,o=Date.now(),r=nt(e,n),a=k("position:fixed;inset:0;z-index:2147482000;overflow:hidden;pointer-events:auto;contain:strict");a.dataset.botHandoff="";let s=ht(et),i=bt(e,n),d=new Y(o),m=_t(e,n);s.place(e,n,m),t.reduced||(s.band.hidden=!0);let u=k(`position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;will-change:transform`),p=k(`position:absolute;inset:${r.pad}px;border-radius:18px;overflow:hidden;background:${Wt}`);p.append(i.screen,...i.eyes,i.line),u.append(...i.under,p);let w=k(`position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;transform-origin:0 0;border-radius:34px;background:#020a2c;filter:blur(26px)`),M=[];t.reduced?(a.append(s.el,u),i.under[1].remove(),d.add(a,[{opacity:0},{opacity:1}],180)):(a.append(s.el,w,u),d.add(s.el,[{opacity:0},{opacity:1}],b.matSet-b.matIn,b.matIn,"ease-in-out"),Dt(d,s,e,n,m),St(d,u,i,t.from,e,n,w)),document.body.append(a),t.started?.();let g=()=>{try{sessionStorage.setItem(_,JSON.stringify({at:o,from:t.from,w:e,h:n,reduced:t.reduced,pics:et}))}catch{}},E=window.setTimeout(()=>{C=!0,g(),location.assign(t.href)},t.reduced?190:b.ask),v=window.setTimeout(()=>{M=ft(i.line,Date.now())},1700),C=!1,c=t.reduced?180:b.tablet+80,l=()=>{if(!X)return;X=null,window.clearTimeout(E),window.clearTimeout(v),M.forEach(x=>x.cancel());try{sessionStorage.removeItem(_)}catch{}a.style.pointerEvents="none";let h=c/1.9;d.back(1.9,Math.min(c,Math.max(60,Date.now()-o))),t.returned?.(h),window.setTimeout(()=>{a.remove(),t.ended?.()},h),removeEventListener("pageshow",A),removeEventListener("keydown",f,!0)},A=h=>{h.persisted&&l()},f=h=>{h.key==="Escape"&&(h.preventDefault(),h.stopImmediatePropagation(),C&&window.stop(),l())};X=l,addEventListener("pageshow",A),addEventListener("keydown",f,!0)}function _t(t,e){let n=Yt(t,e);return n||(t*.55-44>690?148:171)}function te(){let t=c=>document.querySelector(c),e=document.body,n=t("#soft"),o=t("#side"),r=t("#side .win"),a=null;try{a=JSON.parse(sessionStorage.getItem(_)||"null"),sessionStorage.removeItem(_)}catch{a=null}let s=!!a&&Date.now()-a.at<6e4&&performance.getEntriesByType("navigation").every(c=>c.type==="navigate");s&&history.replaceState({...history.state||{},fromHome:!0},"");let i={},d=ht(s&&a?.pics||{});n.append(d.el);let m=()=>{let c=t("#intro");return Math.round(c.offsetTop+c.offsetHeight)+4},u=(c,l,A)=>{let f=S(c,l),h=f?c:Math.round(c*.55),x=(f?Math.round(l*.44):l)-A,T=!f&&l<560,L=(Ct,Vt,It,Ht)=>{let ot=t(`.print[data-k=${Ct}]`);ot.style.setProperty("--x",`${Math.round(Vt)}px`),ot.style.setProperty("--y",`${Math.round(It)}px`),ot.style.setProperty("--w",`${Math.round(Ht)}px`)},z=f?0:T?8:14,R=f?0:(t("#sim").offsetHeight||54)+12;document.documentElement.style.setProperty("--sim-b",`${z}px`);let V=f||T?10:24,F=h-V,y=Math.min(Math.round(h*.27)-V,x*.95),D=Math.min(h*.36,x*.325);f?L("rack",F-y,A+(x-y*.68)/2,y):L("rack",F-D,A+x-D*.69-(T?8:18),D);let I=x-(f?0:z+R)-(f||T?14:22),P=Math.min(h*(f?.39:.36),I/1.5),O=A+(f?7:12)+Math.max(0,(I-P*1.48)/2),K=F-P;L("printers",K,O,P),L("printer",K-P*.01,O+P*.64,P*.54),L("light",K+P*.55,O+P*.73,P*.46)},p=()=>{let c=m();d.place(innerWidth,innerHeight,c),u(innerWidth,innerHeight,c)};p(),addEventListener("resize",p),document.fonts?.ready.then(p);let w=t("#load"),M=ft(w,Date.now()+500),g=c=>{i.tab=c,e.classList.toggle("t-status",c==="status"),e.classList.toggle("t-bot",c==="bot"),document.querySelectorAll("#tabs button").forEach(l=>l.setAttribute("aria-checked",String(l.dataset.t===c))),d.tab(c==="status"),p()},E=c=>{let l=c.target.closest("#tabs button,#toPrinters,#talkGo,#pick .grid button,#pick .res button");l&&(c.stopPropagation(),l.id==="talkGo"?i.talk=!0:l.id==="toPrinters"?g("status"):l.dataset.t?g(l.dataset.t):(i.pick=l.dataset.n,document.querySelectorAll("#pick .on").forEach(A=>A.classList.remove("on")),document.querySelectorAll(`#pick [data-n="${l.dataset.n}"]`).forEach(A=>A.classList.add("on"))))};document.addEventListener("click",E,!0),new URLSearchParams(location.search).get("tab")==="status"&&g("status");let v=0,C=matchMedia("(prefers-reduced-motion: reduce)").matches;if(s&&a&&!a.reduced&&!C&&a.w===innerWidth&&a.h===innerHeight){let c=innerWidth,l=innerHeight,A=m(),f=new Y(a.at),h=bt(c,l),x=Math.max(Date.now()+30,a.at+b.show);o.prepend(...h.under),o.style.background="transparent",r.append(h.screen,...h.eyes),Dt(f,d,c,l,A),St(f,o,h,a.from,c,l),v=Math.max(a.at+b.camFrom+b.cam-120,Date.now());let T=(y,D,I,P=0,O="cubic-bezier(.16,.84,.3,1)")=>y.animate(D,{duration:I,delay:x-Date.now()+P,easing:O,fill:"backwards"});T(t("#close"),[{transform:"translateY(-90px)"},{transform:"none"}],520),T(t("#intro"),[{transform:"translateY(-170px)"},{transform:"none"}],620,30),T(d.band,[{transform:"translateY(-100%)"},{transform:"none"}],620,30),T(t("#prints"),[{transform:S(c,l)?`translate(${c*.34}px,-30px) rotate(9deg)`:`translate(${c*.05}px,${l*.42}px) rotate(5deg)`},{transform:"none"}],700,60),[...document.querySelectorAll("#pick .mock,#pick .sec,#pick .lst")].forEach((y,D)=>T(y,[{transform:"translateY(26px)"},{transform:"none"}],560,D*45)),h.screen.animate([{opacity:1},{opacity:0}],{duration:260,delay:x-Date.now()+130,easing:"ease-out",fill:"both"});let L=t("#talkGo agent-robot-avatar"),z=0,R=0;for(let y=L;y&&y!==r;y=y.offsetParent)z+=y.offsetLeft,R+=y.offsetTop;let V={w:r.clientWidth,h:r.clientHeight},F=R<V.h-20;h.eyes.forEach((y,D)=>{let I=8/y.offsetWidth,P=9/y.offsetHeight,O=z+26+(D?7.4:-7.4)-V.w*Lt[D],K=R+27.3-V.h*$.y;y.animate([{translate:"0 0",scale:"1 1",opacity:1},{opacity:1,offset:.86},{translate:`${O}px ${F?K:V.h*.6}px`,scale:`${I} ${P}`,opacity:0}],{duration:560,delay:x-Date.now(),easing:"cubic-bezier(.3,.1,.1,1)",fill:"both"})}),L.animate([{opacity:0},{opacity:0,offset:.5},{opacity:1}],{duration:470,delay:x-Date.now(),fill:"backwards"}),window.setTimeout(()=>{f.all.forEach(y=>y.cancel()),o.style.background="",o.style.transformOrigin="",[...h.under,h.screen,...h.eyes].forEach(y=>y.remove())},Math.max(a.at+b.tablet,x+600)-Date.now()+40)}return d.late(),{early:i,prints:u,stacked:S,header:m,reveal(c){document.removeEventListener("click",E,!0),removeEventListener("resize",p),M.forEach(l=>l.cancel()),M=[],w.remove(),c.style.opacity="0",c.style.visibility="",setTimeout(()=>{c.animate([{opacity:0},{opacity:1}],{duration:220,easing:"linear"}).onfinish=()=>n.remove(),c.style.opacity=""},Math.max(0,v-Date.now()))},leave(){history.state?.fromHome?history.back():location.assign("/")}}}return Gt(ee);})();</script>
+<!--handoff:end-->
+<script>window.__bot = BotHandoff.arrive();</script>
 <script type="module">
 import * as THREE from 'three';
+import './vendor/agent-robot-avatar/agent-robot-avatar.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -369,6 +574,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { buildPrinterPair } from './printer-lab/x2d.js';
 
 // Units: 1 = 1 inch. Bench top is y = 0. Wall is behind (-z). +z points at the person.
 const Q = new URLSearchParams(location.search);
@@ -384,7 +590,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.VSMShadowMap;
 document.body.appendChild(renderer.domElement);
 renderer.domElement.style.visibility = 'hidden'; // shown with its first frame, over the soft copy (#soft)
-let soft = document.getElementById('soft');
+let soft = true; // the pictures of this scene are still up (window.__bot, lib/mat/bot/handoff.ts)
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#080b1a');
@@ -1091,7 +1297,11 @@ const WEEK0 = await fetch(location.port ? '/live/standings' : 'data/standings.js
 const weekStats0 = w => { const P = w.printers.map(p => p.week); const sum = k => P.reduce((s, x) => s + (x[k] || 0), 0);
   const picks = P.filter(x => x.pickups && x.pickup_avg_min != null), wait = picks.reduce((s, x) => s + x.pickups * x.pickup_avg_min, 0) / Math.max(1, picks.reduce((s, x) => s + x.pickups, 0));
   return { hours: Math.round(sum('printing_h')), done: sum('finished'), wait: (wait / 60).toFixed(1), errors: sum('errors') }; };
-const CATALOG0 = await fetch('data/catalog.json').then(r => r.json()).then(d => d.catalog).catch(() => null);
+const STUDIO = new URLSearchParams(location.search).get('studio') && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? new URLSearchParams(location.search).get('studio') : 'https://studio.adidesign.org'; // ?studio= only for local testing
+const STUDIO_OK = STUDIO !== 'https://studio.adidesign.org'; // the public page uses its saved parts list: the studio does not answer other sites yet, so asking it was a blocked request on every visit (2026-12-20). Once it does, add adidesign.org here and show the live-rack switch (.lrw, .lrc)
+const CATALOG_P = (STUDIO_OK && window.__catalog ? window.__catalog : STUDIO_OK ? Promise.race([fetch(STUDIO + '/studio-api/catalog', { cache: 'no-store' }).then(r => r.json()).then(d => d.available && d.catalog?.bins ? d.catalog : Promise.reject()), new Promise((_, no) => setTimeout(no, 1500))]) : Promise.reject()) // the rack's live parts list
+  .catch(() => fetch('data/catalog.json').then(r => r.json()).then(d => d.catalog)).catch(() => null); // the saved copy when the studio can't be reached
+const CATALOG0 = await CATALOG_P;
 const BOARD_ROWS = () => WEEK0 ? WEEK0.printers.map(p => ({ n: p.name, w: p.week })).sort((a, b) => b.w.printing_h - a.w.printing_h) : [];
 const BT = { top: FB.FH - 2.2, first: FB.FH - 5, step: 2.4 }; // where the table's rows sit on the Leaderboard cover (for clicks too)
 function drawBoardTable(x, PX, X, Y, ink) { // the site's Leaderboard: every printer's week, from the studio's state log
@@ -1188,7 +1398,7 @@ function siteView() {
   _fp.copy(_fl).addScaledVector(_sn, D);
 }
 const siteEl = document.getElementById('site'), siteFrame = siteEl.querySelector('iframe');
-function loadSite() { if (siteFrame.src) return; siteFrame.addEventListener('load', () => { SV.loaded = true; }, { once: true }); siteFrame.src = 'https://studio.adidesign.org/'; }
+function loadSite() { if (siteFrame.src) return; siteFrame.addEventListener('load', () => { SV.loaded = true; setTimeout(() => siteEl.classList.add('ready'), 2600); /* the studio plays its own opening (static, title, folders); a plain dark pane with a line of text covers that */ }, { once: true }); siteFrame.src = 'https://studio.adidesign.org/'; }
 function openSite() { loadSite(); SV.a = SV.e; SV.b = 1; SV.t0 = clock(); GAZE.obj = scrS; GAZE.until = performance.now() / 1000 + 3; document.body.classList.add('insite'); }
 function closeSite() { SV.a = SV.e; SV.b = 0; SV.t0 = clock(); SV.shown = false; siteEl.classList.remove('on'); document.body.classList.remove('insite'); }
 document.getElementById('back').addEventListener('click', closeSite);
@@ -1363,7 +1573,7 @@ function updateStudio(dt, now) {
   { const t = now - FIND.at; for (const b of bins) b.rip = FIND.b && t < 1.6 ? Math.exp(-Math.pow(t * 6 - Math.hypot(b.row - FIND.b.row, b.col - FIND.b.col), 2) * 1.4) * (1 - t / 1.6) : 0; } // Find: a quick ripple runs out across the other drawers' pixels
 }
 
-const CATALOG = await fetch('data/catalog.json').then(r => r.json()).then(d => d.catalog).catch(() => null);
+const CATALOG = await CATALOG_P;
 const itemOf = b => CATALOG?.bins?.[`bin-${binNo0(b)}`]?.items?.[0] || null;
 
 // ---------------- light: the DPI scene's rig ----------------
@@ -1694,17 +1904,35 @@ function standeeButton(id) {
 }
 
 let hover = null, drag = null;
+let activeTab = 'bot';
+const pOrbit = { yaw: 0, pitch: 0, yawT: 0, pitchT: 0 };
 const cv = renderer.domElement; cv.style.touchAction = 'none';
-cv.addEventListener('pointerdown', e => { if (SV.b === 1) return; drag = { x: e.clientX, y: e.clientY, moved: false, yaw: view.yawT, pitch: view.pitchT }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointerdown', e => {
+  if (SV.b === 1) return;
+  const o = activeTab === 'status' ? pOrbit : view;
+  drag = { x: e.clientX, y: e.clientY, moved: false, yaw: o.yawT, pitch: o.pitchT, tab: activeTab };
+  cv.setPointerCapture(e.pointerId);
+});
 cv.addEventListener('pointermove', e => {
   if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 5) drag.moved = true;
-    if (drag.moved) { view.yawT = THREE.MathUtils.clamp(drag.yaw - dx * .004, -.16, .16); view.pitchT = THREE.MathUtils.clamp(drag.pitch + dy * .003, -.12, .12); cv.style.cursor = 'grabbing'; return; } }
+    if (drag.moved) {
+      if (drag.tab === 'status') {
+        pOrbit.yawT = THREE.MathUtils.clamp(drag.yaw - dx * .0045, -.42, .48);
+        pOrbit.pitchT = THREE.MathUtils.clamp(drag.pitch + dy * .0035, -.12, .22);
+      } else {
+        view.yawT = THREE.MathUtils.clamp(drag.yaw - dx * .004, -.16, .16);
+        view.pitchT = THREE.MathUtils.clamp(drag.pitch + dy * .003, -.12, .12);
+      }
+      cv.style.cursor = 'grabbing'; return;
+    } }
   if (SV.b === 1) { cv.style.cursor = 'pointer'; return; }
+  if (activeTab === 'status') { hover = null; cv.style.cursor = 'grab'; return; }
   hover = pickBin(e.clientX, e.clientY);
   if (document.body.classList.contains('split')) { cv.style.cursor = hover ? 'pointer' : 'grab'; return; }
   cv.style.cursor = hover || pickInside(e.clientX, e.clientY) || pickFolder(e.clientX, e.clientY) ? 'pointer' : 'grab';
 });
 cv.addEventListener('pointerup', e => { if (SV.b === 1) return closeSite(); const tap = drag && !drag.moved; drag = null; cv.style.cursor = 'grab'; if (!tap) return;
+  if (activeTab === 'status') return;
   if (document.body.classList.contains('split')) { const b = pickBin(e.clientX, e.clientY); if (b) findBin(b); return; } // split: only the drawers answer a tap
   if (!pickBin(e.clientX, e.clientY) && pickSite(e.clientX, e.clientY)) return openSite();
   const b = pickBin(e.clientX, e.clientY); if (b) return findBin(b);
@@ -1715,7 +1943,7 @@ cv.addEventListener('pointerup', e => { if (SV.b === 1) return closeSite(); cons
   closeFolder(); });
 let onLit = null; // the search panel marks the lit drawer's row
 function findBin(b) {
-  FIND.b = b; FIND.at = clock(); GAZE.obj = b.bin; GAZE.until = performance.now() / 1000 + 4; lastPart = b;
+  FIND.b = b; FIND.at = clock(); GAZE.obj = b.bin; GAZE.until = performance.now() / 1000 + 4; lastPart = b; realLight(b);
   const it = itemOf(b), full = it ? it.display_name.replace(/\s+[—-]\s+.*$/, '').replace(/\s*\(.*?\)/g, '') : b.name;
   const say = it ? `Drawer ${binNo(b)}: ${full}. ${it.quantity} in it.` : `Drawer ${binNo(b)}: ${b.name}.`;
   const talking = document.body.classList.contains('talking'); // picked from the search: the drawer lights and the search stays; in the chat the Bot also says it
@@ -1732,6 +1960,40 @@ function popBins(dt, now = 0) { const k = 1 - Math.exp(-dt * 12), br = 1 + .035 
     b.mat.emissiveIntensity = GLOW.body * g; b.mat.color.lerpColors(PP_COLD, PP_WARM, b.g * .45);
     b.dotMat.color.setRGB(.78 + GLOW.dot[0] * g + 6 * r, .79 + GLOW.dot[1] * g + 3.4 * r, .77 + GLOW.dot[2] * g + 1.2 * r); }
   if (FIX == null) ledLevel = aimed ? aimed.g : 0; setLed(ledLevel * br);
+}
+
+
+// ================= the live rack: "Connect to live rack" also lights the drawer on the real rack in the studio =================
+// The studio's Pi decides who may (adidesign.org only, one drawer, 10 s, a few seconds apart; anyone hammering it is ignored for an hour).
+// This page keeps to the same pace, so a normal visitor never meets those limits.
+const LR = { on: false, next: 0, busy: false, rest: false };
+const lrT = [...document.querySelectorAll('.lrt')];
+const lrSay = () => {}; // no lines of text under the switch (Adi, 2026-12-16)
+const lrSet = on => { LR.on = on; lrT.forEach(e => e.setAttribute('aria-checked', String(on))); };
+lrT.forEach(e => e.addEventListener('click', async () => {
+  if (LR.on) { lrSet(false); lrSay(''); return; }
+  if (LR.rest) { lrSay('The live rack is resting. Try again later.'); return; }
+  lrSay('Checking the rack in the studio…');
+  const up = STUDIO_OK && await fetch(STUDIO + '/studio-api/catalog', { cache: 'no-store' }).then(r => r.json()).then(d => !!d.available && d.catalog?.endpoint_availability === 'online').catch(() => false);
+  if (!up) { lrSay('The live rack is offline right now. Drawers still light here.'); return; }
+  lrSet(true); lrSay('Pick a part: its drawer lights on the real rack too.');
+}));
+async function realLight(b) {
+  if (!LR.on || LR.busy) return;
+  const it = itemOf(b); if (!it) return;
+  const now = performance.now();
+  if (now < LR.next) { lrSay(`Drawer ${binNo(b)} is lit here. The real rack takes one part every few seconds.`); return; }
+  LR.busy = true; LR.next = now + 8000;
+  try {
+    const r = await fetch(STUDIO + '/studio-api/visitor/locate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ item_id: it.item_id }) });
+    const d = await r.json().catch(() => ({}));
+    if (d.lit) lrSay(`Drawer ${binNo(b)} is lit on the real rack in the studio, for ${d.seconds} s.`);
+    else if (d.reason === 'resting') { LR.rest = true; lrSet(false); lrSay('The live rack is resting. Try again later.'); }
+    else if (d.reason === 'busy' || d.reason === 'wait') { LR.next = now + Math.min(60, d.retry_after || 5) * 1000; lrSay('Someone else just lit the real rack. Try again in a few seconds.'); }
+    else if (d.reason === 'offline') { lrSet(false); lrSay('The live rack went offline. Drawers still light here.'); }
+    else lrSay(`Drawer ${binNo(b)} is lit here; the real rack didn’t take it.`);
+  } catch { lrSay(`Drawer ${binNo(b)} is lit here; the real rack didn’t answer.`); }
+  LR.busy = false;
 }
 
 // ================= ask box and quick asks =================
@@ -1751,13 +2013,15 @@ async function askAI(text) {
   if (!r) { const l = answer(text); r = { say: l.say, bin: l.bin?.name ?? null, chips: l.chips }; }
   HIST.push({ role: 'assistant', content: r.say });
   if (S !== S0) { addMsg('bot').textContent = r.say; return; } // they already asked something else: still keep it in the chat
-  const b = r.bin ? BIN(r.bin) : null; if (b) lastPart = b;
+  const b = r.bin ? BIN(r.bin) : null; if (b) { lastPart = b; realLight(b); }
   const at = Math.max(clock() - S0.start, S0.listen[0][1] + .25), L = { who: 'bot', text: r.say, at, locate: !!b };
   S0.think[0][1] = at; S0.L.push(L); S0.bin = b; S0.locateAt = b ? at + .15 : null; S0.chips = r.chips?.length ? r.chips : null; S0.end = at + dur(L); lastDraw = -1;
 }
 document.getElementById('mplay').addEventListener('click', () => playDemo('mobile_button'));
 document.getElementById('msnd').addEventListener('click', () => standeeButton('sound'));
-addEventListener('keydown', e => { if (e.key === 'Escape') location.assign('/'); });
+const leaveBot = () => window.__bot.leave(); // back to the home page as it was left
+addEventListener('keydown', e => { if (e.key === 'Escape') leaveBot(); });
+document.getElementById('close').addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); leaveBot(); });
 document.getElementById('live').addEventListener('click', () => { document.getElementById('chat').classList.add('open'); input.focus(); });
 form.addEventListener('submit', e => { e.preventDefault(); const v = input.value.trim(); if (!v) return; input.value = ''; window.__portfolioAnalytics?.track('bot_prompt_submitted', { source: 'typed', prompt_length: v.length }); askAI(v); });
 const chipBox = form.querySelector('.chips'); let chipsShown = null;
@@ -1845,31 +2109,155 @@ function chime() {
     g.gain.setValueAtTime(0, now + d); g.gain.linearRampToValueAtTime(.12, now + d + .01); g.gain.exponentialRampToValueAtTime(.0001, now + d + 1.2);
     o.connect(g).connect(actx.destination); o.start(now + d); o.stop(now + d + 1.3); });
 }
+// ================= printer-lab scene (Bambu Lab X2D + angled hotend wall light, 1 unit = 1 cm) =================
+// Mounted in its own THREE.Scene sharing the same WebGLRenderer & RoomEnvironment so the cm-scale analytical
+// wall-wash shader, soft comb shadows, and subtle 0.06 bloom match printer-lab/index.html with zero double render cost.
+const printerScene = new THREE.Scene();
+printerScene.background = new THREE.Color('#1b62d4');
+printerScene.environment = scene.environment;
+printerScene.environmentIntensity = 0.45;
+const printerCamera = new THREE.PerspectiveCamera(27, 1, 2, 6000);
+const pMatU = { uTime: { value: 0 }, uCell: { value: 0.08 } };
+const pGround = new THREE.Mesh(new THREE.PlaneGeometry(8000, 8000), new THREE.ShaderMaterial({
+  uniforms: pMatU,
+  vertexShader: `varying vec2 vP; void main(){ vec4 w = modelMatrix*vec4(position,1.); vP = (w.xz - vec2(-12., -36.)) / 150. + vec2(0., .2); gl_Position = projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: ground.material.fragmentShader,
+}));
+pGround.rotation.x = -Math.PI / 2;
+pGround.receiveShadow = false;
+printerScene.add(pGround);
+const pCatcher = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), new THREE.ShadowMaterial({ color: '#02092c', opacity: 0.55 }));
+pCatcher.rotation.x = -Math.PI / 2;
+pCatcher.position.y = 0.04;
+pCatcher.receiveShadow = true;
+printerScene.add(pCatcher);
+printerScene.add(new THREE.HemisphereLight('#ffffff', '#8aa6ee', 1.1));
+const pKey = new THREE.DirectionalLight('#fff4e2', 1.8);
+pKey.position.set(150, 175, 115);
+pKey.target.position.set(-4, 60, -14);
+pKey.castShadow = true;
+pKey.shadow.mapSize.set(2048, 2048);
+Object.assign(pKey.shadow.camera, { left: -90, right: 90, top: 150, bottom: -60, near: 40, far: 580 });
+pKey.shadow.radius = 2.6;
+pKey.shadow.blurSamples = 10;
+pKey.shadow.bias = -0.00035;
+pKey.shadow.normalBias = 0.05;
+printerScene.add(pKey, pKey.target);
+const pRim = new THREE.DirectionalLight('#cfe0ff', 0.52);
+pRim.position.set(-180, 130, -130);
+printerScene.add(pRim);
+
+const printerPair = buildPrinterPair(THREE, { RoundedBoxGeometry });
+printerScene.add(printerPair.group);
+const pRt = new THREE.WebGLRenderTarget(1, 1, { samples: 2, type: THREE.HalfFloatType });
+const printerComposer = new EffectComposer(renderer, pRt);
+printerComposer.addPass(new RenderPass(printerScene, printerCamera));
+const pBloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.06, 0.4, 2.6);
+printerComposer.addPass(pBloom);
+printerComposer.addPass(new OutputPass());
+
+const pLook = new THREE.Vector3(14, 72, -16), pBase = new THREE.Vector3(-108, 198, 308);
+const _pOff = new THREE.Vector3(), _pSph = new THREE.Spherical();
+let pState = 'printing', pProg = 0.6, pShadowDirty = true, pShTick = 0, pEnterAt = -9;
+function placePrinterCamera(dt, now = 0) {
+  const k = 1 - Math.exp(-dt * 8);
+  pOrbit.yaw += (pOrbit.yawT - pOrbit.yaw) * k;
+  pOrbit.pitch += (pOrbit.pitchT - pOrbit.pitch) * k;
+  _pOff.copy(pBase).sub(pLook);
+  _pSph.setFromVector3(_pOff);
+  _pSph.theta += pOrbit.yaw;
+  _pSph.phi = THREE.MathUtils.clamp(_pSph.phi - pOrbit.pitch, 0.72, 1.32);
+  printerCamera.position.copy(pLook).add(_pOff.setFromSpherical(_pSph));
+  printerCamera.lookAt(pLook);
+  printerCamera.updateMatrixWorld();
+  // Fast ease-out lift when entering the printers tab (no bounce, no blank frame)
+  const u = clamp01((now - pEnterAt) / .38);
+  const lift = 1 - (1 - u) ** 3;
+  printerPair.group.position.y = (1 - lift) * -3.5;
+}
+
 function fit() {
   const w = innerWidth, h = innerHeight, pr = renderer.getPixelRatio();
-  const it = document.getElementById('intro'), top = it ? Math.round(it.getBoundingClientRect().bottom) + 4 : 0; cv.style.top = `${top}px`;
-  const cw = w > 900 ? Math.round(w * .55) : w, ch = (w > 900 ? h : Math.round(h * .44)) - top; // split: the rack owns the left pane (phones: the top half)
-  renderer.setSize(cw, ch); composer.setSize(cw, ch); gtao.setSize(Math.max(1, Math.round(cw * pr * .5)), Math.max(1, Math.round(ch * pr * .5)));
+  const isPhone = window.__bot.stacked(w, h);
+  const top = window.__bot.header(); cv.style.top = `${top}px`;
+  const cw = !isPhone ? Math.round(w * .55) : w, ch = (!isPhone ? h : Math.round(h * .44)) - top; // split: the 3D scene owns the left pane (phones: the top half)
+  renderer.setSize(cw, ch); composer.setSize(cw, ch); printerComposer.setSize(cw, ch);
+  gtao.setSize(Math.max(1, Math.round(cw * pr * .5)), Math.max(1, Math.round(ch * pr * .5)));
+  const stH = 0, stVis = false; // no card under the 3D any more: it gets the whole mat (Adi 2026-12-19)
+  // the photographs are laid by the same code that lays them before the 3D is here
+  window.__bot.prints(w, h, top);
+  const simB = isPhone ? 0 : h < 560 ? 8 : 14, barH = isPhone ? 0 : (document.getElementById('sim')?.offsetHeight || 54) + 12, colW = Math.round(isPhone ? cw * .27 : cw * .21);
   camera.aspect = cw / ch;
-  if (camera.aspect < 1) { camera.fov = 46; base.set(8, 215, 120); look.set(8, 4, -22); card.position.set(-40, 0, -40); card.rotation.y = .1; rack.position.set(4, 0, 22); rack.scale.setScalar(1.9); rack.rotation.y = 0; } // phone: rack above, standee in front of it
-  else { camera.fov = 30; base.set(0, 156, 166); look.set(0, 21, -42); card.position.set(-80, 0, -80); card.rotation.y = .3; rack.position.set(-24, 0, 14); rack.scale.setScalar(1.9); rack.rotation.y = .1; } // the seven printers arc behind the rack and the Bot
-  const P = w > 700 ? Math.min(380, w * .34) + 16 : 0; // chat panel width
-  // split: the rack alone, square on, filling its pane under the two tabs
+  if (camera.aspect < 1) { camera.fov = 46; base.set(8, 215, 120); look.set(8, 4, -22); card.position.set(-40, 0, -40); card.rotation.y = .1; rack.position.set(4, 0, 22); rack.scale.setScalar(1.9); rack.rotation.y = 0; }
+  else { camera.fov = 30; base.set(0, 156, 166); look.set(0, 21, -42); card.position.set(-80, 0, -80); card.rotation.y = .3; rack.position.set(-24, 0, 14); rack.scale.setScalar(1.9); rack.rotation.y = .1; }
+  // split: the rack alone, square on, filling its pane under the two tabs and above the story card
   rack.position.set(0, 0, 0); rack.rotation.y = RACK_YAW; rack.scale.setScalar(1.9);
-  camera.fov = 30; look.set(CAM.look[0], CAM.look[1] + (w > 900 ? 0 : 9), CAM.look[2]); { const d = THREE.MathUtils.clamp(CAM.d / camera.aspect * (w > 900 ? h / (ch + top) * Math.min(1.3, (ch + top) / ch) * .97 : 1), 118, 300); /* pulled back so the whole rack fits under the switch */ base.set(look.x + d * CAM.side, look.y + d * CAM.up, look.z + d * CAM.out); } // high enough that the mat fills the pane behind it (no sky)
-  camera.setViewOffset(cw, ch, 0, -ch * .03, cw, ch); sizeSite();
+  camera.fov = 30; look.set(CAM.look[0], CAM.look[1] + (!isPhone ? 0 : 9), CAM.look[2]);
+  {
+    const availH = Math.max(240, ch - stH);
+    const scaleForStory = !isPhone && stH ? Math.min(1.42, ch / availH * .94) : 1;
+    const d = THREE.MathUtils.clamp(CAM.d / (isPhone ? camera.aspect : Math.min(camera.aspect, 1.2)) * (!isPhone ? h / (ch + top) * Math.min(1.3, (ch + top) / ch) * .97 * scaleForStory * .89 : 1.26), 118, 460);
+    base.set(look.x + d * CAM.side, look.y + d * CAM.up, look.z + d * CAM.out);
+  }
+  camera.setViewOffset(cw, ch, isPhone ? colW * .5 : cw * .004, !isPhone ? -ch * .08 : -ch * .03, cw, ch);
+
+  // Printer camera: 20 deg down on the continuous blue cutting mat (zero horizon), framed cleanly beside #sim and above #story
+  printerCamera.aspect = cw / ch;
+  if (isPhone) {
+    printerCamera.fov = 30;
+    pLook.set(12, 66, -16);
+    pBase.set(-92, 177, 268);
+    printerCamera.setViewOffset(cw, ch, cw * .18, 0, cw, ch);
+    const simEl = document.getElementById('sim');
+    if (simEl) {
+      const sh = pState === 'printing' ? 92 : 52;
+      document.documentElement.style.setProperty('--sim-h', `${sh}px`);
+    }
+  } else {
+    const simW = cw * .34, botH = simB + barH;
+    const availW = Math.max(320, cw - simW), availH = Math.max(280, ch - botH);
+    const needH = 168, needW = 128;
+    const fovRad = THREE.MathUtils.degToRad(26);
+    const dH = (needH / 2) / Math.tan(fovRad / 2) * (ch / availH);
+    const dW = (needW / 2) / (Math.tan(fovRad / 2) * printerCamera.aspect) * (cw / availW);
+    const dist = THREE.MathUtils.clamp(Math.max(dH, dW) * 1.04, 300, 760);
+    printerCamera.fov = 26;
+    pLook.set(14, 68, -16); // the wall's bare top edge may run out of the picture: the printer and lamp get that room
+    // ~20 deg downward pitch and -20 deg three-quarter yaw: full blue mat edge to edge, crisp decal & door interior
+    const yaw = -0.34, pitch = 0.35;
+    pBase.set(
+      pLook.x + Math.sin(yaw) * Math.cos(pitch) * dist,
+      pLook.y + Math.sin(pitch) * dist,
+      pLook.z + Math.cos(yaw) * Math.cos(pitch) * dist
+    );
+    printerCamera.setViewOffset(cw, ch, cw * .145, botH * .5, cw, ch);
+  }
+  sizeSite();
   placeStandee(w <= 700);
   placeCamera(1);
+  placePrinterCamera(1, clock());
   camera.updateProjectionMatrix();
+  printerCamera.updateProjectionMatrix();
 }
-function sizeSite() { const pane = document.getElementById('spane'); if (!pane) return; const pw = pane.clientWidth, ph = pane.clientHeight; if (!pw) return;
+function sizeSite() { const pane = document.getElementById('spane'); if (!pane) return; const pw = pane.clientWidth, ph = siteEl.clientHeight || pane.clientHeight; if (!pw) return;
   /* Drawn at the pane's own width when it is wide enough: shrinking it with a transform split the site's tab shapes into
      visible seams (Adi 2026-12-09, "lots of cuts"). A phone draws it 560 wide and uses zoom, which lays it out again at the
      smaller size instead of resampling the picture. */
-  const LW = pw < 700 ? pw : Math.max(pw, 1000) /* below 1000 the studio site switches to its narrow layout, where its own lines collide */, k = pw / LW; siteFrame.style.width = `${LW}px`; siteFrame.style.transform = 'none'; siteFrame.style.zoom = k === 1 ? '' : String(k); siteFrame.style.height = `${ph / k}px`; }
+  const LW = pw < 520 ? pw : pw < 600 ? pw * 2 /* exactly half size: in-between sizes here drew seams beside the tabs */ : Math.max(pw, 1000) /* below 1000 the studio site switches to its narrow layout, where its own lines collide */, k = pw / LW; const IN = LW > 640 ? 80 : 0; /* the studio site's first tab sits this far in from its sheet; drawn this much wider and moved left, the tabs start at this pane's left edge (the studio site itself is not changed). Its narrow layout already starts its tabs near the edge, so it is left as it is */ siteFrame.style.width = `${LW + IN}px`; siteFrame.style.marginLeft = `${-IN}px`; siteFrame.style.transform = 'none'; siteFrame.style.zoom = k === 1 ? '' : String(k); siteFrame.style.height = `${ph / k}px`; }
 for (const o of [studio, card, standee, table, stand, pi, cableM]) o.visible = false; // split: no 3D bot, no printer boxes, no week card (Adi 2026-12-09)
+// The pictures of the first frame: this camera's view with a margin round it (px), drawn whole, without the rack but with its
+// shadow, or as the rack's outline (white on black). Only scripts/bot/make-first-frame.mjs calls it (?shot).
+async function shot(what, [l, t, r, b]) {
+  renderer.setAnimationLoop(null); fit(); const cw = cv.clientWidth, ch = cv.clientHeight, v = camera.view, W = cw + l + r, H = ch + t + b, kept = [];
+  renderer.setSize(W, H); composer.setSize(W, H); printerComposer.setSize(W, H); bloom.enabled = false;
+  if (what === 'printers') { printerComposer.render(); return cv.toDataURL('image/png'); }
+  camera.setViewOffset(cw, ch, v.offsetX - l, v.offsetY - t, W, H); camera.updateProjectionMatrix();
+  if (what !== 'full') rack.traverse(o => { if (o.isMesh) { kept.push([o, o.material]); o.material = what === 'mask' ? new THREE.MeshBasicMaterial({ color: '#fff', side: THREE.DoubleSide, toneMapped: false }) : Object.assign(o.material.clone(), { colorWrite: false, depthWrite: false, transparent: false }); } });
+  if (what === 'mask') { ground.visible = false; scene.background = new THREE.Color('#000'); renderer.render(scene, camera); } else { if (what === 'mat') gtao.enabled = false; renderer.shadowMap.needsUpdate = true; composer.render(); }
+  const url = cv.toDataURL('image/png'); kept.forEach(([o, m]) => { o.material = m; }); gtao.enabled = true; ground.visible = true; return url;
+}
 addEventListener('resize', fit); fit();
-Promise.all([...Object.values(PHOTOS).map(im => im.decode().catch(() => {})), document.fonts.load('500 30px Geist').catch(() => {})]).then(() => {
+Promise.all([...Object.values(PHOTOS).map(im => im.decode().catch(() => {})), document.fonts.load('500 30px Geist').catch(() => {}), printerPair.ready]).then(() => {
   // The key light's shadow picture (4096 px, blurred with 32 samples) is redrawn only when something that casts a shadow has
   // moved, turned, scaled or shown/hidden: the light never moves, so a still scene's shadows are the same picture every frame.
   // (It was redrawn every frame: the page ran at about 15 fps on a Retina Mac, 2026-11-28.) Pixel-identical by construction.
@@ -1877,7 +2265,19 @@ Promise.all([...Object.values(PHOTOS).map(im => im.decode().catch(() => {})), do
   // (a running sum over every shadow caster's place, size, turn and visibility, walked each frame so parts added later count)
   let shadowSig = NaN, shTick = 2;
   const sigOf = () => { let h = 0, n = 0; scene.traverseVisible(o => { if (!o.isMesh || !o.castShadow) return; n++; const e = o.matrixWorld.elements; for (let i = 0; i < 16; i++) h = (h * 1.000003 + e[i] * (i + 1) * n) % 1e9; }); return h + n * 1e9; };
-  renderer.setAnimationLoop(() => { frame(); if (SV.shown && SV.e > .999 && SV.drawn) return; SV.drawn = SV.shown; scene.updateMatrixWorld(); const sig = sigOf(); if (sig !== shadowSig && ++shTick % 3 === 0) { shadowSig = sig; renderer.shadowMap.needsUpdate = true; } /* while a drawer moves, its shadow is redrawn every third frame: the move is an inch, the redraw is the costly part */ composer.render(); if (soft) { renderer.domElement.style.visibility = ''; soft.remove(); soft = null; } });
+  renderer.setAnimationLoop(() => {
+    if (activeTab === 'status') {
+      const now = clock(), dt = Math.min(.05, Math.max(0, now - lastNow)); lastNow = now;
+      pMatU.uTime.value = now;
+      printerPair.update(now);
+      placePrinterCamera(FIX != null ? 1 : dt, now);
+      if (pShadowDirty || (pState === 'printing' && ++pShTick % 4 === 0)) { pShadowDirty = false; renderer.shadowMap.needsUpdate = true; }
+      printerComposer.render();
+      if (soft) { soft = null; window.__bot.reveal(renderer.domElement); }
+      return;
+    }
+    frame(); if (SV.shown && SV.e > .999 && SV.drawn) return; SV.drawn = SV.shown; scene.updateMatrixWorld(); const sig = sigOf(); if (sig !== shadowSig && ++shTick % 3 === 0) { shadowSig = sig; renderer.shadowMap.needsUpdate = true; } /* while a drawer moves, its shadow is redrawn every third frame: the move is an inch, the redraw is the costly part */ composer.render(); if (soft) { soft = null; window.__bot.reveal(renderer.domElement); }
+  });
   // The story, played once when the page opens (Adi 2026-12-05): a studio member asks what is printing, then for a part, and it ends on the week.
   // Any click or key from the visitor stops it and hands the desk over.
   if (Q.has('story') && FIX == null) {
@@ -1901,8 +2301,8 @@ Promise.all([...Object.values(PHOTOS).map(im => im.decode().catch(() => {})), do
       el.onclick = () => { window.__portfolioAnalytics?.track('bot_drawer_opened', { drawer: String(binNo(b)), part: b.name, source: 'list' }); findBin(b); }; rows.set(b, el); }
     // the rack as studio.adidesign.org draws it: 6 x 4 cards, number, full name, a colour bar for the kind of part; a click lights that drawer on the left
     const KIND = n => n >= 37 && n <= 39 ? '#6a1cf2' : (n <= 24 || n === 29 || n === 30) ? '#1ad1e5' : '#ff1f6b';
-    const cells = new Map(), grid = pick.querySelector('.grid');
-    for (const b of [...bins].sort((a, c) => a.n - c.n)) { const el = document.createElement('button'); el.type = 'button'; el.style.setProperty('--c', KIND(+binNo(b)));
+    const cells = new Map(), grid = pick.querySelector('.grid'); grid.replaceChildren(); // (the page's HTML has the same cards written in, for the first paint)
+    for (const b of [...bins].sort((a, c) => a.n - c.n)) { const el = document.createElement('button'); el.type = 'button'; el.dataset.n = binNo(b); el.style.setProperty('--c', KIND(+binNo(b)));
       const no = document.createElement('small'), nm = document.createElement('span'), sh = document.createElement('span'); no.textContent = binNo(b); nm.textContent = nameOf(b); sh.textContent = b.name.replace(/(Photo|Micro|Push|Bread|Potentio|MAX98|MAX44|Alli|gear)(?=[a-z0-9])/g, '$1\u00ad'); sh.className = 'sh'; el.append(no, nm, sh); /* the phone's small cards carry the short name */
       el.setAttribute('aria-label', `Drawer ${binNo(b)}, ${nameOf(b)}`); el.onclick = () => { window.__portfolioAnalytics?.track('bot_drawer_opened', { drawer: String(binNo(b)), part: b.name, source: 'rack' }); findBin(b); }; cells.set(b, el); grid.append(el); }
     { const dots = pick.querySelector('.prn .dots'), COL = { printing: '#4d8dff', error: '#ff3b30', finished: '#2fd16b', idle: '#f4efe2', offline: '#6d6a62' };
@@ -1921,21 +2321,100 @@ Promise.all([...Object.values(PHOTOS).map(im => im.decode().catch(() => {})), do
       if (!greeted) { greeted = true; const S1 = script([['bot', 'Hi, I\'m Bot. I know where every part in this rack is, and what each printer is doing. Ask me.', .3]], aimed, { chips: START_CHIPS.slice(0, 3) }); if (aimed) S1.locateAt = -1; run(S1); }
       setTimeout(() => input.focus({ preventScroll: true }), 50); };
     $('toSearch').onclick = () => { document.body.classList.remove('talking'); };
+    { // Bot's face follows the pointer, thinks while the dots show, and smiles when it answers
+      const av = $('botAv'); av.setPointerFollow?.(true); document.querySelector('#talkGo agent-robot-avatar')?.setPointerFollow?.(true);
+      let waiting = false; new MutationObserver(() => { const dots = !!logBox.querySelector('.m.dots');
+        if (dots && !waiting) { waiting = true; av.startWaiting?.(); } else if (!dots && waiting) { waiting = false; av.stopWaiting?.(); av.play?.('success'); } }).observe(logBox, { childList: true, subtree: true }); }
   }
+  let setTab = () => {}, setPrinterState = () => {};
   { // one switch for the two views: a radio group (arrow keys move it)
     const pane = $('spane'), sopen = $('sopen'), tabs = [...document.querySelectorAll('#tabs button')];
     pane.append(siteEl, $('pick'), $('chat'));
-    const setTab = (t, focus) => { document.body.classList.toggle('t-status', t === 'status'); document.body.classList.toggle('t-bot', t === 'bot');
+    setTab = (t, focus) => {
+      const changed = activeTab !== t;
+      activeTab = t;
+      document.body.classList.toggle('t-status', t === 'status'); document.body.classList.toggle('t-bot', t === 'bot');
       tabs.forEach(b => { const on = b.dataset.t === t; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
-      sopen.hidden = t !== 'status'; if (t === 'status') { loadSite(); sizeSite(); } };
+      if (t === 'status') {
+        if (changed) { pEnterAt = clock(); pShadowDirty = true; }
+        loadSite(); sizeSite();
+      } else {
+        shadowSig = NaN;
+      }
+      fit();
+    };
     tabs.forEach(b => b.onclick = () => { window.__portfolioAnalytics?.track('bot_tab_changed', { tab: b.dataset.t === 'status' ? 'printers' : 'parts' }); setTab(b.dataset.t); });
     $('tabs').addEventListener('keydown', e => { const i = tabs.indexOf(document.activeElement), d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (i < 0 || !d) return;
       e.preventDefault(); e.stopPropagation(); setTab(tabs[(i + d + tabs.length) % tabs.length].dataset.t, true); });
-    setTab(Q.get('tab') === 'status' ? 'status' : 'bot');
+    setTab(window.__bot.early.tab || (Q.get('tab') === 'status' ? 'status' : 'bot'));
     loadSite(); sizeSite(); // the live site loads behind the search, so the switch never opens on an empty pane
   }
-  bloom.enabled = true; composer.render(); bloom.enabled = false; // the glow's shaders are built now, not on the first click
+  { // Printer wall-light simulator (4 states + progress slider for Printing)
+    const sim = $('sim'), simBtns = [...sim.querySelectorAll('.sim-btn')], simRange = $('simRange'), simPct = $('simPct');
+    const STATES4 = ['printing', 'available', 'printed', 'failed'];
+    const setProgress = pct => {
+      const v = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+      pProg = v / 100;
+      simRange.value = String(v);
+      simRange.style.setProperty('--p', `${v}%`);
+      simPct.textContent = `${v}%`;
+      printerPair.setProgress(pProg);
+      pShadowDirty = true;
+    };
+    setPrinterState = (st, pct, focus) => {
+      if (!STATES4.includes(st)) return;
+      pState = st;
+      sim.dataset.state = st;
+      simBtns.forEach(b => { const on = b.dataset.st === st; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+      printerPair.setState(st);
+      if (pct != null) setProgress(pct);
+      else if (st === 'printing') printerPair.setProgress(pProg);
+      pShadowDirty = true;
+      if (innerWidth <= 900) requestAnimationFrame(fit);
+    };
+    simBtns.forEach(b => b.onclick = () => setPrinterState(b.dataset.st));
+    sim.querySelector('.sim-list').addEventListener('keydown', e => {
+      const i = simBtns.indexOf(document.activeElement), d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (i < 0 || !d) return;
+      e.preventDefault(); e.stopPropagation();
+      setPrinterState(simBtns[(i + d + simBtns.length) % simBtns.length].dataset.st, null, true);
+    });
+    simRange.addEventListener('input', () => {
+      if (pState !== 'printing') setPrinterState('printing');
+      setProgress(simRange.value);
+    });
+    setPrinterState(Q.get('pstate') || 'printing', Q.has('p') ? Math.round(Number(Q.get('p')) * 100) : 60);
+    window.__setPrinterState = (st, pct) => setPrinterState(st, pct);
+  }
+  { // a photograph lifts off the mat and fills the window; click anywhere, Back or Escape puts it down
+    const big = $('big'), fig = big.querySelector('figure'), im = fig.querySelector('img'), all = [...document.querySelectorAll('.print')]; let cur = null;
+    const set = () => [...all].filter(p => p.dataset.on === cur.dataset.on);
+    // it grows from the print's own place, size and tilt, and goes back to exactly that
+    const fly = (p, back) => { const b = fig.getBoundingClientRect(), k = p.offsetWidth / b.width, cx = p.offsetLeft + p.offsetWidth / 2, cy = p.offsetTop + p.offsetHeight / 2, at = `translate(${cx - b.left - b.width / 2}px,${cy - b.top - b.height / 2}px) rotate(${getComputedStyle(p).getPropertyValue('--r')}) scale(${k})`, f = [{ transform: at }, { transform: 'none' }];
+      fig.getAnimations().forEach(x => x.cancel()); return fig.animate(back ? f.reverse() : f, { duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : back ? 280 : 460, easing: 'cubic-bezier(.2,.8,.2,1)', fill: back ? 'forwards' : 'none' }); };
+    const show = (p, anim) => { cur = p; all.forEach(x => x.classList.toggle('up', x === p)); const th = p.querySelector('img'), land = th.naturalWidth > th.naturalHeight, ar = th.naturalWidth / th.naturalHeight, mw = Math.min(innerWidth * .92 - 24, 1500), mh = innerHeight * .88 - 24, w = Math.min(mw, mh * ar);
+      im.style.width = `${w}px`; im.style.height = `${w / ar}px`; im.alt = th.alt; im.src = th.src; const full = new Image(), want = p; full.onload = () => { if (cur === want) im.src = full.src; }; full.src = `photos/${p.dataset.k}-full.jpg`; // the small copy is already here, so there is never an empty frame
+      big.classList.toggle('one', set().length < 2); if (anim) { big.classList.add('on'); fly(p); } };
+    const hide = () => { if (!cur) return; const p = cur; cur = null; const a = fly(p, true); a.onfinish = () => { p.classList.remove('up'); if (!cur) big.classList.remove('on'); a.cancel(); p.focus({ preventScroll: true }); }; };
+    const step = d => { const a = set(); show(a[(a.indexOf(cur) + d + a.length) % a.length]); };
+    all.forEach(p => p.onclick = () => { show(p, true); (big.classList.contains('one') ? fig : big.querySelector('.nx')).focus?.({ preventScroll: true }); });
+    big.onclick = hide; big.querySelector('.pv').onclick = e => { e.stopPropagation(); step(-1); }; big.querySelector('.nx').onclick = e => { e.stopPropagation(); step(1); };
+    addEventListener('keydown', e => { if (!cur) return; if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); hide(); } else if (set().length > 1 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); e.stopImmediatePropagation(); step(e.key === 'ArrowRight' ? 1 : -1); } }, true);
+  }
+  // Pre-warm both scenes & shaders now so clicking either tab has zero blank frame or compile stutter
+  fit();
+  renderer.shadowMap.needsUpdate = true;
+  bloom.enabled = true; composer.render(); bloom.enabled = false;
+  printerPair.update(clock());
+  placePrinterCamera(1, clock());
+  renderer.shadowMap.needsUpdate = true;
+  printerComposer.render();
+  if (activeTab === 'bot') { shadowSig = NaN; composer.render(); }
+  { const { pick, talk } = window.__bot.early; // what was pressed before the 3D was here
+    const b = pick && bins.find(b => binNo(b) === pick); if (b) { window.__portfolioAnalytics?.track('bot_drawer_opened', { drawer: String(binNo(b)), part: b.name, source: 'rack' }); findBin(b); } if (window.__bot.early.tab) window.__portfolioAnalytics?.track('bot_tab_changed', { tab: window.__bot.early.tab === 'status' ? 'printers' : 'parts' }); if (talk) $('talkGo').click(); }
+  if (Q.has('shot')) window.__shot = shot; // only for scripts/bot/make-first-frame.mjs
   window.__ready = true; window.__rack = () => bins.map(b => ({ bin: binNo(b), name: b.name, what: b.sub, where: where(b) }));
+  window.__tab = t => setTab(t);
   window.__stdAt = id => { const b = stdBtns.find(b => b.id === id); return toScreen(standee.userData.face, new THREE.Vector3(((b.x + b.w / 2) / stdC.width - .5) * STD.W, (.5 - (b.y + b.h / 2) / stdC.height) * STD.H, 0)); };
   window.__binAt = name => { const b = bins.find(b => b.name === name); return toScreen(b.bin, new THREE.Vector3(0, .7, BIN_D)); };
 });
