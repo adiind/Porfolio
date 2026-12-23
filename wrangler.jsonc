@@ -12,6 +12,6 @@
   // whatever is typed in the Cloudflare dashboard. Empty = analytics off.
   "vars": {
     "POSTHOG_REGION": "us",
-    "POSTHOG_KEY": ""
+    "POSTHOG_KEY": "phc_mqu7UbKZGTfXpA6vqHT56f9PpfRiTAzC4PUQ4zvpWifG"
   }
 }
