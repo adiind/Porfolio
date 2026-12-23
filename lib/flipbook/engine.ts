@@ -9,7 +9,7 @@
  */
 
 import {
-  CanvasTexture, ClampToEdgeWrapping, Color, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh,
+  CanvasTexture, ClampToEdgeWrapping, Color, DirectionalLight, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh,
   MirroredRepeatWrapping, NoColorSpace, OrthographicCamera, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, Scene,
   ShaderMaterial, Texture, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
 } from 'three';
@@ -345,6 +345,11 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
   const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
   const scene = new Scene();
+  // The lamp: only Food Rescue's map (lib/mat/rescueScene.ts) is lit by it, but it hangs here from the start. Three builds
+  // every shader anew when the number of lamps changes, the mat's own too: hung with the map, it had some 50 shaders built
+  // twice before the room lit up, and once more when the map came out.
+  const lamp = new DirectionalLight('#fff2da', 2.1);
+  scene.add(lamp);
   /** More things on the mat (addLayer), and the canvas's size in CSS pixels for them. */
   const layers: MatLayer[] = [];
   const layerView = { width: 1, height: 1 };
@@ -1676,7 +1681,7 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
       const top = index === state.current && t < 0.05;
       if (top && !leaf.wasTop) live.enter();
       leaf.wasTop = top;
-      const inView = !bookOut && t < 0.97 && (index === state.current || index === state.current - 1
+      const inView = (!bookOut || stowed) && t < 0.97 && (index === state.current || index === state.current - 1
         || (index === state.current + 1 && effectiveT(state.current) > 0.004));
       if (!inView) return;
       if (opts.reducedMotion && leaf.liveHeld) return;
@@ -2475,7 +2480,7 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
       return done;
     },
     addLayer(layer: MatLayer) {
-      layer.attach({ scene, renderer, sunTexture: sunTarget.texture, screenSize, dawn: dawnUniform, maxAnisotropy, invalidate });
+      layer.attach({ scene, renderer, sunTexture: sunTarget.texture, screenSize, dawn: dawnUniform, maxAnisotropy, lamp, invalidate });
       layers.push(layer);
       invalidate();
       return () => {

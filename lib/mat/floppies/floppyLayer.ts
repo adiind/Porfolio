@@ -1002,7 +1002,8 @@ export function createFloppyLayer(opts: {
   let staging: Promise<void> | null = null;
   const warmStage = () => (staging ??= makeStage());
   let warming: Promise<void> | null = null;
-  const warm = () => (warming ??= (async () => { await ready; await warmStage(); for (let i = 0; i < N; i++) await makeLabel(i); })());
+  // (every label's picture is asked for at once, not each as its label's turn comes)
+  const warm = () => (warming ??= (async () => { for (let i = 0; i < N; i++) void pictureFor(repos[i]); await ready; await warmStage(); for (let i = 0; i < N; i++) await makeLabel(i); })());
   const pump = (i: number) => {
     if (i >= N || !ctx) return;
     const c = ctx;

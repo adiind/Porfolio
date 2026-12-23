@@ -49,7 +49,8 @@ const openTile = (event: React.MouseEvent<HTMLAnchorElement>, id: string, title:
   openCaseStudy({ href: projectPath(id), title, partner, band: BAND[id] ?? '#10151c' }, from, window.matchMedia('(prefers-reduced-motion: reduce)').matches, true);
 };
 
-export default function WorkSection() {
+/** `pictures`: false while the room is still dark: they lie two screens down, and must not take the line from what the light waits for. */
+export default function WorkSection({ pictures = true }: { pictures?: boolean }) {
   const root = useRef<HTMLElement>(null);
   useEffect(() => {
     const sec = root.current;
@@ -62,15 +63,6 @@ export default function WorkSection() {
       entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('is-down'); io?.unobserve(entry.target); } });
     }, { rootMargin: '0px 0px -6% 0px', threshold: 0.1 });
     if (io) tiles.forEach((tile) => io.observe(tile));
-    // The pictures are fetched ahead, at the first quiet moment a little after the board is built, and decoded then.
-    // Left to "lazy", a fast flick to the bottom reached the board before they had come: blank tiles, then each picture
-    // popping in with a slow frame (Adi, 2026-11-20: "jank if I am quickly scrolling to bottom").
-    let gone = false;
-    const warm = window.setTimeout(() => whenQuiet(() => {
-      if (gone) return;
-      sec.querySelectorAll<HTMLImageElement>('img.wk-pic').forEach((img) => { img.loading = 'eager'; img.decode?.().catch(() => undefined); });
-    }, 2000), 1500);
-
     // a tile leans toward the pointer, as a thick print lifts at one edge when it is touched (one frame at a time)
     let frame = 0;
     let at: { tile: HTMLElement; x: number; y: number } | null = null;
@@ -95,14 +87,25 @@ export default function WorkSection() {
     const onLeave = () => { if (at) rest(at.tile); at = null; };
     if (canLean) { sec.addEventListener('pointermove', onMove); sec.addEventListener('pointerleave', onLeave); }
     return () => {
-      gone = true;
-      window.clearTimeout(warm);
       io?.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
       sec.removeEventListener('pointermove', onMove);
       sec.removeEventListener('pointerleave', onLeave);
     };
   }, []);
+
+  useEffect(() => {
+    if (!pictures) return undefined;
+    // The pictures are fetched ahead, at the first quiet moment a little after the board is built, and decoded then.
+    // Left to "lazy", a fast flick to the bottom reached the board before they had come: blank tiles, then each picture
+    // popping in with a slow frame (Adi, 2026-11-20: "jank if I am quickly scrolling to bottom").
+    let gone = false;
+    const warm = window.setTimeout(() => whenQuiet(() => {
+      if (gone) return;
+      root.current?.querySelectorAll<HTMLImageElement>('img.wk-pic').forEach((img) => { img.loading = 'eager'; img.decode?.().catch(() => undefined); });
+    }, 2000), 1500);
+    return () => { gone = true; window.clearTimeout(warm); };
+  }, [pictures]);
 
   const places = layBento(PROJECTS.map((project) => project.id));
   return (
@@ -118,7 +121,7 @@ export default function WorkSection() {
           return (
             <li key={project.id} className="wk-cell" data-w={place.w} data-h={place.h} style={{ '--c': place.c, '--r': place.r, '--w': place.w, '--h': place.h } as React.CSSProperties}>
               <a className={`wk-card wk-${size}`} href={projectPath(project.id)} onClick={(event) => openTile(event, project.id, name, rest)} style={{ '--t': `${TURN[index % TURN.length]}deg`, '--d': `${(index % 4) * 80}ms` } as React.CSSProperties} aria-label={`${project.hero.title}. ${project.hero.oneLiner} Opens the project.`}>
-                {project.heroImage ? <img className="wk-pic" src={project.heroImage} alt="" loading="lazy" decoding="async" /> : <span className="wk-pic" />}
+                {project.heroImage ? <img className="wk-pic" src={pictures ? project.heroImage : undefined} alt="" loading="lazy" decoding="async" /> : <span className="wk-pic" />}
                 <span className="wk-label">
                   <span className="wk-name">{name}</span>
                   {rest && size !== 'chip' && <span className="wk-rest">{rest}</span>}

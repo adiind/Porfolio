@@ -2,7 +2,7 @@
  * Something drawn into the flip-book engine's own scene, on the home stage's mat, beside the posters: it shares the
  * engine's camera, its window light and its one animation loop. The timeline on the mat is one (lib/mat/timelineLayer.ts).
  */
-import type { PerspectiveCamera, Scene, Texture, Vector2, WebGLRenderer } from 'three';
+import type { DirectionalLight, PerspectiveCamera, Scene, Texture, Vector2, WebGLRenderer } from 'three';
 
 export interface MatLayerContext {
   scene: Scene;
@@ -13,6 +13,8 @@ export interface MatLayerContext {
   /** the opening's light, 0 dark to 1 lit, shared by every material */
   dawn: { value: number };
   maxAnisotropy: number;
+  /** the scene's one lamp, for the few things shaded by three's own materials (Food Rescue's map). Move it, never hide it. */
+  lamp: DirectionalLight;
   /** ask for a frame (the loop sleeps while nothing moves) */
   invalidate(): void;
 }

@@ -46,7 +46,7 @@ const zone = { x: (originalHome.x + nextDoor.x) / 2, y: (originalHome.y + nextDo
 /** The rider: Adi's approved Tripo model, simplified and meshopt-compressed (18.5k triangles, 512px WebP maps; drawn ~60 px tall). */
 const RIDER_MODEL = '/images/mat/food-rescue/rider.glb';
 
-export function createRescueScene(parent: Group, bagModel: Group, invalidate: () => void, reduced: boolean) {
+export function createRescueScene(parent: Group, bagModel: Group, invalidate: () => void, reduced: boolean, lamp: DirectionalLight) {
   const root = new Group();
   root.visible = false;
   parent.add(root);
@@ -56,9 +56,10 @@ export function createRescueScene(parent: Group, bagModel: Group, invalidate: ()
   root.add(overlay);
   const disposables: { dispose(): void }[] = [];
   root.add(new AmbientLight('#f4f5ff', 1.65));
-  const light = new DirectionalLight('#fff2da', 2.1);
-  light.position.set(2, 3, 5);
-  root.add(light);
+  // (the lamp hangs in the engine's scene and never leaves it: engine.ts, "the lamp". It shines from the same side of the
+  // map wherever the bag lies.)
+  const placeLamp = () => { lamp.position.set(2, 3, 5).add(parent.position); };
+  placeLamp();
 
   const clay = (color: string, roughness = .83, metalness = 0) => {
     const material = new MeshStandardMaterial({ color, roughness, metalness });
@@ -769,6 +770,7 @@ export function createRescueScene(parent: Group, bagModel: Group, invalidate: ()
     open() {
       loadRider();
       root.visible = true;
+      placeLamp();
       step = -1;
       time = reduced ? JOURNEY_END : 0;
       pose(time);
@@ -790,6 +792,7 @@ export function createRescueScene(parent: Group, bagModel: Group, invalidate: ()
     },
     update(dt: number, narrow: boolean) {
       if (!root.visible) return false;
+      placeLamp();
       time = Math.min(JOURNEY_END, time + dt * JOURNEY_RATE);
       pose(time, narrow);
       return time < JOURNEY_END;

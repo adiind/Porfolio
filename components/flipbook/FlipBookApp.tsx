@@ -11,6 +11,8 @@ import { CAP, dropHello, helloDrawn, landHello, type HelloLanding } from '../mat
 // (the timeline drawn on the mat itself, Adi's pick 2026-11-16; components/mat/TimelineSection.tsx, the HTML one, is no longer mounted)
 const TimelineMat = React.lazy(() => import('../mat/TimelineMat'));
 const TimelineMatRoom = React.lazy(() => import('../mat/TimelineMat').then((module) => ({ default: module.TimelineMatRoom })));
+/** What the first story page of the book on top of the stack is drawn from (lib/flipbook/live/suryaAwake.ts). */
+const AWAKE_PICTURES = ['plate', 'mandala', 'hill', 'letters', 'people'];
 const WorkSection = React.lazy(() => import('../mat/WorkSection'));
 import type { FlipBook } from '../../lib/flipbook/types';
 import { trackEvent } from '../../lib/analytics';
@@ -27,11 +29,12 @@ import { createBotTabletLayer, type BotTabletLayer } from '../../lib/mat/botTabl
 import { MAILER } from '../../lib/mat/snapdeal/mailerArt';
 import { PAGE as SNAPDEAL_PAGE } from '../../lib/mat/snapdeal/pageWords';
 import { GITHUB, GITHUB_YEAR, RESUME_PAGE, RESUME_PDF } from '../../lib/mat/matPieces';
+import type { TimelinePlace } from '../../lib/mat/timelineLayer';
 import { ROLES, WORDS_BIG_BELOW, summaryRoll, type GreetingSet } from '../../lib/mat/wordPieces';
 import { resumeSheetPicture, wordProps } from '../../lib/mat/wordStage';
 import { DESIGN_CARDS } from '../../lib/mat/designCards';
 import { openCaseStudy, warmCaseStudies } from '../../lib/mat/caseStudyHandoff';
-import { holdBackground, whenQuiet } from '../../lib/flipbook/quiet';
+import { holdBackground, pageBusy, whenQuiet } from '../../lib/flipbook/quiet';
 import { createWarmLayer, SET_UP_MOST_MS, setUp, type SetUp, type WarmLayer } from '../../lib/mat/setUp';
 import { HOME, onFirstScreen } from '../../lib/mat/homeLayout';
 import { CLIPBOARD, CLIPBOARD_LAY, clipboardShade, drawClipboard } from '../../lib/mat/designClipboards';
@@ -678,7 +681,14 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   }, [reducedMotion]);
   // the timeline on the mat: it is drawn in this engine's scene, in the stage's frame, and held still by the scroll handler
   const timelineEngine = useMemo(() => ({ addLayer: (layer: Parameters<FlipBookEngine['addLayer']>[0]) => engineRef.current?.addLayer(layer) ?? (() => undefined) }), []);
-  const timelinePlace = useMemo(() => (stageSpec ? { frame: stageSpec.frame, unit: stageSpec.unit } : null), [stageSpec]);
+  // (kept while its numbers are the same: picking another book makes the stage's spec anew, and a new place here took the
+  // whole timeline down and drew its fourteen cards again under that click)
+  const placeWas = useRef<TimelinePlace | null>(null);
+  const timelinePlace = useMemo(() => {
+    const next = stageSpec ? { frame: stageSpec.frame, unit: stageSpec.unit } : null;
+    if (JSON.stringify(next) !== JSON.stringify(placeWas.current)) placeWas.current = next;
+    return placeWas.current;
+  }, [stageSpec]);
   const timelinePerUnit = wordsBox && stageSpec ? wordsBox.width / stageSpec.frame.w : null;
   const total = book.pages.length;
   const count = spread && leaves > 0 ? leaves : total;
@@ -1053,6 +1063,8 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     let frame = 0;
     const next = () => {
       if (document.hidden) { timer = window.setTimeout(next, ROLE_HOLD_MS); return; }
+      // (each step sends the card's whole picture to the graphics card: not under a moving page, nor once the card is out of sight)
+      if (pageBusy() || scrolledRef.current > window.innerHeight * 0.8) { timer = window.setTimeout(next, 400); return; }
       const from = roleRef.current;
       const to = (from + 1) % ROLES.length;
       const start = performance.now();
@@ -1622,6 +1634,9 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     if (engine && warmRef.current?.engine !== engine) { warmRef.current?.remove(); const layer = createWarmLayer(); warmRef.current = { layer, engine, remove: engine.addLayer(layer) }; }
     lightBegun.current!.open();
     setSettingUp(true);
+    // (asked for now, so they are here by the time their makers get to them)
+    void import('../mat/TimelineMat').then((module) => module.askPictures()).catch(() => undefined);
+    AWAKE_PICTURES.forEach((name) => { new Image().src = `/images/flipbook/builds/awake/${name}.webp`; });
     setBookDue(true);
     const switchOn = () => {
       if (!live) return;
@@ -2685,9 +2700,9 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     </main>
     {/* the second screen: ordinary page content that scrolls up over the same live mat */}
     {/* (built as the table is set, in the dark: made as the light came up, it and the timeline's cards held the first frames
-        of it. Unseen and out of reach until then, and the page is no longer than its window: nothing scrolls yet.) */}
+        of it. Its first part, all that is in the window, is empty; out of reach until then, and the page is no longer than its window: nothing scrolls yet.) */}
     {staged && !fallback && (lit || settingUp) && (
-      <div ref={portRef} className="fb-second-port" style={lit ? undefined : { visibility: 'hidden' }} inert={!lit}>
+      <div ref={portRef} className="fb-second-port" inert={!lit}>
         {/* the timeline's words and the links over its cards (the cards themselves are on the mat, in the 3D scene) */}
         <React.Suspense fallback={null}><TimelineMat engine={timelineEngine} place={timelinePlace} perUnit={timelinePerUnit} holdRef={holdRef} scrollRef={scrolledRef} shown={mode === 'wide'} onReady={parts.timeline.open} /></React.Suspense>
         {/* (its first part is empty, over the things lying on the second page, and lets the pointer through to them) */}
@@ -2695,7 +2710,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
           <div className="fb-second-plane">
             {wordsBox && <div aria-hidden="true" style={{ height: Math.max(0, (HOME.second.until * wordsBox.width) / matStage.ref.w - viewport.h) }} />}
             {/* the rest of what he made, under the two mats; then the Timeline */}
-            <div style={mode === 'wide' ? { pointerEvents: 'auto' } : undefined}><React.Suspense fallback={null}><WorkSection /></React.Suspense></div>
+            <div style={mode === 'wide' ? { pointerEvents: 'auto' } : undefined}><React.Suspense fallback={null}><WorkSection pictures={lit} /></React.Suspense></div>
             <React.Suspense fallback={null}><TimelineMatRoom holdRef={holdRef} /></React.Suspense>
             {/* after the timeline, as on the old home page: experience, then the projects */}</div>
         </div>

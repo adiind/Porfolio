@@ -71,6 +71,9 @@ const loadPicture = (src: string) => new Promise<HTMLImageElement | null>((resol
   image.src = src;
 });
 
+/** Ask for every picture the timeline's cards are drawn from, ahead of the drawing. */
+export const askPictures = (): void => { stopPictures(matStops()).forEach((src) => { new Image().src = src; }); };
+
 interface Props {
   /** the engine, once the stage is up: the layer is added to its scene */
   engine: { addLayer(layer: MatLayer): () => void } | null;

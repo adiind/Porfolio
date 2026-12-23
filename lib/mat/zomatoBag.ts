@@ -600,7 +600,7 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
         // Food Rescue's own view: one cancelled order on a small 3D map, with its order log on paper beside it
         if (ctx) {
           const live = ctx;
-          rescueScene = createRescueScene(group, angledBag, () => live.invalidate(), opts.reduced);
+          rescueScene = createRescueScene(group, angledBag, () => live.invalidate(), opts.reduced, live.lamp);
           rescueDesk = createRescueDesk(group, rescueArt, live, opts.reduced);
         }
         // the story sheets lie inside the bag until it opens, then slide out from under the folded top onto the mat beside it
