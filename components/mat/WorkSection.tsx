@@ -36,8 +36,8 @@ const STATUS: Record<string, string> = { shipped: 'Shipped', 'in-progress': 'In 
 const TURN = [-0.7, 0.5, -0.3, 0.8, -0.6, 0.4, -0.8, 0.3, -0.4, 0.7, -0.5, 0.6];
 
 /**
- * A tile opens its page under the clipboards' own splash (caseStudyHandoff.ts), in the page's own colour: without it the
- * window went black, then an empty page, for 0.3 s and more on its way there.
+ * A tile answers at once: its page's own colour grows out of it while the page is on its way (caseStudyHandoff.ts, `quick`).
+ * Without it nothing moved until the server had answered, and then the window was cut to black.
  */
 const BAND: Record<string, string> = { glyph: '#161616', 'zero-my-ai': '#0f1f15', solopump: '#0b1a1f', helios: '#1c1309', plotter: '#3a0d0a' };
 const openTile = (event: React.MouseEvent<HTMLAnchorElement>, id: string, title: string, partner: string) => {
@@ -46,7 +46,7 @@ const openTile = (event: React.MouseEvent<HTMLAnchorElement>, id: string, title:
   const r = event.currentTarget.getBoundingClientRect();
   // (from under the pointer; from the tile's middle when it was the keyboard)
   const from = event.detail ? { x: event.clientX, y: event.clientY } : { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  openCaseStudy({ href: projectPath(id), title, partner, band: BAND[id] ?? '#10151c' }, from, window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  openCaseStudy({ href: projectPath(id), title, partner, band: BAND[id] ?? '#10151c' }, from, window.matchMedia('(prefers-reduced-motion: reduce)').matches, true);
 };
 
 export default function WorkSection() {

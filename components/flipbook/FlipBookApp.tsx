@@ -1997,9 +1997,8 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     };
     stageActs.current = {
       prop(id) {
-        // (on the way into Self's vault nothing else on the mat answers: a second click hurries the rest of the way. Not the
-        // second click of a double-click.)
-        if (modeRef.current === 'vault') { if (performance.now() - openedAt.current > 450) selfRef.current?.play.hurry(); return; }
+        // (on the way into Self's vault nothing else on the mat answers: a second click hurries the rest of the way, below)
+        if (modeRef.current === 'vault') return;
         // a book is coming out of the stack, and something else was clicked: that instead (the book goes back in)
         if (taking.current) {
           if (id === null || id === TRAY_ID || id.startsWith('book:')) return;
@@ -2262,6 +2261,15 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     const onResize = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // On the way into Self's vault a click anywhere hurries the rest of the way (Enter and Space do too, below). Heard on the
+  // window: Self's play moves the camera itself, so the engine no longer knows what lies under the pointer. Not the second
+  // click of a double-click.
+  useEffect(() => {
+    const onDown = () => { if (modeRef.current === 'vault' && performance.now() - openedAt.current > 450) selfRef.current?.play.hurry(); };
+    window.addEventListener('pointerdown', onDown);
+    return () => window.removeEventListener('pointerdown', onDown);
   }, []);
 
   const goTo = useCallback((next: number) => {

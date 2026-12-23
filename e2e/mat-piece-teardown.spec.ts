@@ -79,3 +79,30 @@ for (const path of ['/experience/zomato', '/work/familysync-jpmorgan']) {
     expect(await page.evaluate(() => document.body.className)).toBe('');
   });
 }
+
+/**
+ * A visitor who does not wait (2026-12-23). Closing takes a moment, and a second Escape in it used to be a second step
+ * Back: out of the site. And Escape while a piece was still opening was dropped.
+ */
+test('mat: a second Escape stays on the site, and Escape in the middle of an open closes it', async ({ page }) => {
+  test.setTimeout(240_000);
+  await openMat(page);
+  const home = new URL(page.url()).pathname;
+  const steps = await page.evaluate(() => history.length);
+  for (const wait of [2500, 150]) {
+    await press(page, /^Zomato, Senior Product Analyst/);
+    await expect(page).toHaveURL(/\?look=/);
+    await page.waitForTimeout(wait);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(1500);
+    await expect(page).not.toHaveURL(/look=/);
+    expect(new URL(page.url()).pathname).toBe(home);
+    await expect.poll(() => boxShown(page), { timeout: 30_000 }).toBe(true);
+  }
+  // one open is one step: closing leaves it ahead, and Forward opens it again
+  expect(await page.evaluate(() => history.length)).toBe(steps + 1);
+  await page.goForward();
+  await expect(page).toHaveURL(/\?look=/);
+  await expect.poll(() => boxShown(page), { timeout: 20_000 }).toBe(false);
+});
