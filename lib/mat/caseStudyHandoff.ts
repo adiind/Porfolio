@@ -14,6 +14,13 @@ export const CASE_SPLASH_KEY = 'case-splash';
 /** How long the splash takes to cover the window, and when the case study is asked for: a moment before, since the next page takes longer than that to come. */
 export const SPLASH_GROW_MS = 320;
 const SPLASH_GO_MS = 250;
+/**
+ * A More projects tile: its page is light and is here in about a third of a second, so nothing may stand in front of it.
+ * The page's own colour grows out of the tile while the page is on its way, and the page is simply there after it: no
+ * splash is drawn again on that page, and the name shows only when the line is slow enough to keep a visitor waiting.
+ */
+const QUICK_GROW_MS = 200;
+const QUICK_WORDS_AFTER_MS = 350;
 /** The type on the splash, the same on both pages (the case study has none of the home page's fonts). */
 export const SPLASH_FONT = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
 
@@ -28,12 +35,13 @@ let leaving = false;
 
 /**
  * Open a case study with the splash. `from`: where the clipboard lies on screen (CSS pixels), the splash grows out of
- * it; null grows it from the middle. With reduced motion it simply goes.
+ * it; null grows it from the middle. With reduced motion it simply goes. `quick`: a More projects tile (see QUICK_GROW_MS).
  */
 export function openCaseStudy(
   card: { id?: string; href: string; title: string; partner: string; band: string },
   from: { x: number; y: number } | null,
   reduced: boolean,
+  quick = false,
 ): void {
   if (leaving) return;
   const go = () => window.location.assign(card.href);
@@ -42,7 +50,7 @@ export function openCaseStudy(
   if (reduced || !/^#[0-9a-f]{6}$/i.test(colour)) { go(); return; }
   leaving = true;
   const splash: CaseSplash = { c: colour, t: card.title, p: card.partner, i: card.id, href: card.href, at: Date.now() };
-  try { window.sessionStorage.setItem(CASE_SPLASH_KEY, JSON.stringify(splash)); } catch { /* the case study simply arrives without it */ }
+  if (!quick) try { window.sessionStorage.setItem(CASE_SPLASH_KEY, JSON.stringify(splash)); } catch { /* the case study simply arrives without it */ }
 
   const w = window.innerWidth; const h = window.innerHeight;
   const x = from ? Math.min(w, Math.max(0, from.x)) : w / 2;
@@ -54,10 +62,10 @@ export function openCaseStudy(
   el.style.cssText = [
     'position:fixed', 'inset:0', 'z-index:2147483000', 'display:grid', 'place-items:center', 'pointer-events:auto',
     `background:${colour}`, `clip-path:circle(0px at ${x}px ${y}px)`,
-    `transition:clip-path ${SPLASH_GROW_MS}ms cubic-bezier(.35,.1,.2,1)`,
+    `transition:clip-path ${quick ? QUICK_GROW_MS : SPLASH_GROW_MS}ms cubic-bezier(.35,.1,.2,1)`,
   ].join(';');
   const logo = card.id && mark ? mark(card.id, card.title, splash.at) : null;
-  el.appendChild(logo ?? splashWords(card.title, card.partner, true));
+  el.appendChild(logo ?? splashWords(card.title, card.partner, true, quick ? QUICK_WORDS_AFTER_MS : 60));
   document.body.appendChild(el);
 
   // Back from the case study can bring this page back as it was left (the browser keeps it): take the splash away then.
@@ -76,7 +84,7 @@ export function openCaseStudy(
     words.style.opacity = '1';
     words.style.transform = 'none';
   }
-  window.setTimeout(go, SPLASH_GO_MS);
+  if (quick) requestAnimationFrame(() => window.setTimeout(go, 0)); else window.setTimeout(go, SPLASH_GO_MS);
 }
 
 export const SQUAD_UP_STORY = '/work/squad-up-assets/story';
@@ -141,12 +149,12 @@ export function warmCaseStudies(): void {
 }
 
 /** The project's name and who it was with, white on its colour (index.html draws the same). */
-function splashWords(title: string, partner: string, rising: boolean): HTMLElement {
+function splashWords(title: string, partner: string, rising: boolean, after: number): HTMLElement {
   const box = document.createElement('div');
   box.style.cssText = [
     'text-align:center', 'color:#fff', `font-family:${SPLASH_FONT}`, 'padding:0 24px',
     rising ? 'opacity:0' : '', rising ? 'transform:translateY(14px)' : '',
-    rising ? 'transition:opacity .2s ease .06s, transform .3s cubic-bezier(.2,.7,.2,1) .06s' : '',
+    rising ? `transition:opacity .2s ease ${after}ms, transform .3s cubic-bezier(.2,.7,.2,1) ${after}ms` : '',
   ].filter(Boolean).join(';');
   const name = document.createElement('div');
   name.textContent = title;

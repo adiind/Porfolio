@@ -435,7 +435,8 @@
 .fb-exit[data-shown='true'] {
   opacity: 1;
   pointer-events: auto;
-  transition: opacity 0.25s ease 0.12s;
+  /* (it waits for the things around the piece to sink into the mat: his name tag lay under it on the way to his photo) */
+  transition: opacity 0.2s ease 0.4s;
 }
 
 /* the shelf: a small pile of three books, the open one pulled out */
