@@ -1717,6 +1717,13 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     return () => window.removeEventListener('scroll', onScroll);
   }, [lit, staged, stageSpec, wordsBox]);
 
+  // (the height index.html gave the page so that it could be scrolled in the dark: the second screen has its own now)
+  useEffect(() => {
+    if (!lit) return undefined;
+    const id = window.setTimeout(() => { document.documentElement.style.minHeight = ''; }, 1000);
+    return () => window.clearTimeout(id);
+  }, [lit]);
+
   // Once the room is lit, what shows past the page's edges is the mat's blue, not the dark room. A tablet's browser lets
   // the page be pulled past its top and its end; the strip it uncovers there was black (the dark room's colour), which
   // read as the page blacking out on the way back up.

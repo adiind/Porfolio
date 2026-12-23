@@ -26,6 +26,6 @@ window.__BOOKS = [
     "title": "Making together",
     "line": "The studio, the workshops, and a guide to take with you",
     "board": "#21442f",
-    "cover": "assets/books/bambu.svg"
+    "cover": "assets/books/bambu.webp"
   }
 ];

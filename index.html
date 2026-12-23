@@ -112,6 +112,11 @@
       // a phone or a narrow or tall window gets the flat page (FlipBookApp sends it there): no dark room on the way
       if (innerWidth < 760 || innerWidth / innerHeight < 1.15) return;
       document.documentElement.style.background = '#02070f';
+      // the page is tall enough to scroll from the first moment: a scroll while the room was dark used to be lost, because
+      // the second screen (and the page's height with it) comes with the light. FlipBookApp.tsx takes this away again.
+      // (not on Back or a reload: there the browser and the app put the page back where it was, by its real height)
+      var way = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      if (!way || way.type === 'navigate') document.documentElement.style.minHeight = Math.round(innerHeight + innerWidth * 655 / 1440) + 'px';
       // the greeting, in the cut letters' own typeface (the same file lib/flipbook/pageArt.ts loads for the mat's cards, so
       // it is fetched once); shown when the face has arrived, or after 3.5 s in whatever face there is (a slow line
       // keeps the room dark a little longer rather than showing a stand-in face that then jumps). Once per visit: coming
@@ -353,6 +358,10 @@
         '/images/mat/tool-marks.webp',
         '/images/mat/resume-p1-small.webp',
       ];
+      // the outsides of the things on the first screen: the light does not wait for them, but they lie there as it comes up
+      // (they used to be asked for only once the 3D code had run, and the mats were seen empty for a moment)
+      var soon = door !== 'mat' ? [] : ['mat/zomato/wordmark.webp', 'self-mark.svg', 'mat/snapdeal/snapdeal-mark.webp', 'mat/snapdeal/snapdeal-wordmark.webp',
+        'mat/bot/face.webp', 'mat/bot/lip.webp', 'mat/bot/end.webp', 'mat/handouts/acela.webp'];
       // (page 2's pictures only in a window tall enough to show them: lib/mat/homeLayout.ts onFirstScreen, the same sum. The
       // clipboards' tops are at 982 of the 1440-wide drawing, the books' at 935.)
       if (innerHeight > innerWidth * 935 / 1440) pictures.push('/images/flipbook/surya/cover/still.webp', '/images/flipbook/surya/parts/product.webp');
@@ -382,6 +391,7 @@
       // (high: the first lit frame waits for these; the pictures the app asks for a moment later, for the bags' insides and the
       // stack, are low and must not share the line with them)
       for (var i = 0; i < pictures.length; i++) add('preload', pictures[i], 'image', false, { fetchPriority: 'high' });
+      for (var n = 0; n < soon.length; n++) add('preload', '/images/' + soon[n], 'image', false, { fetchPriority: 'low' });
     })();
   </script>
   <style>
