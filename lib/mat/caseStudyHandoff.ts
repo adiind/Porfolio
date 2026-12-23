@@ -11,8 +11,9 @@
  */
 
 export const CASE_SPLASH_KEY = 'case-splash';
-/** How long the splash takes to cover the window before the case study is asked for. */
-export const SPLASH_GROW_MS = 560;
+/** How long the splash takes to cover the window, and when the case study is asked for: a moment before, since the next page takes longer than that to come. */
+export const SPLASH_GROW_MS = 320;
+const SPLASH_GO_MS = 250;
 /** The type on the splash, the same on both pages (the case study has none of the home page's fonts). */
 export const SPLASH_FONT = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
 
@@ -53,7 +54,7 @@ export function openCaseStudy(
   el.style.cssText = [
     'position:fixed', 'inset:0', 'z-index:2147483000', 'display:grid', 'place-items:center', 'pointer-events:auto',
     `background:${colour}`, `clip-path:circle(0px at ${x}px ${y}px)`,
-    `transition:clip-path ${SPLASH_GROW_MS}ms cubic-bezier(.7,0,.25,1)`,
+    `transition:clip-path ${SPLASH_GROW_MS}ms cubic-bezier(.35,.1,.2,1)`,
   ].join(';');
   const logo = card.id && mark ? mark(card.id, card.title, splash.at) : null;
   el.appendChild(logo ?? splashWords(card.title, card.partner, true));
@@ -75,7 +76,7 @@ export function openCaseStudy(
     words.style.opacity = '1';
     words.style.transform = 'none';
   }
-  window.setTimeout(go, SPLASH_GROW_MS + 40);
+  window.setTimeout(go, SPLASH_GO_MS);
 }
 
 export const SQUAD_UP_STORY = '/work/squad-up-assets/story';
@@ -145,7 +146,7 @@ function splashWords(title: string, partner: string, rising: boolean): HTMLEleme
   box.style.cssText = [
     'text-align:center', 'color:#fff', `font-family:${SPLASH_FONT}`, 'padding:0 24px',
     rising ? 'opacity:0' : '', rising ? 'transform:translateY(14px)' : '',
-    rising ? 'transition:opacity .32s ease .2s, transform .42s cubic-bezier(.2,.7,.2,1) .2s' : '',
+    rising ? 'transition:opacity .2s ease .06s, transform .3s cubic-bezier(.2,.7,.2,1) .06s' : '',
   ].filter(Boolean).join(';');
   const name = document.createElement('div');
   name.textContent = title;
