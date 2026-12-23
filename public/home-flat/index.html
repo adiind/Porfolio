@@ -226,6 +226,22 @@ BotHandoff.warmBot();
 BotHandoff.leaveForBot({href:a.getAttribute("href"),from:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],reduced:matchMedia("(prefers-reduced-motion: reduce)").matches,
 started:function(){icon.style.visibility="hidden"},ended:function(){icon.style.visibility=""}})})})})();
 </script>
+  <!-- Back from a project page lands where the visitor left. The books and the work section are put in by the scripts above,
+       after the browser has already put its own scroll back, so everything below them moved and the visitor landed up to
+       two screens too high (usability test, 2026-12-23). The place is kept here and gone back to once the page is whole. -->
+  <script>
+    (function () {
+      var KEY = 'flat-left-at', way = performance.getEntriesByType('navigation')[0], at = 0, touched = false;
+      try { at = +sessionStorage.getItem(KEY) || 0; } catch (e) {}
+      addEventListener('pagehide', function () { try { sessionStorage.setItem(KEY, String(Math.round(scrollY))); } catch (e) {} });
+      if (!at || !way || (way.type !== 'back_forward' && way.type !== 'reload') || location.hash) return;
+      ['touchstart', 'wheel', 'keydown'].forEach(function (n) { addEventListener(n, function () { touched = true; }, { once: true, passive: true }); });
+      history.scrollRestoration = 'manual';
+      var go = function () { if (!touched && Math.abs(scrollY - at) > 2) scrollTo({ top: at, behavior: 'instant' }); };
+      go(); requestAnimationFrame(go);
+      addEventListener('load', function () { go(); setTimeout(go, 250); setTimeout(function () { history.scrollRestoration = 'auto'; }, 600); });
+    })();
+  </script>
   <!-- Speed plan step 1 (2026-12-02): public/sw.js keeps this site's files on the device. Registered after the page has
        loaded, then handed the list of what was loaded (again when the tab is hidden), so the next visit asks for nothing. -->
   <script>

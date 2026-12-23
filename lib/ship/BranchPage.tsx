@@ -29,12 +29,25 @@ const known = Boolean(INITIAL_WORK_PROJECT_ID || INITIAL_EXPERIENCE_ID);
 const leaving = known ? false : landHome();
 if (known) armReturnHome();
 
-/** The room the mat starts in: shown for the moment between this page closing and the home arriving. */
-const DARK_ROOM = '#02070f';
+/**
+ * The page stays on screen, but takes no more keys or clicks, until the home is there. (It used to be taken down first: a
+ * black screen for a third to two thirds of a second whenever the browser had to load the home again.)
+ */
+let held = false;
+function holdPage(): void {
+  if (held) return;
+  held = true;
+  const swallow = (event: Event) => { event.preventDefault(); event.stopImmediatePropagation(); };
+  for (const name of ['keydown', 'click', 'pointerdown', 'wheel', 'touchmove'] as const) window.addEventListener(name, swallow, { capture: true, passive: false });
+  document.getElementById('root')?.setAttribute('inert', '');
+  // (closed from two entries deep, e.g. with a picture open over the case study: give back the rest too)
+  window.addEventListener('popstate', () => { if (window.history.state?.modal) window.history.back(); });
+  // (Escape inside a story's own frame reaches this page through the frame: nothing in it answers either)
+  document.querySelectorAll('iframe').forEach((frame) => { frame.style.pointerEvents = 'none'; });
+}
 
 const Branch: React.FC = () => {
   const { projects } = useProjects();
-  const [open, setOpen] = useState(true);
   const [caseStudy, setCaseStudy] = useState<CaseStudy | null>(null);
   // Escape reaches every open dialog's listener, the page's own first: while a case study lies on top, that key is the
   // case study's to answer, and the page stays. (On the old home one Escape closed both and left the old home showing.)
@@ -42,15 +55,16 @@ const Branch: React.FC = () => {
   caseStudyOpen.current = caseStudy !== null;
   const close = useCallback(() => {
     if (caseStudyOpen.current) return;
-    document.documentElement.style.background = DARK_ROOM;
-    document.body.style.background = DARK_ROOM;
-    setOpen(false);
+    if (held) return;
+    holdPage();
+    // give back the page's own history entry: the address is then "/", and returnHome goes to the home from there. (Browser
+    // Back has already given it back.)
+    if (window.history.state?.modal) window.history.back();
   }, []);
   const openCaseStudy = useCallback((study: CaseStudy) => {
     trackEvent('case_study_opened', { title: study.title, theme: study.themeColor ?? 'none' });
     setCaseStudy(study);
   }, []);
-  if (!open) return null;
 
   if (INITIAL_WORK_PROJECT_ID) {
     const project = projects.find((p) => p.id === INITIAL_WORK_PROJECT_ID) ?? PROJECTS_BY_ID.get(INITIAL_WORK_PROJECT_ID);

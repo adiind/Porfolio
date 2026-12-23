@@ -45,9 +45,9 @@ export function landHome(): boolean {
 
 if (typeof window !== 'undefined') {
   window.addEventListener('pagehide', () => window.clearTimeout(fallback));
-  // Forward after stepping back can bring this page back from the browser's cache, closed and empty: show the front door
+  // Forward after stepping back can bring this page back from the browser's cache, closed and no longer answering: show the front door
   window.addEventListener('pageshow', (event) => {
-    if (event.persisted && steppedBack && canTake3DHome()) window.location.replace('/');
+    if (event.persisted && steppedBack) window.location.replace(canTake3DHome() ? '/' : '/home-flat/');
   });
 }
 
