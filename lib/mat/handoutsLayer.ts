@@ -24,8 +24,9 @@ import {
   LinearMipmapLinearFilter, Mesh, NoColorSpace, PlaneGeometry, Raycaster, ShaderMaterial, Shape, TubeGeometry, Vector2, Vector3,
 } from 'three';
 import type { MatLayer, MatLayerContext } from '../flipbook/matLayer';
+import { createLens } from '../flipbook/lens';
 import { PerspectiveCamera } from 'three';
-import { END, CLOSE_SPEED, between, flow, glide } from './handoutsStory';
+import { END, CLOSE_SPEED, OPEN_SPEED, between, flow, glide } from './handoutsStory';
 import { whenStill } from '../flipbook/quiet';
 
 const CM = 1 / 38;
@@ -326,6 +327,8 @@ export function createHandoutsLayer(opts: { x: number; y: number; /** degrees, t
   let clock = 0; let target = 0;
   let pose: ((t: number) => void) | null = null;
   // (a camera, not a plain object: a camera's lookAt turns its view toward the point)
+  /** the camera's own move over to this framing and back (its clock below only plays the thing) */
+  const lens = createLens();
   const eye = new PerspectiveCamera();
   const aim = (camera: PerspectiveCamera) => {
     const tanH = Math.tan(((camera.fov / 2) * Math.PI) / 180);
@@ -334,7 +337,7 @@ export function createHandoutsLayer(opts: { x: number; y: number; /** degrees, t
     const at = new Vector2(opts.x + FRAME.x, opts.y + FRAME.y);
     eye.position.set(at.x, at.y - dist * Math.sin(FRAME.pitch), dist * Math.cos(FRAME.pitch));
     eye.up.set(0, 1, 0); eye.lookAt(at.x, at.y, 0);
-    const follow = flow(between(clock, 0.02, 0.6));
+    const follow = lens.k;
     camera.position.lerp(eye.position, follow); camera.quaternion.slerp(eye.quaternion, follow); camera.updateMatrixWorld(true);
   };
 
@@ -546,15 +549,16 @@ export function createHandoutsLayer(opts: { x: number; y: number; /** degrees, t
       if (Math.abs(now - shown.value) > 1e-4) { shown.value = now; if (group) group.visible = now > 0.003; pose(clock); }
       const moving = clock !== target;
       if (moving) {
-        clock = target > clock ? Math.min(target, clock + dt) : Math.max(target, clock - dt * CLOSE_SPEED);
+        clock = target > clock ? Math.min(target, clock + dt * OPEN_SPEED) : Math.max(target, clock - dt * CLOSE_SPEED);
         pose(clock);
       }
-      if (clock > 0) aim(camera);
-      return clock !== target;
+      lens.step(dt, target > 0);
+      if (lens.k > 0) aim(camera);
+      return clock !== target || lens.moving;
     },
-    arrive() { ensureLower(true); target = END; if (opts.reduced) { clock = END; pose?.(clock); } ctx?.invalidate(); },
-    leave() { target = 0; if (opts.reduced) { clock = 0; pose?.(clock); } ctx?.invalidate(); },
-    pose(t) { if (t > 0) ensureLower(true); clock = target = Math.max(0, Math.min(END, t)); pose?.(clock); ctx?.invalidate(); },
+    arrive() { ensureLower(true); target = END; if (opts.reduced) { clock = END; lens.set(1); pose?.(clock); } ctx?.invalidate(); },
+    leave() { target = 0; if (opts.reduced) { clock = 0; lens.set(0); pose?.(clock); } ctx?.invalidate(); },
+    pose(t) { if (t > 0) ensureLower(true); clock = target = Math.max(0, Math.min(END, t)); lens.set(t > 0 ? 1 : 0); pose?.(clock); ctx?.invalidate(); },
     linkAt(clientX, clientY) {
       // only once every deck is down and still: a deck in the air is not something to click
       if (!lastCamera || target !== END || clock !== END || !linked.length) return null;

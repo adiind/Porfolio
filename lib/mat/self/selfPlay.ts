@@ -21,6 +21,8 @@ import { createInside } from './vault';
 export const SELF_BLOCK = 0.71;
 /** The play's length, seconds. */
 export const SELF_PLAY_END = 2.6;
+/** How much faster the rest of the play runs once the visitor asks for it (a second click or key). */
+const HURRY = 5;
 /** The camera's close-up was framed on a 20 cm block; the box is 26 cm, so the shot stands this much further back. */
 const FRAME_SCALE = 1.3;
 /** How dark the room goes (1: all the way out). */
@@ -53,6 +55,8 @@ export interface SelfPlay {
   warmUp(): Promise<void>;
   /** The click: resolves when the vault is open. */
   play(): Promise<void>;
+  /** A second click or key on the way in: the rest of the play runs through quickly (nothing is cut). */
+  hurry(): void;
   /** Out of the vault at once: the lit mat as it was. */
   back(): void;
   /** for stills and checks: hold the moment `t` */
@@ -116,7 +120,7 @@ export function createSelfPlay(opts: {
   let ctx: MatLayerContext | null = null;
   let disposed = false;
   /** the play: running, the moment shown (seconds after the click), when it started, and who waits for its end */
-  let playing = false; let at = 0; let playStart = 0; let playDone: (() => void) | null = null;
+  let playing = false; let at = 0; let playStart = 0; let hurrying = 0; let playDone: (() => void) | null = null;
   /** the warm-up's frames still to draw (WARM_AT), and who waits for the last */
   let warmLeft: number[] = []; let warmDone: (() => void) | null = null;
 
@@ -256,7 +260,10 @@ export function createSelfPlay(opts: {
       // engine sets it back to the whole canvas if the window changes size)
       if ((playing && wantShare !== 1) || share !== wantShare) applyShare();
       if (playing) {
-        const t = Math.min(SELF_PLAY_END, (performance.now() - playStart) / 1000);
+        const now = performance.now();
+        // (hurried: every moment that passes counts for HURRY of them)
+        if (hurrying) { playStart -= (now - hurrying) * (HURRY - 1); hurrying = now; }
+        const t = Math.min(SELF_PLAY_END, (now - playStart) / 1000);
         pose(t);
         if (t >= SELF_PLAY_END) {
           playing = false; const done = playDone; playDone = null; done?.();
@@ -277,13 +284,14 @@ export function createSelfPlay(opts: {
     if (playing || at > 0 || disposed) return Promise.resolve();
     // (a click that came before the warm-up: the circuit and the vault's page are made now)
     ensure();
-    playing = true;
+    playing = true; hurrying = 0;
     // (reduced motion: no flight, the vault opens at once)
     playStart = performance.now() - (opts.reducedMotion ? SELF_PLAY_END * 1000 : 0);
     wantShare = opts.reducedMotion ? 1 : PLAY_SHARE;
     ctx?.invalidate();
     return new Promise((done) => { playDone = done; });
   }
+  function hurry() { if (playing && !hurrying) hurrying = performance.now(); }
   function back() {
     playing = false; const done = playDone; playDone = null; done?.();
     wantShare = 1;
@@ -297,7 +305,7 @@ export function createSelfPlay(opts: {
     ready: lockbox.ready,
     get open() { return playing || at > 0; },
     get at() { return at; },
-    warmUp, play, back,
+    warmUp, play, hurry, back,
     // (a finished play leaves the engine paused under the vault's page: a moment asked for by hand draws again)
     pose(t: number) { ensure(); playing = false; engine.resume(); pose(t); },
     dispose() {

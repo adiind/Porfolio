@@ -46,6 +46,7 @@ import {
   NoColorSpace, PerspectiveCamera, PlaneGeometry, Raycaster, ShaderMaterial, Shape, Texture, Vector2, Vector3, Vector4,
 } from 'three';
 import type { MatLayer, MatLayerContext } from '../../flipbook/matLayer';
+import { createLens } from '../../flipbook/lens';
 import { whenStill } from '../../flipbook/quiet';
 import { loadFlipbookFonts } from '../../flipbook/pageArt';
 import { BAND, BAND_CARD, DISK, LABEL_PX, drawBand, drawFaceMap, drawInsideMap, drawInsideMore, drawLabel, loadPicture, outline, PLATTER } from './floppyArt';
@@ -73,7 +74,9 @@ const glide = (k: number) => 1 - (1 - clamp01(k)) ** 3;
 /** the open: from the click to every disk in its place, seconds */
 export const FLOPPY_END = 1.28;
 /** closing plays the same clock backwards, this much faster */
-const CLOSE_SPEED = 2.2;
+const CLOSE_SPEED = 2.6;
+/** Opening plays it this much faster than it was drawn (1.28 s on paper, 1 s on the mat), as the camera comes down. */
+const OPEN_SPEED = 1.28;
 /** the deal starts the moment the band has slid clear of the disks (BAND_GO, about 0.15 s) */
 const DEAL = { start: 0.17, every: 0.045, take: 0.7, air: 4.2 } as const;
 /**
@@ -1280,6 +1283,8 @@ function galleryPose(i: number, jitter: number, lifted: number): Pose {
    * corner) and the pills below.
    */
   const PITCH = 0.5;
+  /** the camera's own move over to this framing and back (the clock below only plays the thing) */
+  const lens = createLens();
   const eye = new PerspectiveCamera();
   const framed = { aspect: 0, fov: 0, at: new Vector3(), dist: 1, spreadAt: new Vector3(), spreadDist: 1.8 };
   const solveFit = (camera: PerspectiveCamera, poses: Pose[], more: Vector3[], topPad: number, bottomPad: number, sidePad: number) => {
@@ -1331,7 +1336,7 @@ function galleryPose(i: number, jitter: number, lifted: number): Pose {
     eye.fov = camera.fov; eye.aspect = camera.aspect;
     eye.position.set(aimAt.x + side, aimAt.y - dist * Math.sin(PITCH) + rise * Math.cos(PITCH), aimAt.z + dist * Math.cos(PITCH) + rise * Math.sin(PITCH));
     eye.up.set(0, 1, 0); eye.lookAt(aimAt.x + side * 0.12, aimAt.y, aimAt.z);
-    const follow = flow(between(clock, 0.0, 0.8));
+    const follow = lens.k;
     camera.position.lerp(eye.position, follow); camera.quaternion.slerp(eye.quaternion, follow); camera.updateMatrixWorld(true);
   };
 
@@ -1380,7 +1385,7 @@ function galleryPose(i: number, jitter: number, lifted: number): Pose {
       const hoverGoal = hoverOn && clock === 0 && goal === 0 ? 1 : 0;
       if (Math.abs(hoverGoal - hoverK) > 1e-3) { hoverK += (hoverGoal - hoverK) * Math.min(1, dt * 12); moving = true; } else hoverK = hoverGoal;
       if (clock !== goal && !frozen) {
-        clock = goal > clock ? Math.min(goal, clock + dt) : Math.max(goal, clock - dt * CLOSE_SPEED);
+        clock = goal > clock ? Math.min(goal, clock + dt * OPEN_SPEED) : Math.max(goal, clock - dt * CLOSE_SPEED);
         moving = true;
       }
       const out = isOpen();
@@ -1416,7 +1421,8 @@ function galleryPose(i: number, jitter: number, lifted: number): Pose {
         if (Math.abs(spinGoal[i] - spinNow[i]) > 2e-3) { spinNow[i] = opts.reduced ? spinGoal[i] : spinNow[i] + (spinGoal[i] - spinNow[i]) * Math.min(1, dt * 2.6); moving = true; } else spinNow[i] = spinGoal[i];
       }
       if (moving || dt === 0) apply();
-      if (clock > 0) aim(camera);
+      if (!frozen) { lens.step(dt, goal > 0); moving ||= lens.moving; }
+      if (lens.k > 0) aim(camera);
       return moving;
     },
     arrive(index) {
@@ -1429,14 +1435,14 @@ function galleryPose(i: number, jitter: number, lifted: number): Pose {
       // (a hover from before the click is over: back on the mat, the top disk lies in the band until hovered again)
       hoverOn = false;
       goal = FLOPPY_END;
-      if (opts.reduced) clock = FLOPPY_END;
+      if (opts.reduced) { clock = FLOPPY_END; lens.set(1); }
       apply(); ctx?.invalidate();
     },
     leave() {
       frozen = false;
       spreadOn = false; hoveredIdx = null; hotGoal = 0;
       goal = 0;
-      if (opts.reduced) { clock = 0; spreadK = 0; }
+      if (opts.reduced) { clock = 0; spreadK = 0; lens.set(0); }
       ctx?.invalidate();
     },
     step(by) { if (!isOpen()) return; hoveredIdx = null; setPlace(Math.round(placeTo) + by); },
@@ -1509,7 +1515,7 @@ function galleryPose(i: number, jitter: number, lifted: number): Pose {
     get stageShown() { return built && wanted && stage.visible ? inkReveal.value * alpha.value : 0; },
     pose(t, at, ring) {
       frozen = true;
-      clock = goal = Math.max(0, Math.min(FLOPPY_END, t));
+      clock = goal = Math.max(0, Math.min(FLOPPY_END, t)); lens.set(t > 0 ? 1 : 0);
       if (at !== undefined) {
         // (a fraction: held in the middle of the step from the place below it to the one above)
         const from = Math.floor(at); const part = at - from;

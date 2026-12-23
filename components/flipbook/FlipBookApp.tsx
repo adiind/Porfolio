@@ -524,6 +524,28 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   /** The yellow record has been clicked: the camera is on its way down and the board's page is next. */
   const diving = useRef(false);
   modeRef.current = mode;
+  /**
+   * On the way back up to the wide view: the way out has been taken, so another Escape (or click) must not take a second
+   * step Back, which left the site; and what is clicked meanwhile is kept here and done the moment the mat answers again.
+   */
+  const [leaving, setLeaving] = useState(false);
+  const leavingRef = useRef(false);
+  const afterUp = useRef<(() => void) | null>(null);
+  /** One step Back out of whatever the view is down at: only while this page's own step is the one being stood on. */
+  const steppedFrom = useRef<unknown>(null);
+  /** The book on its way out of the stack (the camera already coming down to it): null once it opens, or is to go back in. */
+  const taking = useRef<string | null>(null);
+  const comingOut = useRef<Promise<void>>(Promise.resolve());
+  /** When the last thing was opened: the second click of a double-click is not a click "Back". */
+  const openedAt = useRef(0);
+  const stepOut = useCallback(() => {
+    const step = window.history.state as { mat?: string } | null;
+    // (history.back() lands a moment later: until then the same step is still there, and has been left already)
+    if (leavingRef.current || !step?.mat || steppedFrom.current === step) return;
+    steppedFrom.current = step;
+    window.setTimeout(() => { steppedFrom.current = null; }, 400);
+    window.history.back();
+  }, []);
   const [stageSpec, setStageSpec] = useState<StageSpec | null>(null);
   const [lit, setLit] = useState(false);
   const litReportedRef = useRef(false);
@@ -555,13 +577,11 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
    * unpacks his Zomato work onto the mat; `busy` while it unpacks or packs (its Back waits), `open` the thing opened.
    */
   const bagRef = useRef<{ layer: BagLayer; engine: FlipBookEngine; remove(): void } | null>(null);
-  const [bagUi, setBagUi] = useState<{ open: BagItem | null; busy: boolean }>({ open: null, busy: false });
+  const [bagUi, setBagUi] = useState<{ open: BagItem | null }>({ open: null });
   const bagUiRef = useRef(bagUi);
   bagUiRef.current = bagUi;
   /** The bag has been come down to and not yet left; each arrival or leaving counts one more. */
   const bagIn = useRef(false);
-  const bagGen = useRef(0);
-  const bagTimer = useRef(0);
   /** The presentations stack (lib/mat/handoutsLayer.ts), drawn in this engine's scene: one for the life of the engine. */
   /** The Snapdeal courier bag (lib/mat/snapdeal/mailerLayer.ts): one for each engine. */
   const snapdealRef = useRef<{ layer: MailerLayer; engine: FlipBookEngine; remove(): void } | null>(null);
@@ -681,7 +701,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   const goHome = useCallback((event: React.MouseEvent) => {
     const engine = engineRef.current;
     // on the stage "Portfolio" is the way back up to the wide view
-    if (staged) { event.preventDefault(); window.history.back(); return; }
+    if (staged) { event.preventDefault(); stepOut(); return; }
     // (after a reload there is no place to fly back to: the link is then an ordinary link to the home page)
     if (!homeLink || !arrival || !engine || fallback) return;
     event.preventDefault();
@@ -739,7 +759,8 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     const engine = engineRef.current;
     if (!engine) return Promise.resolve();
     flying.current += 1;
-    return engine.focusOn(id).finally(() => { flying.current -= 1; putLateRef.current(); });
+    // (it says it is there a hair early, so the next thing can be picked: a picture still waits for the camera to be still)
+    return engine.focusOn(id).finally(() => { window.setTimeout(() => { flying.current -= 1; putLateRef.current(); }, 450); });
   }, []);
   // Back (or Close, or Escape: they all go Back) from the board: it fades out, the home draws again and the camera comes back up.
   useEffect(() => {
@@ -787,7 +808,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     bagRef.current = { layer, engine, remove: engine.addLayer(layer) };
     if (debug) (window as unknown as { __bag?: unknown }).__bag = { get layer() { return layer; } };
   }, [debug, fallback, reducedMotion, stageSpec, staged]);
-  useEffect(() => () => { bagRef.current?.remove(); bagRef.current = null; window.clearTimeout(bagTimer.current); }, []);
+  useEffect(() => () => { bagRef.current?.remove(); bagRef.current = null; }, []);
 
   // The presentations stack: the same, on its own click target in the corner above the résumé.
   useEffect(() => {
@@ -1304,48 +1325,35 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     go();
     return () => window.clearTimeout(timer);
   }, [fallback, lit, staged]);
-  /** Come down to the bag: it unpacks (Back waits until it has). */
+  /** Come down to the bag: it unpacks. Back works all the way through, and a thing clicked as it comes out opens once it is down. */
   const bagArrive = useCallback(() => {
     const layer = bagRef.current?.layer;
     if (!layer) return;
-    bagGen.current += 1;
     bagIn.current = true;
     layer.arrive();
-    setBagUi({ open: null, busy: true });
-    window.clearTimeout(bagTimer.current);
-    bagTimer.current = window.setTimeout(() => setBagUi((was) => ({ ...was, busy: false })), reducedMotion ? 120 : 3300);
-  }, [reducedMotion]);
-  /** Leave the bag: let it finish unpacking if it still is, put everything back, close it; then the camera can go up. */
-  const bagOut = useCallback(async () => {
+    setBagUi({ open: null });
+  }, []);
+  /** Leave the bag: everything goes back in, from wherever it is, and it shuts as the camera goes up. */
+  const bagOut = useCallback(() => {
     const layer = bagRef.current?.layer;
     if (!layer || !bagIn.current) return;
     bagIn.current = false;
-    const gen = ++bagGen.current;
-    window.clearTimeout(bagTimer.current);
-    setBagUi({ open: null, busy: true });
-    const wait = (ms: number) => new Promise((ok) => window.setTimeout(ok, ms));
-    // (Back pressed while it unpacks: it finishes first, at most its own length; a hidden window starves frames, hence the clock)
-    const since = performance.now();
-    while (layer.state === 'in' && performance.now() - since < 3600) await wait(50);
-    if (layer.state === 'open') await Promise.race([layer.pack(), wait(reducedMotion ? 200 : 2200)]);
-    if (gen !== bagGen.current) return;
     layer.leave();
-    setBagUi({ open: null, busy: false });
-  }, [reducedMotion]);
+    setBagUi({ open: null });
+  }, []);
   /** Open one thing from the bag (or close it, picked again). */
   const bagOpen = useCallback((id: BagItem | null) => {
     const layer = bagRef.current?.layer;
-    if (!layer || !bagIn.current || bagUiRef.current.busy) return;
+    if (!layer || !bagIn.current) return;
     layer.open(layer.opened === id ? null : id);
-    setBagUi({ open: layer.opened, busy: false });
+    setBagUi({ open: layer.opened });
     if (layer.opened) trackEvent('mat_bag_item_opened', { item: layer.opened });
   }, []);
   /** Back, one level: out of an open thing to the bag, or out of the bag to the mat (the history step, which packs it). */
   const bagBack = useCallback(() => {
-    if (bagUiRef.current.busy) return;
-    if (bagRef.current?.layer.opened) bagOpen(null);
-    else window.history.back();
-  }, [bagOpen]);
+    if (bagRef.current?.layer.opened && !leavingRef.current) bagOpen(null);
+    else stepOut();
+  }, [bagOpen, stepOut]);
   const bagActs = useRef({ arrive: bagArrive, out: bagOut, back: bagBack });
   bagActs.current = { arrive: bagArrive, out: bagOut, back: bagBack };
 
@@ -1359,7 +1367,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     const at = (event: PointerEvent) => { const r = canvas.getBoundingClientRect(); return bagRef.current?.layer.hit(event.clientX - r.left, event.clientY - r.top, r) ?? null; };
     const linkAt = (event: PointerEvent) => { const r = canvas.getBoundingClientRect(); return bagRef.current?.layer.linkAt(event.clientX - r.left, event.clientY - r.top, r) ?? null; };
     // Food Rescue: a click on a row of its order log replays the story from that event (and is not a click "Back")
-    const rowAt = (event: PointerEvent) => { if (bagUiRef.current.busy) return null; const r = canvas.getBoundingClientRect(); return bagRef.current?.layer.rescueStepAt(event.clientX - r.left, event.clientY - r.top, r) ?? null; };
+    const rowAt = (event: PointerEvent) => { const r = canvas.getBoundingClientRect(); return bagRef.current?.layer.rescueStepAt(event.clientX - r.left, event.clientY - r.top, r) ?? null; };
     let downOn: ReturnType<typeof at> = null;
     let downRow: number | null = null;
     const down = (event: PointerEvent) => {
@@ -1392,7 +1400,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       if (!on()) { if (root.dataset.bagPointer) delete root.dataset.bagPointer; return; }
       // (a hand over what a click does something to: on the opened clipping, only its links)
       const over = at(event);
-      const hand = !bagUiRef.current.busy && (rowAt(event) !== null || !!linkAt(event) || (over !== null && !(over === 'press' && bagUiRef.current.open === 'press')));
+      const hand = (rowAt(event) !== null || !!linkAt(event) || (over !== null && !(over === 'press' && bagUiRef.current.open === 'press')));
       root.dataset.bagPointer = hand ? 'true' : 'false';
     };
     canvas.addEventListener('pointerdown', down, true);
@@ -1774,11 +1782,21 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     /** A book taken out of the tray has landed: the engine's live book takes its place. */
     const handOver = () => { engineRef.current?.stow(false); stowedRef.current = false; trayRef.current?.layer.release(); };
     /** The live book has closed at the wide view: it goes back into the tray. */
-    const putAway = () => {
+    const putAway = (slug = book.slug) => {
       const tray = trayRef.current?.layer;
       if (!tray || stowedRef.current) return;
       engineRef.current?.stow(true); stowedRef.current = true;
-      tray.putBack(book.slug);
+      tray.putBack(slug);
+    };
+    /** Take a book out of the stack. Its address and the camera's way down start with it, not once it has landed. */
+    const takeOut = (slug: string) => {
+      const tray = trayRef.current?.layer;
+      window.history.pushState({ mat: 'book' }, '', `${window.location.pathname}?book=${encodeURIComponent(slug)}`);
+      taking.current = slug;
+      setMode('book'); modeRef.current = 'book';
+      engineRef.current?.approach();
+      comingOut.current = (tray ? tray.takeOut(slug) : Promise.resolve()).then(handOver);
+      landing.current = comingOut.current;
     };
     /** Open the live book where it lies (from the wide view). */
     const openBook = () => {
@@ -1801,6 +1819,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     };
     /** Come down to a poster's close-up (from the wide view). */
     const lookAt = (id: string, poster: StagePoster) => {
+      openedAt.current = performance.now();
       setLooking(poster);
       setReadAt(0);
       setMode('poster');
@@ -1824,6 +1843,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     const openVault = () => {
       const self = selfRef.current?.play;
       if (!self) return;
+      openedAt.current = performance.now();
       setMode('vault'); modeRef.current = 'vault';
       void self.play().then(() => { if (modeRef.current === 'vault') vaultBackRef.current?.focus({ preventScroll: true }); });
     };
@@ -1838,6 +1858,21 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       // A poster's "Open ..." pill is a plain link to #experience-<id>: the story opens over the close-up, which stays, at
       // /?look=<poster>#experience-<id>. The step it made is marked as the poster's and the story's, so that closing the
       // story steps Back to the close-up (ExperienceStory's close goes Back when the step is a story's), not past it.
+      // (on the way up already: the address is read again once there)
+      if (leavingRef.current) { afterUp.current = null; return; }
+      // (a book still on its way out of the stack, and its step has been left: the camera turns round, and the book goes back in)
+      if (taking.current && state?.mat !== 'book') {
+        const slug = taking.current;
+        taking.current = null; openAfter.current = null;
+        leavingRef.current = true; setLeaving(true);
+        void Promise.all([engine.leave(), comingOut.current]).then(() => {
+          putAway(slug);
+          leavingRef.current = false; setLeaving(false); setMode('wide'); modeRef.current = 'wide';
+          const next = afterUp.current; afterUp.current = null;
+          next?.();
+        });
+        return;
+      }
       if (modeRef.current === 'poster' && !state && /^#experience-/.test(window.location.hash)) {
         const id = new URLSearchParams(window.location.search).get('look');
         window.history.replaceState({ mat: 'poster', id, matExperience: true }, '', window.location.href);
@@ -1862,19 +1897,43 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       }
       // (once up at the wide view the address is read again: Forward pressed while the camera was on its way up names a
       // close-up or a book again, and the view goes back down to it rather than leaving the address wrong)
-      const up = () => { setMode('wide'); modeRef.current = 'wide'; toWide(); };
+      const up = () => {
+        leavingRef.current = false; setLeaving(false);
+        setMode('wide'); modeRef.current = 'wide';
+        toWide();
+        // a thing clicked on the way up opens now (unless the address has already led somewhere)
+        const next = afterUp.current; afterUp.current = null;
+        if (next && modeRef.current === 'wide') next();
+      };
+      if (modeRef.current === 'book' || modeRef.current === 'poster') { leavingRef.current = true; setLeaving(true); }
       if (modeRef.current === 'book') { openings += 1; setLanded(false); void engine.leave().then(() => { putAway(); up(); }); }
-      // (at the bag, everything goes back in and it zips shut before the camera goes up)
+      // (at the bag, everything goes back in and it zips shut as the camera goes up)
       // (at the stack, the decks go back and the clip goes on as the camera goes up)
-      else if (modeRef.current === 'poster') { handoutsRef.current?.layer.leave(); floppyRef.current?.layer.leave(); githubRef.current?.layer.leave(); snapdealRef.current?.layer.leave(); void bagActs.current.out().then(() => fly(null)).then(() => { setLooking(null); up(); }); }
+      else if (modeRef.current === 'poster') { handoutsRef.current?.layer.leave(); floppyRef.current?.layer.leave(); githubRef.current?.layer.leave(); snapdealRef.current?.layer.leave(); bagActs.current.out(); void fly(null).then(() => { setLooking(null); up(); }); }
       // the wide view on a step that names a close-up or a book (Forward to one that cannot be come back to as it was):
       // the address says what is on screen
       if (look || state?.mat === 'book') window.history.replaceState(null, '', window.location.pathname + window.location.hash);
     };
     stageActs.current = {
       prop(id) {
-        // (in Self's vault, and on the way into it, nothing else on the mat answers)
-        if (modeRef.current === 'vault') return;
+        // (on the way into Self's vault nothing else on the mat answers: a second click hurries the rest of the way. Not the
+        // second click of a double-click.)
+        if (modeRef.current === 'vault') { if (performance.now() - openedAt.current > 450) selfRef.current?.play.hurry(); return; }
+        // a book is coming out of the stack, and something else was clicked: that instead (the book goes back in)
+        if (taking.current) {
+          if (id === null || id === TRAY_ID || id.startsWith('book:')) return;
+          afterUp.current = () => stageActs.current.prop(id);
+          stepOut();
+          return;
+        }
+        // on the way up: the thing clicked is ringed at once, and opens the moment the mat answers again
+        if (leavingRef.current) {
+          if (id === null) return;
+          const wanted = id === TRAY_ID && trayRef.current?.layer.pickAt() ? `book:${trayRef.current.layer.pickAt()}` : id;
+          afterUp.current = () => stageActs.current.prop(wanted);
+          hoverRingsRef.current?.layer.hover(wanted);
+          return;
+        }
         if (id === SELF_ID) {
           if (modeRef.current !== 'wide' || !selfRef.current) return;
           window.history.pushState({ mat: 'vault' }, '', `${window.location.pathname}?look=${SELF_ID}`);
@@ -1883,8 +1942,9 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
           return;
         }
         if (id === null) {
+          if (performance.now() - openedAt.current < 450) return;
           // (at the bag a click off it goes back one level: out of an open thing first)
-          if (modeRef.current === 'poster') { if (lookingRef.current === ZOMATO_ID) bagActs.current.back(); else if (lookingRef.current === SNAPDEAL_ID && snapdealRef.current?.layer.reading) snapdealRef.current.layer.read(null); else window.history.back(); }
+          if (modeRef.current === 'poster') { if (lookingRef.current === ZOMATO_ID) bagActs.current.back(); else if (lookingRef.current === SNAPDEAL_ID && snapdealRef.current?.layer.reading) snapdealRef.current.layer.read(null); else stepOut(); }
           return;
         }
         if (id === TRAY_ID || id.startsWith('book:')) {
@@ -1892,9 +1952,17 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
           if (modeRef.current !== 'wide') return;
           const tray = trayRef.current?.layer;
           const slug = id === TRAY_ID ? tray?.pickAt() ?? null : id.slice(5);
-          if (!slug || tray?.busy) return;
+          if (!slug) return;
+          // (the last book is still on its way back into the stack: this one comes out the moment it is in)
+          if (tray?.busy) {
+            const wanted = `book:${slug}`; const asked = performance.now();
+            hoverRingsRef.current?.layer.hover(wanted);
+            const wait = () => { if (modeRef.current !== 'wide' || leavingRef.current) return; if (!tray.busy) stageActs.current.prop(wanted); else if (performance.now() - asked < 1500) window.setTimeout(wait, 30); };
+            wait();
+            return;
+          }
           if (slug === book.slug) { stageActs.current.book(); return; }
-          landing.current = (tray ? tray.takeOut(slug) : Promise.resolve()).then(handOver);
+          takeOut(slug);
           openAfter.current = slug;
           // (out of the click's own task: the whole page is drawn again for the new book, and done at once in the click
           // it held the frame the click is answered in; as a transition React does it in short slices)
@@ -2039,7 +2107,15 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
         go();
       },
       book() {
+        // (it has come out of the stack and been laid for reading: it opens, unless Back was pressed meanwhile)
+        if (taking.current) { if (taking.current === book.slug) { taking.current = null; openBook(); } return; }
         if (modeRef.current !== 'wide') return;
+        if (stowedRef.current && trayRef.current) {
+          if (trayRef.current.layer.busy) return;
+          takeOut(book.slug);
+          void comingOut.current.then(() => stageActs.current.book());
+          return;
+        }
         window.history.pushState({ mat: 'book' }, '', `${window.location.pathname}?book=${encodeURIComponent(book.slug)}`);
         openBook();
       },
@@ -2064,7 +2140,8 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       },
     };
     // a reload always starts at the wide view
-    if (window.location.search) window.history.replaceState(null, '', window.location.pathname);
+    // (but not the step of a book this very change of book is opening)
+    if (window.location.search && !openAfter.current) window.history.replaceState(null, '', window.location.pathname);
     window.addEventListener('popstate', toWide);
     return () => window.removeEventListener('popstate', toWide);
   }, [book.slug, ensureEmbed, onSelectBook, reducedMotion, staged]);
@@ -2115,14 +2192,15 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.key === 'Escape' && embedOpen.current) { event.preventDefault(); window.history.back(); return; }
-      if (event.key === 'Escape' && modeRef.current === 'vault') { event.preventDefault(); window.history.back(); return; }
+      if (event.key === 'Escape' && embedOpen.current) { event.preventDefault(); stepOut(); return; }
+      if (event.key === 'Escape' && modeRef.current === 'vault') { event.preventDefault(); stepOut(); return; }
+      if (modeRef.current === 'vault' && !event.repeat && (event.key === 'Enter' || event.key === ' ')) selfRef.current?.play.hurry();
       // on the stage the book's keys only work once you are in the book; Escape always steps back out
       if (staged && modeRef.current !== 'book') {
         // (a story open over the close-up closes itself on Escape, one step Back: not two)
         if (event.key === 'Escape' && modeRef.current === 'poster' && !document.querySelector('dialog[open]')) {
           event.preventDefault();
-          if (lookingRef.current === ZOMATO_ID) bagActs.current.back(); else if (lookingRef.current === SNAPDEAL_ID && snapdealRef.current?.layer.reading) snapdealRef.current.layer.read(null); else window.history.back();
+          if (lookingRef.current === ZOMATO_ID) bagActs.current.back(); else if (lookingRef.current === SNAPDEAL_ID && snapdealRef.current?.layer.reading) snapdealRef.current.layer.read(null); else stepOut();
         }
         // the floppy row: the arrows step along it, Enter opens the held disk's repository
         if (modeRef.current === 'poster' && lookingRef.current === FLOPPY_ID && floppyActs.current) {
@@ -2133,7 +2211,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
         }
         // Food Rescue's story, open from the bag: the arrows step through its seven events, Home and End jump to its ends
         const story = modeRef.current === 'poster' && lookingRef.current === ZOMATO_ID && bagRef.current?.layer.opened === 'rescue' ? bagRef.current.layer.rescue : null;
-        if (story && !bagUiRef.current.busy) {
+        if (story) {
           const here = journeyAt(story.time);
           const to = event.key === 'ArrowRight' ? (here + 1 < journeySteps.length ? journeySteps[here + 1].at : JOURNEY_END)
             : event.key === 'ArrowLeft' ? journeySteps[Math.max(0, here - 1)].at
@@ -2143,7 +2221,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
         return;
       }
       if (event.key === 'Escape' && engineRef.current?.pageAct(true)) { event.preventDefault(); return; }
-      if (staged && event.key === 'Escape' && !engineRef.current?.leaning) { event.preventDefault(); window.history.back(); return; }
+      if (staged && event.key === 'Escape' && !engineRef.current?.leaning) { event.preventDefault(); stepOut(); return; }
       const element = event.target as HTMLElement | null;
       if (element && /^(INPUT|TEXTAREA|SELECT)$/.test(element.tagName)) return;
       const onControl = element && /^(BUTTON|A)$/.test(element.tagName);
@@ -2276,7 +2354,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       )}
       {staged && looking && (
         // (one Back, always here: at the bag it steps out of an open thing first, and waits while the bag unpacks or packs)
-        <button type="button" className="fb-pill fb-pill--back fb-exit" data-shown={mode === 'poster' && !(atBag && bagUi.busy) ? 'true' : 'false'} tabIndex={mode === 'poster' && !(atBag && bagUi.busy) ? 0 : -1} onClick={() => (atBag ? bagBack() : atSnapdeal && snapdealRef.current?.layer.reading ? snapdealRef.current.layer.read(null) : window.history.back())}><ArrowLeft size={16} aria-hidden="true" /><span>{atBag && bagUi.open ? 'Back to the bag' : 'Back to the mat'}</span></button>
+        <button type="button" className="fb-pill fb-pill--back fb-exit" data-shown={mode === 'poster' && !leaving ? 'true' : 'false'} tabIndex={mode === 'poster' && !leaving ? 0 : -1} onClick={() => (atBag ? bagBack() : atSnapdeal && snapdealRef.current?.layer.reading ? snapdealRef.current.layer.read(null) : stepOut())}><ArrowLeft size={16} aria-hidden="true" /><span>{atBag && bagUi.open ? 'Back to the bag' : 'Back to the mat'}</span></button>
       )}
       {/* the bag's things are pictures on the mat: here they are as text and buttons, unseen (the bag has no panel beside it) */}
       {staged && atBag && (
@@ -2285,7 +2363,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
           <p>{BAG_TEXT.summary}</p>
           <ul>
             {BAG_THINGS.map((thing) => (
-              <li key={thing.id}><button type="button" tabIndex={mode === 'poster' && !bagUi.busy ? 0 : -1} aria-pressed={bagUi.open === thing.id} onClick={() => bagOpen(thing.id)}>{thing.label}</button></li>
+              <li key={thing.id}><button type="button" tabIndex={mode === 'poster' ? 0 : -1} aria-pressed={bagUi.open === thing.id} onClick={() => bagOpen(thing.id)}>{thing.label}</button></li>
             ))}
           </ul>
           <ul>{BAG_TEXT.lines.map((line) => <li key={line}>{line}</li>)}</ul>
@@ -2298,8 +2376,8 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
             <section key={section.project}>
               <h3>{BAG_TEXT.press.heading}: {section.project}</h3>
               <ul>
-                {section.articles.map((article) => <li key={article.title}>{article.href ? <a href={article.href} target="_blank" rel="noopener noreferrer" tabIndex={mode === 'poster' && !bagUi.busy ? 0 : -1}>{article.title} ({article.source})</a> : `${article.title} (${article.source})`}</li>)}
-                {section.more.map((link) => <li key={link.href}><a href={link.href} target="_blank" rel="noopener noreferrer" tabIndex={mode === 'poster' && !bagUi.busy ? 0 : -1}>{link.label}</a></li>)}
+                {section.articles.map((article) => <li key={article.title}>{article.href ? <a href={article.href} target="_blank" rel="noopener noreferrer" tabIndex={mode === 'poster' ? 0 : -1}>{article.title} ({article.source})</a> : `${article.title} (${article.source})`}</li>)}
+                {section.more.map((link) => <li key={link.href}><a href={link.href} target="_blank" rel="noopener noreferrer" tabIndex={mode === 'poster' ? 0 : -1}>{link.label}</a></li>)}
               </ul>
             </section>
           ))}
@@ -2351,7 +2429,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       {staged && looking && !atBag && !atStack && !atFloppies && !atGithub && (
         <aside
           className="fb-look"
-          data-shown={mode === 'poster' ? 'true' : 'false'}
+          data-shown={mode === 'poster' && !leaving ? 'true' : 'false'}
           data-set={['rescue', 'snapdeal'].includes(looking.id) ? 'true' : 'false'}
           data-profile={looking.id === 'photo' ? 'true' : 'false'}
           data-sheet={looking.id === RESUME_ID ? 'true' : 'false'}
@@ -2412,7 +2490,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
             });
           }}
         >
-          <button id="self-vault-back" ref={vaultBackRef} type="button" tabIndex={mode === 'vault' ? 0 : -1} onClick={() => window.history.back()}><ArrowLeft size={16} aria-hidden="true" />Back to the mat</button>
+          <button id="self-vault-back" ref={vaultBackRef} type="button" tabIndex={mode === 'vault' ? 0 : -1} onClick={stepOut}><ArrowLeft size={16} aria-hidden="true" />Back to the mat</button>
           <div id="self-vault-scene" ref={vaultSceneRef} />
         </div>
       )}

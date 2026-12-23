@@ -28,6 +28,7 @@ import {
   SUN_VERTEX, CUTTING_MAT_FRAGMENT, TABLE_FRAGMENT, TABLE_VERTEX,
 } from './shaders';
 import type { MatLayer } from './matLayer';
+import { FLIGHT_END, FLY_DOWN, FLY_UP, glideStep } from './lens';
 import type { FlipBook } from './types';
 
 export interface FlipBookEngineOptions {
@@ -176,6 +177,8 @@ export interface FlipBookEngine {
   readonly leaning: boolean;
   /** Come down from the home page's view of the closed book to the reading view, then open the cover. */
   arrive(): void;
+  /** Set off down to the book while it is still on its way out of the stack; `arrive` takes over once it lies there. */
+  approach(): void;
   /** Close the book and go back up to the home page's view of it. Resolves when it is there. */
   leave(): Promise<void>;
   /** Seconds on the sunlight's clock, to hand back to the home page. */
@@ -314,7 +317,8 @@ const displayColor = (hex: string, out = new Color()): Color => {
 };
 
 const easeOutCubic = (x: number) => 1 - (1 - x) ** 3;
-const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+/** On the way up, the mat can be used again once this little of the way is left. */
+const FLIGHT_NEARLY_UP = 0.07;
 const smooth01 = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
 const easeInCubic = (x: number) => x ** 3;
 
@@ -572,7 +576,17 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
   let viewTan = 0.2;
   let viewAspect = 1.6;
   let away = arrival ? 1 : 0;
-  let awayTween: { from: number; to: number; elapsed: number; duration: number; done?: () => void } | null = null;
+  let awayVel = 0;
+  /**
+   * The camera's flight between the wide view (away 1) and the thing it is down at (0): a critically damped spring, so it
+   * sets off in the click's own frames, settles on a long soft tail without passing its mark, and turns round from
+   * wherever it is, still moving, when the visitor changes their mind. (It was a timed ease-in-out: a tenth of a second
+   * after a click it had gone 0.3% of the way, and nothing could be done until it had run out.) `near`: how close is
+   * close enough to say it has arrived; it always goes on to the end.
+   */
+  let flight: { to: number; omega: number; near: number; arrived: () => void; ended?: () => void } | null = null;
+  /** A close-up asked for before the camera was all the way up from another: where it was, let go of as it flies. */
+  let swerve: { dist: number; at: Vector3; k: number; vel: number } | null = null;
   let awayDist = 2;
   const awayTarget = new Vector3(0, 0, 0);
   const scrolled = new Vector3(0, 0, 0);
@@ -580,16 +594,15 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
   let stageScroll = 0;
   /** When the wide view last travelled with the page's scroll (a gradual book draws nothing while it does). */
   let scrolledAt = 0;
-  const moveAway = (to: number, duration: number) => new Promise<void>((resolve) => {
-    let finished = false;
-    const finish = () => { if (!finished) { finished = true; resolve(); } };
-    if (opts.reducedMotion || !far()) { away = far() ? to : 0; awayTween = null; invalidate(); finish(); return; }
-    const tween = { from: away, to, elapsed: 0, duration, done: finish };
-    awayTween = tween;
+  const moveAway = (to: number, omega: number, near = FLIGHT_END, ended?: () => void) => new Promise<void>((resolve) => {
+    if (opts.reducedMotion || !far()) { away = far() ? to : 0; awayVel = 0; flight = null; ended?.(); invalidate(); resolve(); return; }
+    const mine = { to, omega, near, arrived: resolve, ended };
+    // (a move that a newer one has taken over only resolves: its own ending is not done)
+    flight?.arrived();
+    flight = mine;
     invalidate();
-    // frames can be starved while the tab is hidden; never let a hand-over hang on them (a move that a newer one has
-    // taken over only resolves: it must not end the newer one or put the camera back where it was going)
-    window.setTimeout(() => { if (!finished) { if (awayTween === tween) { awayTween = null; away = to; invalidate(); } finish(); } }, duration * 1000 + 400);
+    // frames can be starved while the tab is hidden; never let a hand-over hang on them
+    window.setTimeout(() => { if (flight === mine) { flight = null; away = to; awayVel = 0; ended?.(); invalidate(); } resolve(); }, 12000 / omega + 600);
   });
   let disposed = false;
   let generation = 0;
@@ -1095,7 +1108,7 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
    * Nothing on screen moves that a slow frame would spoil: no flight, no slide, no page turning or held, no scrolling,
    * and the room is lit.
    */
-  const calm = (): boolean => !awayTween && !slide && !press && !frozen && isSettled(state)
+  const calm = (): boolean => !flight && !slide && !press && !frozen && isSettled(state)
     && Math.abs(lean - leanTarget) < 1e-3 && (!stageSpec || dawnUniform.value >= 1) && performance.now() - scrolledAt > 200
     // (on the stage: not while a finger or the wheel is moving the page. Through the timeline's stops the mat holds
     // still, so setScroll hears nothing of that scroll, and a page was drawn in the middle of it.)
@@ -1188,7 +1201,7 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
 
   /* ---------- camera ---------- */
 
-  const easedAway = (): number => easeInOutCubic(Math.min(1, Math.max(0, away)));
+  const easedAway = (): number => Math.min(1, Math.max(0, away));
   const placeCamera = (yaw: number, pitchAdd: number, out: Vector3, at: Vector3 = viewTarget, far: number = viewDist, resting = false) => {
     // seen from the home page the book is looked at straight down; the usual slant comes in on the way to it
     const wide = stageSpec ? STAGE_PITCH : 0;
@@ -1397,12 +1410,12 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
       }
     }
     // the home page's view of the book, and the way down from it
-    if (awayTween) {
-      awayTween.elapsed += dt;
-      const k = Math.min(1, awayTween.elapsed / awayTween.duration);
-      away = awayTween.from + (awayTween.to - awayTween.from) * k;
+    if (flight) {
+      [away, awayVel] = glideStep(away, awayVel, flight.to, flight.omega, dt);
       moving = true;
-      if (k >= 1) { const done = awayTween.done; awayTween = null; done?.(); }
+      const left = Math.abs(away - flight.to);
+      if (left < flight.near) flight.arrived();
+      if (left < FLIGHT_END) { const { ended, to } = flight; flight = null; away = to; awayVel = 0; ended?.(); }
     }
     const up = easedAway();
     // a closed book lies in the middle of the table, and slides over as its cover is opened
@@ -1582,6 +1595,12 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
       scrolled.copy(awayTarget);
       scrolled.y -= stageScroll;
       viewTarget.lerp(scrolled, up);
+    }
+    if (swerve) {
+      [swerve.k, swerve.vel] = glideStep(swerve.k, swerve.vel, 0, FLY_DOWN, dt);
+      viewDist += (swerve.dist - viewDist) * swerve.k;
+      viewTarget.lerp(swerve.at, swerve.k);
+      if (swerve.k < FLIGHT_END) swerve = null; else moving = true;
     }
 
     // (on the stage the wide view still leans a little with the pointer, so the mat has depth)
@@ -1767,12 +1786,24 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
 
   /* ---------- pointer ---------- */
 
-  /** What lies under a point of the window on the stage: a poster, the closed book, or nothing. */
-  const stageHit = (clientX: number, clientY: number): StageProp | 'book' | null => {
+  /** The camera of the wide view at rest, as resize() places it to measure the stage's frame, scrolled `down` the mat. */
+  const wideEye = (aspect: number, down: number): PerspectiveCamera => {
+    const eye = new PerspectiveCamera(FOV, aspect, 0.05, 40);
+    eye.position.set(awayTarget.x, awayTarget.y - down - awayDist * Math.sin(STAGE_PITCH), awayDist * Math.cos(STAGE_PITCH));
+    eye.up.set(0, 1, 0);
+    eye.lookAt(awayTarget.x, awayTarget.y - down, 0);
+    eye.updateMatrixWorld(true);
+    return eye;
+  };
+  /**
+   * What lies under a point of the window on the stage: a poster, the closed book, or nothing. On the way up, what lies
+   * there now or, failing that, what is about to: the visitor clicks where they know the thing is.
+   */
+  const stageHit = (clientX: number, clientY: number, from: PerspectiveCamera = camera): StageProp | 'book' | null => {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return null;
     ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
-    raycaster.setFromCamera(ndc, camera);
+    raycaster.setFromCamera(ndc, from);
     if (!raycaster.ray.intersectPlane(pagePlane, hit)) return null;
     for (let i = propMeshes.length - 1; i >= 0; i -= 1) {
       const prop = propMeshes[i].prop;
@@ -1783,7 +1814,8 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
         return prop.under ? stageSpec?.props.find((each) => each.id === prop.under) ?? prop : prop;
       }
     }
-    return !stowed && Math.abs(hit.x) <= 0.52 && Math.abs(hit.y) <= pageH / 2 + 0.02 ? 'book' : null;
+    if (!stowed && Math.abs(hit.x) <= 0.52 && Math.abs(hit.y) <= pageH / 2 + 0.02) return 'book';
+    return flight?.to === 1 && from === camera ? stageHit(clientX, clientY, wideEye(rect.width / rect.height, stageScroll)) : null;
   };
   /** While a set of cards is open: the card that can be picked under a point of the window, where it lies in the open row. */
   const pickHit = (clientX: number, clientY: number): StageProp | null => {
@@ -1798,7 +1830,7 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
       && Math.abs(hit.x - prop.open.x) <= prop.w / 2 && Math.abs(hit.y - prop.open.y) <= prop.h / 2) ?? null;
   };
   /** Far from the book (the wide view), or down at a poster: the book's own page turning is switched off. */
-  const offBook = (): boolean => far() && (away > 0.5 || focus !== null);
+  const offBook = (): boolean => far() && (away > 0.5 || focus !== null || flight?.to === 1);
 
   const raycaster = new Raycaster();
   const pagePlane = new Plane(new Vector3(0, 0, 1), 0);
@@ -1961,7 +1993,7 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
     }
     if (offBook()) {
       if (!stageSpec || current.moved) return;
-      if (focus) { opts.onProp?.(pickHit(event.clientX, event.clientY)?.id ?? null); return; }
+      if (focus && flight?.to !== 1) { opts.onProp?.(pickHit(event.clientX, event.clientY)?.id ?? null); return; }
       const under = stageHit(event.clientX, event.clientY);
       if (under === 'book') opts.onBookPick?.();
       else if (under) opts.onProp?.(under.id);
@@ -2123,8 +2155,8 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
       /** Lean in over a page of the open spread (-1 left, 1 right) or step back (0). */
       lean(side: -1 | 0 | 1) { setLean(side); },
       /** How far the view is from the reading view toward the home page's (1), set outright or moved over time. */
-      setAway(value: number) { awayTween = null; away = value; },
-      moveAway(to: number, seconds: number) { awayTween = { from: away, to, elapsed: 0, duration: seconds }; },
+      setAway(value: number) { flight = null; awayVel = 0; away = value; },
+      moveAway(to: number, seconds: number) { void moveAway(to, 9.5 / seconds); },
       hover(forward: number, back: number) { peekForwardTarget = forward; peekBackTarget = back; },
       /** Step the book forward by an exact amount of time and draw it, for frame-accurate captures. */
       advance(seconds: number) {
@@ -2180,11 +2212,17 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
     goTo,
     lean: setLean,
     get leaning() { return leanTarget === 1; },
+    approach() {
+      if (!far()) return;
+      opening += 1;
+      held = null;
+      void moveAway(0, FLY_DOWN, 0.03);
+    },
     arrive() {
       if (!far()) return;
       const mine = ++opening;
       held = null;
-      void moveAway(0, 1.25).then(() => {
+      void moveAway(0, FLY_DOWN, 0.03).then(() => {
         if (disposed || mine !== opening || state.current !== 0 || leaves.length <= 1) return;
         // A gradual book opens once its first spread is drawn (its pictures were asked for first, and it is drawn now
         // that the view has come down and nothing moves), or after a moment anyway: then its pages are paper with their
@@ -2202,9 +2240,9 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
       setLean(0);
       const wasOpen = state.current > 0;
       if (wasOpen) goTo(0);
-      // give the cover time to close before the view lifts away
-      if (wasOpen && !opts.reducedMotion) await new Promise<void>((resolve) => { window.setTimeout(resolve, 520); });
-      await moveAway(1, 1.0);
+      // the cover is closing as the view lifts away: one move, not two
+      if (wasOpen && !opts.reducedMotion) await new Promise<void>((resolve) => { window.setTimeout(resolve, 140); });
+      await moveAway(1, FLY_UP, FLIGHT_NEARLY_UP);
     },
     get sunClock() { return sunClock; },
     get dawnLevel() { return dawnUniform.value; },
@@ -2213,7 +2251,8 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
       propMeshes.forEach((item) => { scene.remove(item.mesh, item.shadow); retired.push(item.mesh.material as ShaderMaterial, item.shadow.material as ShaderMaterial, item.mesh.geometry, item.shadow.geometry); });
       sweep = true;
       stageSpec = next;
-      away = 1;
+      // (laid again for another book while the camera is already on its way down to it: it flies on)
+      if (!(alreadyLit && flight && !focus)) away = 1;
       focus = null;
       if (!alreadyLit) {
         dawnUniform.value = opts.reducedMotion ? 1 : 0;
@@ -2365,12 +2404,7 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       if (!w || !h) return null;
-      // the resting wide view, as resize() places it to measure the stage's frame
-      const eye = new PerspectiveCamera(FOV, w / h, 0.05, 40);
-      eye.position.set(awayTarget.x, awayTarget.y - awayDist * Math.sin(STAGE_PITCH), awayDist * Math.cos(STAGE_PITCH));
-      eye.up.set(0, 1, 0);
-      eye.lookAt(awayTarget);
-      eye.updateMatrixWorld(true);
+      const eye = wideEye(w / h, 0);
       const ray = new Raycaster();
       ray.setFromCamera(new Vector2((x / w) * 2 - 1, -(y / h) * 2 + 1), eye);
       const point = new Vector3();
@@ -2380,6 +2414,8 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
       if (!stageSpec) return;
       const next = id ? stageSpec.props.find((prop) => prop.id === id) ?? null : null;
       if (next) {
+        // (still on the way up from something else: from where the camera is, not from where that would have it)
+        swerve = !opts.reducedMotion && away < 0.999 && focus !== next ? { dist: viewDist, at: viewTarget.clone(), k: 1, vel: 0 } : null;
         focus = next;
         // (a sheet is always opened at its top)
         readGoal = 0; readNow = 0;
@@ -2394,13 +2430,11 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
         } else focusBox = null;
         hoverProp = null;
         canvas.style.cursor = 'zoom-out';
-        await moveAway(0, 1.15);
+        await moveAway(0, FLY_DOWN, next.dive ? FLIGHT_END : 0.01);
       } else if (focus) {
-        await moveAway(1, 1.0);
-        focus = null;
-        focusBox = null;
         canvas.style.cursor = 'default';
-        invalidate();
+        // (the mat answers again just before the camera is all the way up; what it was down at is let go of at the very end)
+        await moveAway(1, FLY_UP, FLIGHT_NEARLY_UP, () => { focus = null; focusBox = null; });
       }
     },
     diveState() { return { ang: diveAng, w: diveW }; },

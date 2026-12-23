@@ -22,10 +22,13 @@ import {
   Shape, Vector2, Vector3,
 } from 'three';
 import type { MatLayer, MatLayerContext } from '../flipbook/matLayer';
+import { createLens } from '../flipbook/lens';
 
 export const GITHUB_RISE_END = 1.9;
 const END = GITHUB_RISE_END;
-const CLOSE_SPEED = 3;
+const CLOSE_SPEED = 3.6;
+/** Opening plays it this much faster than it was drawn (1.9 s on paper, 1.25 s on the mat), as the camera comes down. */
+const OPEN_SPEED = 1.5;
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const between = (t: number, a: number, b: number) => clamp01((t - a) / (b - a));
 const flow = (k: number) => { k = clamp01(k); return k * k * (3 - 2 * k); };
@@ -340,6 +343,8 @@ export function createGithubRiseLayer(opts: {
   /** Page pixels on the card to the card's own frame (its middle at 0, x right, y up). */
   const local = (x: number, y: number) => ({ x: (x - CARD.w / 2) * unit, y: (CARD.h / 2 - y) * unit });
   const FRAME = { x: 0.0, y: 0.075, w: W * 1.14, h: 0.36, pitch: 0.72 };
+  /** the camera's own move over to this framing and back (the clock below only plays the thing) */
+  const lens = createLens();
   const eye = new PerspectiveCamera();
   const aim = (camera: PerspectiveCamera) => {
     const tanH = Math.tan(((camera.fov / 2) * Math.PI) / 180);
@@ -347,7 +352,7 @@ export function createGithubRiseLayer(opts: {
     const cx = opts.card.x + FRAME.x * Math.cos(turn) - FRAME.y * Math.sin(turn), cy = opts.card.y + FRAME.x * Math.sin(turn) + FRAME.y * Math.cos(turn);
     eye.position.set(cx, cy - dist * Math.sin(FRAME.pitch), dist * Math.cos(FRAME.pitch));
     eye.up.set(0, 1, 0); eye.lookAt(cx, cy, 0);
-    const follow = glide(between(clock, 0, 0.7));
+    const follow = lens.k;
     camera.position.lerp(eye.position, follow); camera.quaternion.slerp(eye.quaternion, follow); camera.updateMatrixWorld(true);
   };
 
@@ -510,16 +515,17 @@ export function createGithubRiseLayer(opts: {
       lastCamera = camera;
       if (!pose) return false;
       if (clock !== target) {
-        clock = target > clock ? Math.min(target, clock + dt) : Math.max(target, clock - dt * CLOSE_SPEED);
+        clock = target > clock ? Math.min(target, clock + dt * OPEN_SPEED) : Math.max(target, clock - dt * CLOSE_SPEED);
         pose(clock);
         if (clock === 0 && target === 0) show(false);
       }
-      if (clock > 0) aim(camera);
-      return clock !== target;
+      lens.step(dt, target > 0);
+      if (lens.k > 0) aim(camera);
+      return clock !== target || lens.moving;
     },
-    arrive() { show(true); target = END; if (opts.reduced) { clock = END; pose?.(clock); } ctx?.invalidate(); },
-    leave() { target = 0; if (opts.reduced) { clock = 0; pose?.(clock); show(false); } ctx?.invalidate(); },
-    pose(t) { show(t > 0); clock = target = Math.max(0, Math.min(END, t)); pose?.(clock); ctx?.invalidate(); },
+    arrive() { show(true); target = END; if (opts.reduced) { clock = END; lens.set(1); pose?.(clock); } ctx?.invalidate(); },
+    leave() { target = 0; if (opts.reduced) { clock = 0; lens.set(0); pose?.(clock); show(false); } ctx?.invalidate(); },
+    pose(t) { show(t > 0); clock = target = Math.max(0, Math.min(END, t)); lens.set(t > 0 ? 1 : 0); pose?.(clock); ctx?.invalidate(); },
     linkAt(clientX, clientY) {
       if (!lastCamera || !cardMesh || clock !== END || target !== END) return null;
       const r = opts.canvas.getBoundingClientRect();

@@ -16,6 +16,7 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { MatLayer, MatLayerContext } from '../flipbook/matLayer';
+import { createLens } from '../flipbook/lens';
 import {
   TEXT, BIND, RIDER_RED, board, clipping, fabric, insidePrint, kraftPaper, label, linerWith, paperBagFront, photoPrint, receipt, rescueSheets, riderFlap, riderFront, riderLidTop, riderPlain, riderRim, riderStrap, roundCorners, type ClipRegion, type ProjectId,
 } from './zomatoBagArt';
@@ -175,9 +176,7 @@ export interface BagLayer extends MatLayer {
   ready: Promise<void>;
   /** The camera is on its way to the poster: the bag lands and unpacks. */
   arrive(): void;
-  /** Put everything back and close: resolves when the bag is shut (then the page flies the camera out). */
-  pack(): Promise<void>;
-  /** The camera is leaving: the bag lifts away and the poster comes back. */
+  /** The camera is leaving: everything goes back in, from wherever it is, and the bag shuts on the way. */
   leave(): void;
   open(id: ItemId | null): void;
   /** Debug: freeze the unpacking at `clock` seconds with the camera low in front of the bag (null: back to normal). */
@@ -239,17 +238,16 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
   const ready = new Promise<void>((r) => { resolveReady = r; });
 
   // the scene's state
-  let state: 'rest' | 'in' | 'open' | 'packing' | 'out' = 'rest';
+  let state: 'rest' | 'in' | 'open' | 'out' = 'rest';
   let clock = 0;
   // Food Rescue (lib/mat/rescueScene.ts the 3D map, rescueDesk.ts the paper beside it): built with the bag's other things
   let rescueScene: ReturnType<typeof createRescueScene> | null = null;
   let rescueDesk: ReturnType<typeof createRescueDesk> | null = null;
   let stageBook: Object3D | null = null;
   let rescueAspect = 0;
-  let follow = 0;           // 0 the engine's camera, 1 this layer's
+  const lens = createLens();   // 0 the engine's camera, 1 this layer's
   let hidePoster = 0;
   let opened: ItemId | null = null;
-  let packDone: (() => void) | null = null;
   const camNow = { pos: new Vector3(), quat: new Quaternion(), valid: false };
   const camFrom = { pos: new Vector3(), quat: new Quaternion() };
   const camTo = { pos: new Vector3(), quat: new Quaternion() };
@@ -721,12 +719,12 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
   let wantAim = false; let aimDur = 0.8;
 
   /* ---------- motion ---------- */
-  const T = { bagFrom: 0.3, bagFall: 0.48, zip0: 1.0, zip1: 1.3, lid0: 1.22, lid1: 1.6, item0: 1.5, gap: 0.19, fly: 0.72, unfold: 0.3 };
+  const T = { bagFrom: 0.3, bagFall: 0.48, zip0: 0.12, zip1: 0.42, lid0: 0.34, lid1: 0.72, item0: 0.56, gap: 0.11, fly: 0.58, unfold: 0.24 };
+  /** Going back in is the same film run backwards, from wherever it is, this many times faster. */
+  const BACK = 3.2;
   const order: ItemId[] = ['receipt', 'press', 'photo', 'home', 'friends', 'rescue'];
   const inEnd = () => T.item0 + (order.length - 1) * T.gap + T.fly + T.unfold + 0.05;
   const STACK_LIFT = 0.05; // the bag is a little taller than the first one: the food sits that much higher
-  const PK = { gap: 0.09, fly: 0.48, lid0: 0, lid1: 0 };
-  const packEnd = () => (order.length - 1) * PK.gap + PK.fly + 0.32;
 
   const DROP_H = 3.2; // the bag falls in from, and lifts away to, above the top of the shot (never faded)
   const bagPose = (t: number) => {
@@ -756,7 +754,9 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
   const updateLid = (it: Item, dt: number) => {
     if (!it.lid) return;
     const target = it.openTarget;
-    const speed = target > it.open ? 1 / 0.62 : 1 / 0.45;
+    // (picked while it is still in the air: its lid waits until it is down)
+    if (target > it.open && it.out < 1) return;
+    const speed = target > it.open ? 1 / 0.62 : state === 'out' ? 1 / 0.22 : 1 / 0.45;
     it.open = target > it.open ? Math.min(target, it.open + dt * speed) : Math.max(target, it.open - dt * speed);
     const k = easeIO(it.open);
     if (it.cards) {
@@ -795,8 +795,13 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
     let moving = false;
     // the layout is centred so that the closed bag sits exactly where the (hidden) click target is
     group.position.set(propMesh.position.x - BAG.x - (opts.shift?.x ?? 0), propMesh.position.y - BAG.y - (opts.shift?.y ?? 0), 0);
-    if (dbgItem) { state = 'open'; clock = 0; follow = 1; const di = items.find((i) => i.id === dbgItem!.id); if (di) { di.openTarget = dbgItem.open; di.open = dbgItem.open; } moving = true; }
-    if (dbg) { state = 'in'; clock = dbg.clock; moving = true; } else if (state !== 'rest') { clock += dt; moving = true; }
+    if (dbgItem) { state = 'open'; clock = 0; lens.set(1); const di = items.find((i) => i.id === dbgItem!.id); if (di) { di.openTarget = dbgItem.open; di.open = dbgItem.open; } moving = true; }
+    if (dbg) { state = 'in'; clock = dbg.clock; moving = true; } else if (state !== 'rest') {
+      // (something picked while the bag is still unpacking: the rest hurries out)
+      clock += state === 'out' ? -dt * BACK : state === 'in' && opened ? dt * 2.2 : dt;
+      if (state === 'out') clock = Math.max(0, clock);
+      moving = true;
+    }
     // the click target (a poster-shaped prop the engine flies to) is never drawn: the bag itself is on the mat
     hidePoster = 1;
     const pm = propMesh.material as ShaderMaterial;
@@ -809,7 +814,7 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
     group.visible = true;
 
     let bagShown = 1;
-    if (state === 'in') {
+    if (state === 'in' || state === 'out') {
       bag.position.z = 0;
       const zk = easeIO((clock - T.zip0) / (T.zip1 - T.zip0));
       setZip(zk);
@@ -823,27 +828,8 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
         it.root.visible = clock > T.lid0 + 0.1;
         if (it.fold) it.fold.rotation.x = Math.PI * (1 - easeIO((clock - s0 - T.fly) / T.unfold));
       });
-      follow = dbg ? 1 : easeIO(clock / 1.15);
-      if (!dbg && clock >= inEnd()) { state = 'open'; clock = 0; }
-    } else if (state === 'packing') {
-      items.forEach((it) => {
-        const i = order.length - 1 - order.indexOf(it.id);
-        const s0 = i * PK.gap;
-        const s = 1 - clamp01((clock - s0) / PK.fly);
-        if (it.fold) it.fold.rotation.x = Math.PI * easeIO((clock - s0) / 0.16);
-        it.out = s; placeItem(it, s, 0);
-        it.root.visible = s > 0.02 || clock < packEnd() - 0.32;
-      });
-      setZip(1 - easeIO((clock - packEnd() + 0.12) / 0.12));
-      const lidK = clamp01((clock - (packEnd() - 0.38)) / 0.3);
-      bagLid.rotation.x = -2.5 * (1 - easeIO(lidK));
-      if (clock >= packEnd()) { state = 'open'; packDone?.(); packDone = null; }
-    } else if (state === 'out') {
-      // the bag stays on the mat while the camera leaves
-      bag.position.z = 0;
-      items.forEach((it) => { it.root.visible = false; });
-      follow = 1 - easeIO(clock / 1.0);
-      if (clock > 1.1) { state = 'rest'; clock = 0; follow = 0; camNow.valid = false; }
+      if (state === 'in' && !dbg && clock >= inEnd()) { state = 'open'; clock = 0; if (opened === 'rescue') { rescueScene?.open(); rescueDesk?.open(); } }
+      if (state === 'out' && clock <= 0 && lens.k < 0.002) { state = 'rest'; lens.set(0); camNow.valid = false; }
     } else if (state === 'rest') {
       bag.position.z = 0; bagLid.rotation.x = 0; setZip(0);
       items.forEach((it) => { it.root.visible = false; });
@@ -939,7 +925,8 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
       dummy.position.set(target.x, target.y - dist * Math.sin(p), dist * Math.cos(p)); dummy.up.set(0, 1, 0); dummy.lookAt(target);
       camNow.pos.copy(dummy.position); camNow.quat.copy(dummy.quaternion); camNow.valid = true; camT = 1; wantAim = false;
     }
-    if (state !== 'rest' && follow > 0) {
+    if (dbg) lens.set(1); else if (state !== 'rest') lens.step(dt, state !== 'out');
+    if (state !== 'rest' && lens.k > 0) {
       if (!camNow.valid) { frame(camera, OVERVIEW.x, OVERVIEW.y, OVERVIEW.w, OVERVIEW.h, OVERVIEW.pitch, camNow); camNow.valid = true; camT = 1; }
       if (wantAim) { aimCamera(camera, aimDur); wantAim = false; }
       if (camT < 1) {
@@ -948,8 +935,8 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
         camNow.pos.lerpVectors(camFrom.pos, camTo.pos, k); camNow.quat.slerpQuaternions(camFrom.quat, camTo.quat, k);
         moving = true;
       }
-      camera.position.lerp(camNow.pos, follow);
-      camera.quaternion.slerp(camNow.quat, follow);
+      camera.position.lerp(camNow.pos, lens.k);
+      camera.quaternion.slerp(camNow.quat, lens.k);
       camera.updateMatrixWorld(true);
     }
     return moving;
@@ -967,30 +954,30 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
       ensureInterior(true);
       buildAll();
       rescueScene?.close(); rescueDesk?.close();
-      dbg = null; state = 'in'; clock = 0; opened = null; camNow.valid = false; follow = 0;
-      items.forEach((it) => { it.open = 0; it.openTarget = 0; });
+      // (clicked again on its way shut: it turns round from where it is)
+      const again = state === 'out';
+      dbg = null; state = 'in'; opened = null;
+      if (!again) { clock = 0; camNow.valid = false; lens.set(0); }
+      items.forEach((it) => { if (!again) it.open = 0; it.openTarget = 0; });
       bag.position.z = 0; bagLid.rotation.x = 0;
       // (motion turned down: the bag is open at once, everything already lying out)
-      if (opts.reduced) clock = inEnd();
+      if (opts.reduced) { clock = inEnd(); lens.set(1); }
       ctx?.invalidate();
     },
-    pack() {
+    leave() {
+      if (state !== 'in' && state !== 'open') return;
       rescueScene?.close(); rescueDesk?.close();
-      return new Promise<void>((resolve) => {
-        const go = () => { state = 'packing'; clock = 0; packDone = resolve; ctx?.invalidate(); };
-        const was = opened;
-        if (was) { items.forEach((it) => { it.openTarget = 0; }); opened = null; wantAim = true; aimDur = opts.reduced ? 0.0001 : 0.5; }
-        go();
-        // an open box shuts first (its lid takes 0.45 s) while the camera steps back
-        if (was) clock = -0.5;
-        if (opts.reduced) { clock = packEnd(); items.forEach((it) => { it.open = 0; }); camT = 1; }
-      });
+      if (state === 'open') clock = inEnd();
+      items.forEach((it) => { it.openTarget = 0; if (opts.reduced) it.open = 0; });
+      if (opened) { opened = null; wantAim = true; aimDur = opts.reduced ? 0.0001 : 0.4; }
+      state = 'out';
+      if (opts.reduced) { clock = 0; lens.set(0); }
+      ctx?.invalidate();
     },
-    leave() { state = 'out'; clock = opts.reduced ? 1.1 : 0; ctx?.invalidate(); },
     open(id: ItemId | null) {
-      if (state !== 'open') return;
+      if (state !== 'open' && state !== 'in') return;
       opened = id;
-      if (id === 'rescue') { rescueScene?.open(); rescueDesk?.open(); } else { rescueScene?.close(); rescueDesk?.close(); }
+      if (id === 'rescue' && state === 'in') { /* its story starts once everything is out */ } else if (id === 'rescue') { rescueScene?.open(); rescueDesk?.open(); } else { rescueScene?.close(); rescueDesk?.close(); }
       items.forEach((it) => { it.openTarget = it.id === id ? 1 : 0; if (opts.reduced) it.open = it.openTarget; });
       wantAim = true; aimDur = opts.reduced ? 0.0001 : id === 'rescue' ? 0.46 : 0.8;
       ctx?.invalidate();
@@ -1032,9 +1019,9 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
       return pressRegions.find((r) => fx >= r.x0 && fx <= r.x1 && fy >= r.y0 && fy <= r.y1)?.href ?? null;
     },
     hit(x: number, y: number, rect: DOMRect) {
-      if (!lastCamera || (state !== 'open' && state !== 'rest')) return null;
+      if (!lastCamera || state === 'out') return null;
       ray.setFromCamera(new Vector2((x / rect.width) * 2 - 1, -(y / rect.height) * 2 + 1), lastCamera);
-      const targets: Object3D[] = []; if (state === 'open') items.forEach((it) => { if (it.root.visible) targets.push(it.root); });
+      const targets: Object3D[] = []; if (state !== 'rest') items.forEach((it) => { if (it.root.visible && (state === 'open' || it.out > 0.5)) targets.push(it.root); });
       const hits = ray.intersectObjects([...targets, bag], true);
       for (const h of hits) {
         let shown = true; for (let q: Object3D | null = h.object; q; q = q.parent) if (!q.visible) shown = false;

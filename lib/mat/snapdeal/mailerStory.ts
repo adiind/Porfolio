@@ -7,6 +7,8 @@
 export const END = 2.25;
 /** Closing plays the same clock backwards, this many times faster. */
 export const CLOSE_SPEED = 4;
+/** Opening plays it this much faster than it was drawn (2.25 s on paper, 1.45 s on the mat), as the camera comes down. */
+export const OPEN_SPEED = 1.55;
 
 export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 export const between = (t: number, a: number, b: number) => clamp01((t - a) / (b - a));

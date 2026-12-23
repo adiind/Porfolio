@@ -15,8 +15,9 @@
 import { BoxGeometry, BufferGeometry, CapsuleGeometry, CircleGeometry, SphereGeometry, CanvasTexture, ClampToEdgeWrapping, DoubleSide, Float32BufferAttribute, FrontSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, NoColorSpace, PerspectiveCamera, PlaneGeometry, ShaderMaterial, Vector2, Vector3 } from 'three';
 import { Object3D, Quaternion, Raycaster } from 'three';
 import type { MatLayer, MatLayerContext } from '../../flipbook/matLayer';
+import { createLens } from '../../flipbook/lens';
 import { INVOICE, MAILER, STRIP, TEAR_U, drawInside, drawInvoice, drawMailerFront, seeded } from './mailerArt';
-import { CLOSE_SPEED, END, between, flow, stateAt } from './mailerStory';
+import { CLOSE_SPEED, END, OPEN_SPEED, between, flow, stateAt } from './mailerStory';
 import { PHONES, SHOEBOX, TAG, TAG_PX, TEE, drawCard, drawCardFace, drawFoam, drawKraft, drawKraftFace, drawPhonesTop, drawSeal, drawShoeLid, drawTag, drawTeePhoto, drawTissue, greyLookup } from './parcelArt';
 import { whenStill } from '../../flipbook/quiet';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -342,6 +343,8 @@ export function createMailerLayer(opts: { /** the bag's middle on the mat and it
   /** What the camera takes in once the bag is open (from the bag's middle): the bag, the rolled end, and the four things out of it. */
   const FRAME = opts.only === 'tee' ? { x: 0.5, y: -0.02, w: 2.05, h: 1.3, pitch: 0.56 } : { x: 0.72, y: -0.04, w: 2.5, h: 1.35, pitch: 0.56 };
   // (a camera, not a plain object: a camera's lookAt turns its view toward the point, a plain object's turns its back)
+  /** the camera's own move over to this framing and back (the clock below only plays the thing) */
+  const lens = createLens();
   const eye = new PerspectiveCamera();
   // Reading one of the things (Adi, 2026-11-23: each should be clickable and readable): the camera comes down over it,
   // squares up to its sheet and fills the window with it. readK glides 0 (the whole parcel) to 1 (that one thing).
@@ -372,7 +375,7 @@ export function createMailerLayer(opts: { /** the bag's middle on the mat and it
     eye.position.set(at.x, at.y - dist * Math.sin(FRAME.pitch), dist * Math.cos(FRAME.pitch));
     eye.up.set(0, 1, 0); eye.lookAt(at.x, at.y, 0);
     // the engine has already placed the camera for its own flight: this leans it toward the layer's framing as the bag opens
-    const follow = flow(between(clock, 0.1, 1.15));
+    const follow = lens.k;
     camera.position.lerp(eye.position, follow); camera.quaternion.slerp(eye.quaternion, follow); camera.updateMatrixWorld(true);
     // reading: come down over the one thing, its sheet square to the window, and fill the window with it
     const t = readTargets[readId];
@@ -715,11 +718,12 @@ export function createMailerLayer(opts: { /** the bag's middle on the mat and it
       if (readMoving) readK = Math.abs(readK - readGoal) < 0.004 ? readGoal : readK + (readGoal - readK) * (1 - Math.exp(-dt * 7)); else readK = readGoal;
       const moving = clock !== target;
       if (moving) {
-        clock = target > clock ? Math.min(target, clock + dt) : Math.max(target, clock - dt * CLOSE_SPEED);
+        clock = target > clock ? Math.min(target, clock + dt * OPEN_SPEED) : Math.max(target, clock - dt * CLOSE_SPEED);
         pose(clock);
       }
-      if (clock > 0) aim(camera);
-      return clock !== target || readMoving;
+      lens.step(dt, target > 0);
+      if (lens.k > 0) aim(camera);
+      return clock !== target || readMoving || lens.moving;
     },
     /** Which readable thing is under a point of the window (once everything has landed), or null. */
     hit(clientX: number, clientY: number, rect: { left: number; top: number; width: number; height: number }): Readable | null {
@@ -734,9 +738,9 @@ export function createMailerLayer(opts: { /** the bag's middle on the mat and it
     /** Come down over one thing to read it, or (null) draw back to the whole parcel. */
     read(id: Readable | null) { reading = id; if (id) readId = id; ctx?.invalidate(); },
     get reading() { return reading; },
-    arrive() { ensureParcel(true); target = END; if (opts.reduced) { clock = END; pose?.(clock); } ctx?.invalidate(); },
-    leave() { reading = null; readK = 0; target = 0; if (opts.reduced) { clock = 0; pose?.(clock); } ctx?.invalidate(); },
-    pose(t) { if (t > 0) ensureParcel(true); clock = target = Math.max(0, Math.min(END, t)); pose?.(clock); ctx?.invalidate(); },
+    arrive() { ensureParcel(true); target = END; if (opts.reduced) { clock = END; lens.set(1); pose?.(clock); } ctx?.invalidate(); },
+    leave() { reading = null; readK = 0; target = 0; if (opts.reduced) { clock = 0; lens.set(0); pose?.(clock); } ctx?.invalidate(); },
+    pose(t) { if (t > 0) ensureParcel(true); clock = target = Math.max(0, Math.min(END, t)); lens.set(t > 0 ? 1 : 0); pose?.(clock); ctx?.invalidate(); },
     setSheen(value) { if (sheen) { sheen.value = value; ctx?.invalidate(); } },
     dispose() {
       if (ctx && group) ctx.scene.remove(group);
