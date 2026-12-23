@@ -2411,7 +2411,7 @@ Promise.all([...Object.values(PHOTOS).map(im => im.decode().catch(() => {})), do
   printerComposer.render();
   if (activeTab === 'bot') { shadowSig = NaN; composer.render(); }
   { const { pick, talk } = window.__bot.early; // what was pressed before the 3D was here
-    const b = pick && bins.find(b => binNo(b) === pick); if (b) { window.__portfolioAnalytics?.track('bot_drawer_opened', { drawer: String(binNo(b)), part: b.name, source: 'rack' }); findBin(b); } if (window.__bot.early.tab) window.__portfolioAnalytics?.track('bot_tab_changed', { tab: window.__bot.early.tab === 'status' ? 'printers' : 'parts' }); if (talk) $('talkGo').click(); }
+    const b = pick && bins.find(b => binNo(b) === pick); if (b) { window.__portfolioAnalytics?.track('bot_drawer_opened', { drawer: String(binNo(b)), part: b.name, source: 'rack' }); findBin(b); } if (window.__bot.early.tab && window.__bot.early.tab !== (Q.get('tab') === 'status' ? 'status' : 'bot')) /* ?tab=status sets early.tab with no press */ window.__portfolioAnalytics?.track('bot_tab_changed', { tab: window.__bot.early.tab === 'status' ? 'printers' : 'parts' }); if (talk) $('talkGo').click(); }
   if (Q.has('shot')) window.__shot = shot; // only for scripts/bot/make-first-frame.mjs
   window.__ready = true; window.__rack = () => bins.map(b => ({ bin: binNo(b), name: b.name, what: b.sub, where: where(b) }));
   window.__tab = t => setTab(t);
