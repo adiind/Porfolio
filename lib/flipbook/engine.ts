@@ -1670,6 +1670,9 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
       const live = leaf.live;
       if (!live || !leaf.layered) return;
       const t = effectiveT(index);
+      // (closed in the stack nobody sees it: drawn once, so it is there when it comes out, then still. It used to play on in
+      // there and behind every close-up, three 1600 by 960 pictures sent to the graphics card a frame. 2026-12-23.)
+      if (stowed && leaf.liveHeld) { leaf.wasTop = false; return; }
       const top = index === state.current && t < 0.05;
       if (top && !leaf.wasTop) live.enter();
       leaf.wasTop = top;

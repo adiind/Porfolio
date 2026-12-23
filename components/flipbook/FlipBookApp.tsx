@@ -617,7 +617,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   const asked = useRef<string | null>(null);
   const warmRef = useRef<{ layer: WarmLayer; engine: FlipBookEngine; remove(): void } | null>(null);
   /** Opened as each comes in, once: the GitHub card's print, the live book drawn as far as its first spread, the clipboards' pictures. */
-  const parts = useMemo(() => { const gate = () => { let open = () => {}; const shut = new Promise<void>((done) => { open = done; }); return { shut, open }; }; return { github: gate(), book: gate(), clips: gate() }; }, []);
+  const parts = useMemo(() => { const gate = () => { let open = () => {}; const shut = new Promise<void>((done) => { open = done; }); return { shut, open }; }; return { github: gate(), book: gate(), clips: gate(), timeline: gate() }; }, []);
   const handoutsRef = useRef<{ layer: HandoutsLayer; engine: FlipBookEngine; remove(): void } | null>(null);
   const hoverRingsRef = useRef<{ layer: MatHoverRings; engine: FlipBookEngine; remove(): void } | null>(null);
   /** The floppy disks (lib/mat/floppies/floppyLayer.ts): one for each engine. */
@@ -1641,6 +1641,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       [GITHUB_ID, () => parts.github.shut],
       [RESUME_ID, () => askResume()],
       ['clips', () => parts.clips.shut],
+      ['timeline', () => parts.timeline.shut],
       ['rings', async () => { await document.fonts?.ready; await hoverRingsRef.current?.layer.prepare(); }],
     ], async () => warmRef.current?.layer.run());
     void setUpRef.current.ready.then(switchOn);
@@ -1715,7 +1716,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [lit, staged, stageSpec, wordsBox]);
+  }, [lit, settingUp, staged, stageSpec, wordsBox]);
 
   // Once the room is lit, what shows past the page's edges is the mat's blue, not the dark room. A tablet's browser lets
   // the page be pulled past its top and its end; the strip it uncovers there was black (the dark room's colour), which
@@ -2683,10 +2684,12 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       </section>
     </main>
     {/* the second screen: ordinary page content that scrolls up over the same live mat */}
-    {staged && !fallback && lit && (
-      <div ref={portRef} className="fb-second-port">
+    {/* (built as the table is set, in the dark: made as the light came up, it and the timeline's cards held the first frames
+        of it. Unseen and out of reach until then, and the page is no longer than its window: nothing scrolls yet.) */}
+    {staged && !fallback && (lit || settingUp) && (
+      <div ref={portRef} className="fb-second-port" style={lit ? undefined : { visibility: 'hidden' }} inert={!lit}>
         {/* the timeline's words and the links over its cards (the cards themselves are on the mat, in the 3D scene) */}
-        <React.Suspense fallback={null}><TimelineMat engine={timelineEngine} place={timelinePlace} perUnit={timelinePerUnit} holdRef={holdRef} scrollRef={scrolledRef} shown={mode === 'wide'} /></React.Suspense>
+        <React.Suspense fallback={null}><TimelineMat engine={timelineEngine} place={timelinePlace} perUnit={timelinePerUnit} holdRef={holdRef} scrollRef={scrolledRef} shown={mode === 'wide'} onReady={parts.timeline.open} /></React.Suspense>
         {/* (its first part is empty, over the things lying on the second page, and lets the pointer through to them) */}
         <div ref={secondRef} className="fb-second" data-shown={mode === 'wide' ? 'true' : 'false'} inert={mode !== 'wide'} style={{ pointerEvents: 'none' }}>
           <div className="fb-second-plane">

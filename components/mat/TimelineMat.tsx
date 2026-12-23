@@ -83,9 +83,11 @@ interface Props {
   scrollRef?: MutableRefObject<number>;
   /** the wide view is up (not flown down to a poster or a book) */
   shown: boolean;
+  /** called once every card is drawn and on the graphics card (or cannot be) */
+  onReady?: () => void;
 }
 
-export default function TimelineMat({ engine, place, perUnit, holdRef, scrollRef, shown }: Props) {
+export default function TimelineMat({ engine, place, perUnit, holdRef, scrollRef, shown, onReady }: Props) {
   const stops = useMemo<MatStop[]>(() => matStops(), []);
   const steps = useMemo(() => openingOrder(layoutCards(matStops())).map((card) => card.stop.id), []);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -124,11 +126,12 @@ export default function TimelineMat({ engine, place, perUnit, holdRef, scrollRef
         page: { hold: () => holdRef.current, perUnit: () => perUnitRef.current, ...(scrollRef ? { scrollY: () => scrollRef.current } : {}) },
       });
       remove = engine.addLayer(made);
+      void made.ready.then(() => onReady?.());
       setLayer(made);
       if (import.meta.env.DEV) { const w = window as unknown as { __timeline?: TimelineLayer; __timelines?: unknown[] }; w.__timeline = made; (w.__timelines ??= []).push({ place, at: performance.now() }); }
-    }).catch((error) => console.error('Timeline on the mat failed', error));
+    }).catch((error) => { console.error('Timeline on the mat failed', error); onReady?.(); });
     return () => { live = false; remove?.(); setLayer(null); };
-  }, [engine, place, stops, holdRef]);
+  }, [engine, place, stops, holdRef, onReady]);
 
   // the links follow the cards
   useEffect(() => {

@@ -457,7 +457,8 @@ export function createTimelineLayer(opts: {
       idle(next, needed);
     };
     // (needed once any of the timeline's window shows: its intro plays when most of it does)
-    const needed = () => { const hold = page.hold(); return Boolean(hold) && (page.scrollY?.() ?? window.scrollY) > hold!.start - hold!.view * 0.85; };
+    // (and in the dark, before the light: the room waits for it, lib/mat/setUp.ts)
+    const needed = () => { if (c.dawn.value < 0.01) return true; const hold = page.hold(); return Boolean(hold) && (page.scrollY?.() ?? window.scrollY) > hold!.start - hold!.view * 0.85; };
     idle(next, needed);
     window.addEventListener('scroll', onScroll, { passive: true });
   };
