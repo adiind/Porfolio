@@ -17,8 +17,9 @@
 
 import type { BookImages } from '../pageArt';
 import { clamp, rgba, smoothstep, type Rgb } from './motion';
-import { createStage, loopPage } from './stage';
+import { context, createStage, loopPage, makeCanvas } from './stage';
 import type { LiveScene } from './types';
+import { lightAt, LIT, MOVE_ALL, paintLight, poseAt, restingLight, type PrintName } from './bambuLight';
 import { SANS, SERIF, tracking, wrap } from './suryaStory';
 
 const DIR = '/images/flipbook/bambu/';
@@ -27,7 +28,7 @@ const P = (name: string) => DIR + name;
 interface Tone { paper: Rgb; ink: Rgb; mid: Rgb }
 /** A label with a line to the thing it names. Tag and target are fractions of the picture. */
 interface Tag { text: string; tag: readonly [number, number]; at: readonly [number, number] }
-interface Print { src: string; caption: string; x: number; y: number; w: number; tilt?: number; delay: number }
+interface Print { src: string; caption: string; x: number; y: number; w: number; tilt?: number; delay: number; name?: PrintName }
 interface Chip { name: string; hex: string }
 interface Story {
   id: string;
@@ -41,6 +42,8 @@ interface Story {
   prints: Print[];
   /** Nine colours under the main picture (studio page). */
   chips?: { label: string; list: Chip[] };
+  /** One of the prints is a light that can be brought up close (studio page, bambuLight.ts): its other two states, and what is said beside it. */
+  light?: { off: string; green: string; says: Record<'printing' | 'done', { word: string; text: string; colour: Rgb }> };
   /** Numbered cards in the right column (guide page). */
   cards?: { label: string; list: string[] };
 }
@@ -72,9 +75,16 @@ const STORIES: Story[] = [
     },
     chips: { label: 'Colors sampled from the filament photo', list: COLOURS },
     prints: [
-      { src: P('05-nozzle-light.jpg'), caption: 'One of the nozzle lights, up close.', x: 1190, y: 640, w: 227, tilt: -0.02, delay: 0.35 },
-      { src: P('06-filament-wall.jpg'), caption: 'Filament, sorted by color.', x: 1488, y: 700, w: 432, tilt: 0.02, delay: 0.55 },
+      { src: P('05-nozzle-light.jpg'), caption: 'One of the nozzle lights, up close.', x: 1190, y: 640, w: 227, tilt: -0.02, delay: 0.35, name: 'light' },
+      { src: P('06-filament-wall.jpg'), caption: 'Filament, sorted by color.', x: 1488, y: 700, w: 432, tilt: 0.02, delay: 0.55, name: 'filament' },
     ],
+    light: {
+      off: P('05-nozzle-light-off.jpg'), green: P('05-nozzle-light-green.jpg'),
+      says: {
+        printing: { word: 'Printing', text: 'The light climbs as the print goes on.', colour: [190, 66, 34] },
+        done: { word: 'Done', text: 'You can tell from across the room.', colour: [30, 132, 78] },
+      },
+    },
   },
   {
     id: 'workshops',
@@ -116,25 +126,26 @@ const roundRect = (c: CanvasRenderingContext2D, x: number, y: number, w: number,
 /** A white-bordered print with its caption on the white foot. Returns nothing; drawn centred on its own middle. */
 function printCard(
   c: CanvasRenderingContext2D, k: number, img: HTMLImageElement, x: number, y: number, w: number, caption: string,
-  opts: { tilt?: number; alpha?: number; dy?: number; capSize?: number; foot?: number; ink: Rgb },
+  opts: { tilt?: number; alpha?: number; dy?: number; capSize?: number; foot?: number; ink: Rgb; lift?: number; paint?: (w: number, h: number) => void; scale?: number; wrapAt?: number; capAlpha?: number },
 ): number {
   const h = w * img.naturalHeight / img.naturalWidth;
   const edge = 12;
   const size = opts.capSize ?? 28;
   c.save();
   c.font = `500 ${size * k}px ${SANS}`;
-  const lines = wrap(c, caption, w * k);
+  const lines = wrap(c, caption, (opts.wrapAt ?? w) * k);
   const foot = opts.foot ?? (18 + lines.length * (size + 8));
   const cardW = w + edge * 2, cardH = h + edge + foot;
   c.globalAlpha = opts.alpha ?? 1;
   c.translate((x - edge + cardW / 2) * k, (y - edge + cardH / 2 + (opts.dy ?? 0)) * k);
   c.rotate(opts.tilt ?? 0);
+  if (opts.scale) c.scale(opts.scale, opts.scale);
   c.translate(-cardW / 2 * k, -cardH / 2 * k);
-  c.shadowColor = 'rgba(30, 24, 16, 0.28)'; c.shadowBlur = 22 * k; c.shadowOffsetY = 8 * k;
+  c.shadowColor = 'rgba(30, 24, 16, 0.28)'; c.shadowBlur = (22 + 34 * (opts.lift ?? 0)) * k; c.shadowOffsetY = (8 + 30 * (opts.lift ?? 0)) * k;
   c.fillStyle = '#ffffff'; roundRect(c, 0, 0, cardW * k, cardH * k, 10 * k); c.fill();
   c.shadowColor = 'transparent';
-  c.drawImage(img, edge * k, edge * k, w * k, h * k);
-  c.fillStyle = rgba(opts.ink, 0.82); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; tracking(c, 0);
+  if (opts.paint) { c.save(); c.translate(edge * k, edge * k); opts.paint(w * k, h * k); c.restore(); } else c.drawImage(img, edge * k, edge * k, w * k, h * k);
+  c.fillStyle = rgba(opts.ink, 0.82 * (opts.capAlpha ?? 1)); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; tracking(c, 0);
   lines.forEach((line, i) => c.fillText(line, edge * k, (edge + h + 12 + size + i * (size + 8)) * k));
   c.restore();
   return cardH;
@@ -172,18 +183,36 @@ function drawTag(c: CanvasRenderingContext2D, k: number, tone: Tone, rect: { x: 
 }
 
 function storyScene(s: Story): LiveScene {
-  const sources = [...new Set([s.main.src, ...s.prints.map((p) => p.src)])];
+  const sources = [...new Set([s.main.src, ...s.prints.map((p) => p.src), ...(s.light ? [s.light.off, s.light.green] : [])])];
   return {
     id: `bambu-${s.id}`,
     sources,
     create(images: BookImages, width: number, height: number) {
       const stage = createStage(width, height);
       const { k, base, fg } = stage;
-      return loopPage(stage, {
+      // ---- the light up close: whether it is wanted, how far the prints have moved (seconds), how long it has been down
+      let wanted = false, moved = 0, down = 0, lain = 0, over = false, raise = 0, still = false;
+      const scratch = s.light ? context(stage.keep(makeCanvas(516 * k, 775 * k))) : null;
+      const lit = s.light ? s.prints.find((p) => p.name === 'light') : undefined;
+      const photos = () => {
+        const [a, b, c] = [lit && images.get(lit.src), s.light && images.get(s.light.off), s.light && images.get(s.light.green)];
+        return a && b && c ? { lit: a, off: b, green: c } : null;
+      };
+      const page = loopPage(stage, {
         loop: 2, rest: 2, once: true,
-        step() { /* pure functions of time */ },
+        enter() { wanted = false; moved = 0; down = 0; lain = 0; over = false; raise = 0; },
+        step(_t, _clock, input) {
+          if (!s.light) return;
+          still = input.reduced;
+          if (still) { moved = wanted ? MOVE_ALL : 0; return; }
+          moved = clamp(moved + (wanted ? input.dt : -input.dt), 0, MOVE_ALL);
+          down = moved >= MOVE_ALL ? down + input.dt : wanted ? 0 : down;
+          lain = moved <= 0 ? lain + input.dt : wanted ? lain : 2;
+          raise += ((over && !wanted ? 1 : 0) - raise) * Math.min(1, input.dt * 12);
+        },
         draw(t, clock) {
           const { tone } = s;
+          const away = clamp(moved / MOVE_ALL);
           base.fillStyle = rgba(tone.paper); base.fillRect(0, 0, width, height);
           base.fillStyle = rgba(tone.ink, 0.13);
           for (let gx = AREA.x + 40; gx < AREA.x + AREA.w; gx += 80) for (let gy = AREA.y + 40; gy < AREA.y + AREA.h; gy += 80) {
@@ -192,7 +221,7 @@ function storyScene(s: Story): LiveScene {
 
           // ---- the main picture, with its labels
           const main = images.get(s.main.src);
-          if (main) {
+          if (main && moved <= 0) {
             const p = easeOut(seg(t, 0.05, 0.75));
             const h = s.main.w * main.naturalHeight / main.naturalWidth;
             printCard(base, k, main, s.main.x, s.main.y, s.main.w, s.main.caption, { alpha: clamp(p * 2.5), dy: (1 - p) * 40, capSize: 30, ink: tone.ink });
@@ -204,13 +233,14 @@ function storyScene(s: Story): LiveScene {
           if (s.chips) {
             const y0 = 812;
             base.textAlign = 'left'; base.textBaseline = 'alphabetic';
-            base.fillStyle = rgba(tone.mid, smoothstep(0.9, 1.3, t)); base.font = `680 ${26 * k}px ${SANS}`; tracking(base, 26 * k * 0.1);
+            const stay = 1 - smoothstep(0, 0.3, away);
+            base.fillStyle = rgba(tone.mid, smoothstep(0.9, 1.3, t) * stay); base.font = `680 ${26 * k}px ${SANS}`; tracking(base, 26 * k * 0.1);
             base.fillText(s.chips.label.toUpperCase(), 94 * k, (y0 + 20) * k); tracking(base, 0);
             const n = s.chips.list.length, gap = 10, cw = (950 - gap * (n - 1)) / n;
             s.chips.list.forEach((chip, i) => {
               const p = easeOut(seg(t, 1.0 + i * 0.07, 0.4));
-              if (p <= 0) return;
-              base.globalAlpha = clamp(p * 2);
+              if (p <= 0 || stay <= 0) return;
+              base.globalAlpha = clamp(p * 2) * stay;
               base.fillStyle = chip.hex;
               roundRect(base, (92 + i * (cw + gap)) * k, (y0 + 38 + (1 - p) * 16) * k, cw * k, 56 * k, 8 * k); base.fill();
               base.globalAlpha = 1;
@@ -237,15 +267,47 @@ function storyScene(s: Story): LiveScene {
           y += 4; tracking(base, 0);
           base.font = `450 ${43 * k}px ${SANS}`; base.fillStyle = rgba(tone.ink, 0.86);
           wrap(base, s.body, COL.w * k).forEach((line) => { base.fillText(line, COL.x * k, y * k); y += 60; });
+          // ---- the word beside the light, once it is up close
+          if (s.light && away > 0) {
+            const now = still ? LIT : lightAt(down);
+            const says = s.light.says[now.word];
+            const came = smoothstep(0.72, 1, away) * now.strength;
+            base.save(); base.globalAlpha = came; base.textAlign = 'left'; base.textBaseline = 'alphabetic';
+            base.fillStyle = rgba(says.colour); base.font = `600 ${92 * k}px ${SERIF}`; tracking(base, -92 * k * 0.012);
+            base.fillText(says.word, 672 * k, (396 + (1 - came) * 14) * k);
+            tracking(base, 0); base.fillStyle = rgba(tone.ink, 0.86); base.font = `450 ${40 * k}px ${SANS}`;
+            wrap(base, says.text, 400 * k).forEach((line, i) => base.fillText(line, 674 * k, (458 + i * 52 + (1 - came) * 14) * k));
+            base.restore();
+          }
           stage.tooth(0.06);
 
-          // ---- the column's prints
-          s.prints.forEach((pr) => {
+          // ---- the big picture, carried over to the column
+          if (main && moved > 0) {
+            const at = poseAt('wall', { x: s.main.x, y: s.main.y, w: s.main.w, tilt: 0 }, moved);
+            printCard(fg, k, main, at.x, at.y, at.w, s.main.caption, { tilt: at.tilt, lift: at.lift, capSize: 30, ink: tone.ink });
+          }
+
+          // ---- the column's prints (the light last: it is carried over the others)
+          const order = s.light ? [...s.prints].sort((a, b) => Number(a.name === 'light') - Number(b.name === 'light')) : s.prints;
+          order.forEach((pr) => {
             const img = images.get(pr.src);
             if (!img) return;
             const p = easeOut(seg(t, pr.delay, 0.7));
             if (p <= 0) return;
-            printCard(fg, k, img, pr.x, pr.y, pr.w, pr.caption, { tilt: pr.tilt, alpha: clamp(p * 2.5), dy: (1 - p) * 50, ink: [70, 58, 52] });
+            const at = pr.name ? poseAt(pr.name, { x: pr.x, y: pr.y, w: pr.w, tilt: pr.tilt ?? 0 }, moved) : { ...pr, tilt: pr.tilt, lift: 0 };
+            const three = pr.name === 'light' ? photos() : null;
+            if (three) { at.y -= 12 * raise; at.lift = Math.max(at.lift, raise * 0.4); }
+            // (it goes out as it is picked up, so that it can climb once it is down; on the way back it goes out the same way
+            // and comes on again as it is laid in its place)
+            const up = lightAt(down), small = restingLight(lain);
+            const light = still ? LIT : moved >= MOVE_ALL ? up : away > 0.5
+              ? { ...up, strength: wanted ? 0 : up.strength * smoothstep(0.55, 1, away) } : { ...small, strength: small.strength * (1 - smoothstep(0.08, 0.45, away)) };
+            // (its caption is three lines small and one line big: the old one goes, the card changes height, the new one comes)
+            const cap = three && moved > 0 ? { wrapAt: away < 0.5 ? pr.w : 516, foot: 126 - 72 * smoothstep(0.3, 0.7, away), capAlpha: Math.abs(smoothstep(0.1, 0.42, away) + smoothstep(0.58, 0.9, away) - 1) } : {};
+            printCard(fg, k, img, at.x, at.y, at.w, pr.caption, {
+              ...cap, tilt: at.tilt, lift: at.lift, alpha: clamp(p * 2.5), dy: (1 - p) * 50, ink: [70, 58, 52], scale: three ? 1 + 0.05 * raise : undefined,
+              paint: three && scratch ? (w, h) => paintLight(fg, scratch, w, h, three, light) : undefined,
+            });
           });
 
           // ---- the column's cards
@@ -272,6 +334,25 @@ function storyScene(s: Story): LiveScene {
           }
         },
       });
+      if (!s.light || !lit) return page;
+      const toggle = () => { wanted = !wanted; over = false; };
+      return {
+        ...page,
+        point(x, y, press) {
+          const px = x * 2000, py = y * 1200;
+          const img = images.get(lit.src);
+          const h = img ? lit.w * img.naturalHeight / img.naturalWidth : 0;
+          const on = wanted || (px > lit.x - 12 && px < lit.x + lit.w + 12 && py > lit.y - 12 && py < lit.y + h + 126);
+          over = on && !wanted;
+          if (on && press) toggle();
+          return on;
+        },
+        act(close) {
+          if (close && !wanted) return false;
+          toggle();
+          return true;
+        },
+      };
     },
   };
 }

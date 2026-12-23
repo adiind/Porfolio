@@ -954,3 +954,7 @@
 /* At the Snapdeal courier bag (lib/mat/snapdeal/mailerLayer.ts): the same. A hand over the invoice, the shirt and the stock box. */
 .fb-root[data-snapdeal='true'] .fb-canvas { cursor: default !important; }
 .fb-root[data-snapdeal='true'][data-snapdeal-pointer='true'] .fb-canvas { cursor: pointer !important; }
+
+/* what a press on something printed on the page does, for the keyboard: seen only while it has focus */
+.fb-act { position: absolute; left: 50%; bottom: 84px; z-index: 6; transform: translateX(-50%); padding: 10px 16px; border: 0; border-radius: 999px; background: #0b1020; color: #fff; font: 600 14px/1.2 inherit; font-family: inherit; opacity: 0; pointer-events: none; }
+.fb-act:focus-visible { opacity: 1; outline: 2px solid #fff; outline-offset: 2px; }
