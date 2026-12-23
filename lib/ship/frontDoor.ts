@@ -17,17 +17,12 @@ export const isExperiencePath = (pathname: string): boolean => /^\/experience(\/
  */
 export const fitsBySize = (w: number, h: number): boolean => w >= 760 && h > 0 && w / h >= 1.15;
 
-/** three.js (r163 and later) draws with WebGL 2 only, so that is what is probed. The throwaway context is released. */
-function hasWebGL2(): boolean {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    if (!gl) return false;
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return true;
-  } catch {
-    return false;
-  }
-}
+/**
+ * three.js (r163 and later) draws with WebGL 2 only. Only asked whether the browser knows it: making a throwaway context to
+ * try it held every first load for about 30 ms (120 on a slow computer). One that knows WebGL 2 but cannot start it is
+ * caught when the engine is made, and sent to the flat home (components/flipbook/FlipBookApp.tsx, `fallback`).
+ */
+const hasWebGL2 = (): boolean => typeof WebGL2RenderingContext !== 'undefined';
 
 /**
  * True when this browser gets the 3D home at "/": a window wide enough (see fitsBySize) and a working WebGL 2 context.

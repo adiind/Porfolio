@@ -132,11 +132,11 @@ export function landHello(to: HelloLanding | null, reducedMotion: boolean): Prom
     ...shadowLayers(shadowHeight('word:hello') ?? 1).map((layer, i) => `${(layer.x * k).toFixed(2)}px ${(-layer.y * k).toFixed(2)}px ${(layer.blur * k).toFixed(2)}px ${ink}${(layer.amount * (i === 2 ? 0.82 : 1)).toFixed(3)})`),
   ].join(', ');
   // (its colours turn as the light reaches it, not before: "Adi." turning black in the dark would vanish for a moment)
-  words.style.transition = 'color .5s ease .55s, text-shadow .5s ease .55s';
+  words.style.transition = 'color .3s ease .3s, text-shadow .3s ease .3s';
   const em = words.querySelector('em') as HTMLElement | null;
   // "Adi." stays light like "Hi, I'm" while the room around it is dim, and turns black only once the light has reached the
   // mat where it is (black reads there then); it is black by the time the cut letters take over
-  if (em) em.style.transition = 'color .5s ease .55s';
+  if (em) em.style.transition = 'color .3s ease .3s';
   let black = false;
   const toBlack = () => {
     if (!em || black) return;
@@ -158,7 +158,7 @@ export function landHello(to: HelloLanding | null, reducedMotion: boolean): Prom
     for (let i = 0; i < 24; i += 1) { t = (lo + hi) / 2; const bx = 3 * (1 - t) ** 2 * t * 0.16 + 3 * (1 - t) * t * t * 0.24 + t ** 3; if (bx < x) lo = t; else hi = t; }
     return 3 * (1 - t) ** 2 * t * 0.84 + 3 * (1 - t) * t * t + t ** 3;
   };
-  const GLIDE = 650;
+  const GLIDE = 460;
   return new Promise((resolve) => {
     let start = 0;
     let done = false;

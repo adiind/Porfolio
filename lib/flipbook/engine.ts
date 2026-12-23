@@ -570,7 +570,8 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
   /** Seconds the light takes to come up: 1.3, or 0.35 once the visitor scrolls before it is full (hurryDawn). */
   // (a quick pass of light over the room, started the moment the scene is ready: no fixed wait of its own. Adi, 2026-11-20:
   // the bulb was a workaround and must not add time.)
-  let dawnSeconds = 0.6;
+  // (0.6 until 2026-12-22: "It's not snappy enough")
+  let dawnSeconds = 0.42;
   let litTold = false;
   let viewTan = 0.2;
   let viewAspect = 1.6;
@@ -2112,6 +2113,8 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
   const observer = new ResizeObserver(() => resize());
   observer.observe(canvas);
   resize();
+  // (the table's shader is the biggest: the graphics card starts on it now, while the stage's pictures are still coming)
+  renderer.compile(scene, camera);
 
   if (opts.debug) {
     (window as unknown as { __flipbook?: unknown }).__flipbook = {
@@ -2354,7 +2357,7 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
       invalidate();
     },
     hurryDawn() {
-      dawnSeconds = 0.35;
+      dawnSeconds = Math.min(dawnSeconds, 0.35);
       invalidate();
     },
     dawn() {
