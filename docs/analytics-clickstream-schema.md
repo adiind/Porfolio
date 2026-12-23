@@ -10,7 +10,7 @@
 - **Unified Runtime** ([public/shared/clickstream.js](../public/shared/clickstream.js), [lib/posthog.ts](../lib/posthog.ts), [lib/analytics.ts](../lib/analytics.ts)):
   - Loaded across all 4 portfolio surfaces so every visitor keeps one unified anonymous session.
   - **Zero render/load regression:** On `/` (3D mat), PostHog SDK + session replay load only *after* `.fb-root[data-lit="true"]` and browser idle; on static surfaces, only after `window.load` + 900 ms + idle. Early events are buffered and flushed in order.
-  - **Privacy & performance:** Honors `portfolio_analytics_opt_out` (toggled in desktop and mobile Profile drawers), strips PII keys (`name`, `email`, `message`, `input`, `text`, `query`, `search`), skips `/studio`, masks all inputs in Session Replay, and keeps `recordCanvas: false` so Three.js WebGL stays at 60 FPS.
+  - **Privacy & performance:** Honors `portfolio_analytics_opt_out` (toggled in desktop and mobile Profile drawers), strips PII keys (`name`, `email`, `message`, `input`, `text`, `query`, `search`), skips `/studio`, masks all inputs in Session Replay, blocks the Bot chat log from replay and autocapture (`ph-no-capture` on `#log`: typed words are written back into it), and keeps `recordCanvas: false` so Three.js WebGL stays at 60 FPS.
   - **Iframe bridge** ([public/shared/story-clickstream.js](../public/shared/story-clickstream.js)): Framed scroll stories emit scroll-depth, section-view, and control-click events via same-origin `postMessage` into the parent window's single session (no duplicate SDKs or double pageviews).
 
 - **Robots:** automated browsers (`navigator.webdriver`, e.g. the live check) are not counted. `?ph_debug=1` overrides that and the localhost switch-off, for testing.
