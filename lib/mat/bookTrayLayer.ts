@@ -20,6 +20,7 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { MatLayer, MatLayerContext } from '../flipbook/matLayer';
+import { breath } from '../flipbook/quiet';
 
 /* ---------- sizes (cm) ---------- */
 const W = 22;            // a book's width, spine to fore-edge (one table unit)
@@ -282,6 +283,8 @@ export function titledCover(b: TrayBook, cover: HTMLImageElement | null, cw = 12
 
 export interface BookTrayLayer extends MatLayer {
   readonly ready: Promise<void>;
+  /** Every cover is loaded and drawn now, as it lies in the stack and as it comes out of it: a click then draws nothing. */
+  prepare(): Promise<void>;
   /** The book under the pointer (or the last touch) in the stack, if any. */
   pickAt(): string | null;
   /** Take a book out: it slides out of the stack and lands flat where the engine's book lies (`land`). Resolves when it has landed. */
@@ -597,6 +600,12 @@ export function createBookTrayLayer(opts: {
 
   const layer: BookTrayLayer = {
     ready,
+    async prepare() {
+      await ready;
+      slots.forEach((s) => s.want());
+      await Promise.all(slots.map((s) => s.loaded));
+      for (const s of slots) { await breath(); s.plain(); }
+    },
     get busy() { return Boolean(flight || out || taking); },
     attach(c) {
       ctx = c; build(c);

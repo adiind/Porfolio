@@ -20,7 +20,7 @@ import { createLens } from '../flipbook/lens';
 import {
   TEXT, BIND, RIDER_RED, board, clipping, fabric, insidePrint, kraftPaper, label, linerWith, paperBagFront, photoPrint, receipt, rescueSheets, riderFlap, riderFront, riderLidTop, riderPlain, riderRim, riderStrap, roundCorners, type ClipRegion, type ProjectId,
 } from './zomatoBagArt';
-import { whenQuiet, whenStill } from '../flipbook/quiet';
+import { breath, whenQuiet, whenStill } from '../flipbook/quiet';
 import { createRescueScene } from './rescueScene';
 import { createRescueDesk } from './rescueDesk';
 import { NARROW, NARROW_BELOW_ASPECT, WIDE } from './rescueLayout';
@@ -174,6 +174,8 @@ interface Item {
 
 export interface BagLayer extends MatLayer {
   ready: Promise<void>;
+  /** Everything inside the bag is made now, unseen, a piece at a time: a click then makes nothing. */
+  prepare(): Promise<void>;
   /** The camera is on its way to the poster: the bag lands and unpacks. */
   arrive(): void;
   /** The camera is leaving: everything goes back in, from wherever it is, and the bag shuts on the way. */
@@ -211,6 +213,7 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
   let laterAsked = false;
   let interiorLoaded = false;
   let interiorFetching = false;
+  let interiorIn: Promise<void> | null = null;
   let interiorReady: ((pictures: HTMLImageElement[]) => void) | null = null;
   let markImg: HTMLImageElement | null = null;
   // (each of these holds the page for a moment: they wait until the visitor has let go of it, lib/flipbook/quiet.ts.
@@ -225,7 +228,7 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
   const ensureInterior = (urgent: boolean) => {
     if (interiorLoaded || interiorFetching || !ctx || !markImg) return;
     interiorFetching = true;
-    void loadBagInterior().then((pics) => {
+    interiorIn = loadBagInterior().then((pics) => {
       interiorFetching = false;
       if (!ctx || interiorLoaded) return;
       interiorLoaded = true;
@@ -948,6 +951,12 @@ export function createBagLayer(opts: { prop: { x: number; y: number; w: number; 
     update: (dt, camera) => update(dt, camera),
     dispose() { rescueDesk?.dispose(); rescueScene?.dispose(); if (ctx) ctx.scene.remove(group); disposables.forEach((d) => d.dispose()); ctx = null; },
     ready,
+    async prepare() {
+      await ready;
+      ensureInterior(false);
+      await interiorIn;
+      while (ctx && later.length && state === 'rest') { later.shift()!(); await breath(); }
+    },
     itemView(id: ItemId | null, open = 0, zoom = 1, pitch = 0.3) { dbgItem = id ? { id, open, zoom, pitch } : null; ctx?.invalidate(); },
     frontView(c: number | null = 0.9, elev = 0.27, zoom = 1) { dbg = c === null ? null : { clock: c, elev, zoom }; ctx?.invalidate(); },
     arrive() {

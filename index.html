@@ -112,11 +112,6 @@
       // a phone or a narrow or tall window gets the flat page (FlipBookApp sends it there): no dark room on the way
       if (innerWidth < 760 || innerWidth / innerHeight < 1.15) return;
       document.documentElement.style.background = '#02070f';
-      // the page is tall enough to scroll from the first moment: a scroll while the room was dark used to be lost, because
-      // the second screen (and the page's height with it) comes with the light. FlipBookApp.tsx takes this away again.
-      // (not on Back or a reload: there the browser and the app put the page back where it was, by its real height)
-      var way = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-      if (!way || way.type === 'navigate') document.documentElement.style.minHeight = Math.round(innerHeight + innerWidth * 655 / 1440) + 'px';
       // the greeting, in the cut letters' own typeface (the same file lib/flipbook/pageArt.ts loads for the mat's cards, so
       // it is fetched once); shown when the face has arrived, or after 3.5 s in whatever face there is (a slow line
       // keeps the room dark a little longer rather than showing a stand-in face that then jumps). Once per visit: coming

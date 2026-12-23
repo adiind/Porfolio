@@ -411,7 +411,9 @@ export function createLockboxLayer(opts: { x: number; y: number; /** radians, co
   let viewMode: 'home' | 'close' = 'home';
   /** built and shown at the end of its build; asked for by the view (present) */
   let built = false; let wanted = true;
-  const showing = () => { const on = built && wanted; root.visible = on; shadows.forEach((s) => { s.mesh.visible = on; }); };
+  /** the room's light has begun: built before it, the box waits unseen (it would stand alone in the dark while the rest is made ready) */
+  let dawned = false;
+  const showing = () => { const on = built && wanted && dawned; root.visible = on; shadows.forEach((s) => { s.mesh.visible = on; }); };
   const pivot = new Group(); const lid = new Group(); const lockG = new Group(); const shackle = new Group(); const bolt = new Group();
   const shadows: Array<{ mat: ShaderMaterial; mesh: Mesh }> = [];
   /** what the lock's boss shades: the lid's paint and the steel ring round the boss */
@@ -702,6 +704,7 @@ export function createLockboxLayer(opts: { x: number; y: number; /** radians, co
       })().catch((error: unknown) => { console.error('The Self lockbox could not be built', error); }).then(resolve);
     },
     update(_dt, camera) {
+      if (!dawned && ctx && ctx.dawn.value > 0) { dawned = true; showing(); }
       if (viewMode === 'close') {
         // slanted 0.5 rad as the bag's close-ups are; the box low in the window, room above it for the lid standing open
         const p = new Vector3(0, 0.3, 0).applyMatrix4(root.matrixWorld);

@@ -188,10 +188,10 @@ export interface FlipBookEngine {
    * The first time the room is dark; pass `lit` when the lights are already on (another book has been picked up).
    */
   setStage(stage: StageSpec, lit?: boolean): void;
+  /** The closed live book's first spread is drawn now (its pictures handed over with addImages), so that its opening draws nothing. */
+  drawAhead(): Promise<void>;
   /** Bring the light up (the opening). */
   dawn(): void;
-  /** The visitor is already scrolling: the light comes the rest of the way up in about a third of a second. */
-  hurryDawn(): void;
   /** How far the light has come up, 0 (dark room) to 1 (full): the shaders' uDawn (the loading greeting keeps time with it). */
   readonly dawnLevel: number;
   /** Fly down to one poster, or back up to the wide view (null). */
@@ -571,11 +571,11 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
   let captureReq: ((url: string | null) => void) | null = null;
   let captureQuality = 0.86;
   let dawning = false;
-  /** Seconds the light takes to come up: 1.3, or 0.35 once the visitor scrolls before it is full (hurryDawn). */
+  /** Seconds the light takes to come up. */
   // (a quick pass of light over the room, started the moment the scene is ready: no fixed wait of its own. Adi, 2026-11-20:
   // the bulb was a workaround and must not add time.)
   // (0.6 until 2026-12-22: "It's not snappy enough")
-  let dawnSeconds = 0.42;
+  const dawnSeconds = 0.42;
   let litTold = false;
   let viewTan = 0.2;
   let viewAspect = 1.6;
@@ -1126,6 +1126,8 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
   const drawings: Array<{ key: string; at: number; ms: number }> = [];
   let calmSince = 0;
   let filledTold = true;
+  /** Someone waits for the closed book to be drawn ready for its opening (drawAhead): no pauses then, nothing moves. */
+  let ahead: (() => void) | null = null;
   /** A held opening of the cover (see arrive): it goes ahead as soon as the first spread has been drawn. */
   let held: (() => void) | null = null;
   const idle = (fn: () => void) => {
@@ -1156,14 +1158,14 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
     if (pumping || disposed || !gradual) return;
     pumping = true;
     // (while the reader waits at the closed cover the first spread is drawn without pauses: nothing moves then)
-    window.setTimeout(() => idle(() => {
+    window.setTimeout(() => (ahead ? (fn: () => void) => fn() : idle)(() => {
       pumping = false;
       if (disposed || !gradual) return;
-      if (!calm()) { calmSince = 0; pump(); return; }
+      if (!ahead && !calm()) { calmSince = 0; pump(); return; }
       const now = performance.now();
       if (!calmSince) calmSince = now;
       // (let a motion that has just ended settle first: its last frames are the ones a stall would show)
-      if (now - calmSince < 100 && !held) { pump(); return; }
+      if (now - calmSince < 100 && !held && !ahead) { pump(); return; }
       // (a picture drawn by the piece before goes up first, as a piece of its own)
       const up = stageSpec ? waitingUpload() : null;
       if (up) { renderer.initTexture(up); pump(); return; }
@@ -1182,6 +1184,7 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
         return;
       }
       lastTried = '';
+      if (ahead && firstSpreadDrawn()) { const done = ahead; ahead = null; done(); }
       const whole = leaves.every((leaf) => leaf.flatDone && leaf.backDone && !leaf.rough && !leaf.backRough);
       if (whole && !filledTold && book) {
         // every page is drawn: from here on the book behaves as one set whole
@@ -1189,7 +1192,7 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
         gradual = false;
         opts.onFilled?.(book.slug);
       }
-    }), held ? 0 : 34);
+    }), held || ahead ? 0 : 34);
   }
 
   /** The first spread of a gradual book is drawn: the back of the cover, and the page the cover uncovers. */
@@ -2395,9 +2398,9 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
       scrolledAt = performance.now();
       invalidate();
     },
-    hurryDawn() {
-      dawnSeconds = Math.min(dawnSeconds, 0.35);
-      invalidate();
+    drawAhead() {
+      if (!gradual) return Promise.resolve();
+      return new Promise<void>((done) => { const before = ahead; ahead = () => { before?.(); done(); }; pump(); });
     },
     dawn() {
       if (dawning) return;

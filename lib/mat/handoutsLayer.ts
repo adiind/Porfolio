@@ -27,7 +27,7 @@ import type { MatLayer, MatLayerContext } from '../flipbook/matLayer';
 import { createLens } from '../flipbook/lens';
 import { PerspectiveCamera } from 'three';
 import { END, CLOSE_SPEED, OPEN_SPEED, between, flow, glide } from './handoutsStory';
-import { whenStill } from '../flipbook/quiet';
+import { breath, whenStill } from '../flipbook/quiet';
 
 const CM = 1 / 38;
 export const SHEET = { w: 27.94 * CM, h: 21.59 * CM } as const;
@@ -283,6 +283,8 @@ const loadImage = (src: string) => new Promise<HTMLImageElement>((resolve, rejec
 
 export interface HandoutsLayer extends MatLayer {
   ready: Promise<void>;
+  /** The lower decks' slides are drawn now, unseen, one at a time: a click then draws nothing. */
+  prepare(): Promise<void>;
   /** The camera is coming down to the stack: take the clip off and deal the decks out. */
   arrive(): void;
   /** The camera is leaving: everything goes back onto the stack, quickly, and the clip goes back on. */
@@ -512,6 +514,7 @@ export function createHandoutsLayer(opts: { x: number; y: number; /** degrees, t
   const pumpLower = () => { if (!pendingLower.length || !ctx) return; const c = ctx; whenStill(() => { if (ctx !== c) return; pendingLower.shift()?.(); pumpLower(); }, 1000); };
   let lowerLoaded = false;
   let lowerAsked = false;
+  let lowerIn: Promise<void> | null = null;
   let lowerScheduled = false;
   const ensureLower = (urgent = false) => {
     if (!ctx || opts.slides.length <= 1) return;
@@ -519,7 +522,7 @@ export function createHandoutsLayer(opts: { x: number; y: number; /** degrees, t
     if (lowerAsked) return;
     lowerAsked = true;
     const c = ctx;
-    Promise.all(opts.slides.slice(0, -1).map(loadImage)).then((lowerSlides) => {
+    lowerIn = Promise.all(opts.slides.slice(0, -1).map(loadImage)).then((lowerSlides) => {
       if (ctx !== c || lowerLoaded) return;
       lowerLoaded = true;
       fillLower?.(lowerSlides, urgent);
@@ -528,6 +531,10 @@ export function createHandoutsLayer(opts: { x: number; y: number; /** degrees, t
 
   return {
     ready,
+    async prepare() {
+      await ready; ensureLower(false); await lowerIn;
+      while (ctx && pendingLower.length) { pendingLower.shift()!(); await breath(); }
+    },
     attach(c) {
       ctx = c;
       // Only fetch the visible top deck slide before lit; hidden lower decks load after lit or on open

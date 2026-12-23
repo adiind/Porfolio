@@ -31,7 +31,8 @@ import { ROLES, WORDS_BIG_BELOW, summaryRoll, type GreetingSet } from '../../lib
 import { resumeSheetPicture, wordProps } from '../../lib/mat/wordStage';
 import { DESIGN_CARDS } from '../../lib/mat/designCards';
 import { openCaseStudy, warmCaseStudies } from '../../lib/mat/caseStudyHandoff';
-import { holdBackground, whenQuiet, whenStill } from '../../lib/flipbook/quiet';
+import { holdBackground, whenQuiet } from '../../lib/flipbook/quiet';
+import { createWarmLayer, SET_UP_MOST_MS, setUp, type SetUp, type WarmLayer } from '../../lib/mat/setUp';
 import { HOME, onFirstScreen } from '../../lib/mat/homeLayout';
 import { CLIPBOARD, CLIPBOARD_LAY, clipboardShade, drawClipboard } from '../../lib/mat/designClipboards';
 import { withShadowHeight } from '../../lib/mat/shadowHeights';
@@ -479,8 +480,6 @@ function fetchOpeningSpread(slug: string): void {
 }
 
 /** The flat home page: what phones and browsers without 3D get in place of the stage. (Lives under review/ for now.) */
-/** Keys that scroll the page. */
-const SCROLL_KEYS = new Set(['ArrowDown', 'PageDown', 'End', ' ', 'Spacebar']);
 
 const FLAT_HOME = '/home-flat/';
 const flatHomeForCurrentView = () => FLAT_HOME + (/^#experience-(self|zomato|udaan|schmooze|snapdeal)$/.test(window.location.hash) ? window.location.hash : '');
@@ -609,9 +608,16 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   const vaultRef = useRef<HTMLDivElement>(null);
   const vaultSceneRef = useRef<HTMLDivElement>(null);
   const vaultBackRef = useRef<HTMLButtonElement>(null);
-  /** The room's light has begun to come up (the opening's switchOn): Self's box is built then, in the dark. */
+  /** The first screen is drawn, in the dark: everything else is made ready now, before the light (lib/mat/setUp.ts). */
   const lightBegun = useRef<{ promise: Promise<void>; open(): void } | null>(null);
   if (!lightBegun.current) { let open = () => {}; const promise = new Promise<void>((resolve) => { open = resolve; }); lightBegun.current = { promise, open }; }
+  const [settingUp, setSettingUp] = useState(false);
+  const setUpRef = useRef<SetUp | null>(null);
+  /** Clicked before it was ready (a slow line only). */
+  const asked = useRef<string | null>(null);
+  const warmRef = useRef<{ layer: WarmLayer; engine: FlipBookEngine; remove(): void } | null>(null);
+  /** Opened as each comes in, once: the GitHub card's print, the live book drawn as far as its first spread, the clipboards' pictures. */
+  const parts = useMemo(() => { const gate = () => { let open = () => {}; const shut = new Promise<void>((done) => { open = done; }); return { shut, open }; }; return { github: gate(), book: gate(), clips: gate() }; }, []);
   const handoutsRef = useRef<{ layer: HandoutsLayer; engine: FlipBookEngine; remove(): void } | null>(null);
   const hoverRingsRef = useRef<{ layer: MatHoverRings; engine: FlipBookEngine; remove(): void } | null>(null);
   /** The floppy disks (lib/mat/floppies/floppyLayer.ts): one for each engine. */
@@ -865,7 +871,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     floppyRef.current?.remove();
     const layer = createFloppyLayer({
       x: target.x, y: target.y, turn: (-FLOPPY_AT.turn * Math.PI) / 180, repos: FLOPPY_REPOS, canvas, reduced: reducedMotion,
-      target: target.image as HTMLCanvasElement, after: onFirstScreen(FLOPPY_AT.y, FLOPPY_SIZE * matStage.booklet.w) ? lightBegun.current!.promise : litGate.shut, onHeld: setFloppyAt,
+      target: target.image as HTMLCanvasElement, after: lightBegun.current!.promise, onHeld: setFloppyAt,
     });
     floppyRef.current = { layer, engine, remove: engine.addLayer(layer) };
     layer.present(modeRef.current === 'wide' || modeRef.current === 'poster' || modeRef.current === 'vault');
@@ -905,14 +911,12 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   // bag unpacks onto the ground the box stands on; a book; the record) the box is out of the scene, not just out of sight
   // of the camera, so it can never lie over another piece (a leak reported 2026-12-01; e2e/mat-piece-teardown.spec.ts).
   useEffect(() => { selfRef.current?.play.lockbox.present(mode === 'wide' || mode === 'vault' || botOut()); }, [mode, stageSpec]);
-  // Half a second after the room is lit (or the moment the pointer reaches the box, if that is sooner), everything the
+  // (as the table is set, before the light: lib/mat/setUp.ts) everything the
   // play needs is built and sent to the graphics card, unseen, a little a frame: the click then makes nothing (measured:
   // scripts/perf/self-frames.mjs).
   useEffect(() => {
-    if (!staged || fallback || !lit) return undefined;
-    const soon = window.setTimeout(() => { void selfRef.current?.play.warmUp(); }, reducedMotion ? 0 : 500);
-    return () => window.clearTimeout(soon);
-  }, [fallback, lit, reducedMotion, staged, stageSpec]);
+    if (staged && !fallback && lit) void selfRef.current?.play.warmUp();
+  }, [fallback, lit, staged, stageSpec]);
 
   // Context text stenciled on the mat around each 3D object while hovered (lib/mat/matHoverRings.ts).
   // Built lazily per object on first hover so first-light time and startup GPU memory stay untouched.
@@ -1025,13 +1029,13 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       x: target.x + trayFootFor().dy * Math.sin(TRAY_TURN), y: target.y - trayFootFor().dy * Math.cos(TRAY_TURN), books: FLIP_BOOKS.map(trayBook), target: target.image as HTMLCanvasElement,
       land: { x: 0, y: 0, turn: (-BOOK_LAND.turn * Math.PI) / 180 }, turn: TRAY_TURN, reducedMotion,
       // (the covers under the top one come once the room is lit: before that only their title bands show)
-      coversAfter: litGate.shut, topCoverAfter: booksSeen() ? undefined : lightBegun.current!.promise,
+      coversAfter: lightBegun.current!.promise, topCoverAfter: booksSeen() ? undefined : lightBegun.current!.promise,
       canHover: () => modeRef.current === 'wide',
       onHover: (slug) => stageActs.current.hover(slug ? `book:${slug}` : null),
     });
     trayRef.current = { layer, engine, remove: engine.addLayer(layer) };
     if (debug) (window as unknown as { __tray?: unknown }).__tray = layer;
-  }, [debug, fallback, litGate, reducedMotion, stageSpec, staged]);
+  }, [debug, fallback, reducedMotion, stageSpec, staged]);
   useEffect(() => () => { trayRef.current?.remove(); trayRef.current = null; }, []);
 
   // The summary card's bold line wears his hats in turn (lib/mat/wordPieces.ts ROLES): one held for a while, then it rolls
@@ -1076,7 +1080,8 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     const canvas = canvasRef.current;
     const target = stageSpec?.props.find((prop) => prop.id === GITHUB_ID);
     const year = GITHUB_YEAR;
-    if (!staged || !lit || fallback || !engine || !canvas || !target || !year) return undefined;
+    if (staged && ready && !year) parts.github.open();
+    if (!staged || !(lit || settingUp) || fallback || !engine || !canvas || !target || !year) return undefined;
     const card = target.image as HTMLCanvasElement;
     if (githubRef.current?.engine === engine && githubRef.current.card === card) return undefined;
     let gone = false;
@@ -1099,10 +1104,11 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
         swap: (mine) => engine.setPropImage(GITHUB_ID, mine ? empty : card),
       });
       githubRef.current = { layer, engine, card, remove: engine.addLayer(layer) };
+      parts.github.open();
       if (debug) (window as unknown as { __github?: unknown }).__github = { get layer() { return layer; } };
-    }, () => undefined);
+    }, () => parts.github.open());
     return () => { gone = true; };
-  }, [debug, fallback, lit, reducedMotion, stageSpec, staged]);
+  }, [debug, fallback, lit, parts, ready, reducedMotion, settingUp, stageSpec, staged]);
   useEffect(() => () => { githubRef.current?.remove(); githubRef.current = null; }, []);
 
   // At the opened GitHub card: a click on its count opens the repository in a new tab (the engine never sees it, so it is
@@ -1449,28 +1455,21 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     holdBackground(!lit);
     return () => holdBackground(false);
   }, [fallback, lit, staged]);
-  useEffect(() => {
-    if (!lit || bookDue) return undefined;
-    let live = true;
-    const look = () => whenStill(() => { if (!live) return; if (modeRef.current === 'wide') setBookDue(true); else window.setTimeout(look, 1000); }, 500);
-    look();
-    return () => { live = false; };
-  }, [bookDue, lit]);
-  // page 2's pictures: the clipboards', asked for as the light begins and put on their boards once it is full, one a frame
+  // page 2's pictures: the clipboards', put on their boards as the table is set, one a frame
   useEffect(() => {
     if (!staged || fallback || !stageSpec) return undefined;
     let live = true;
     void lightBegun.current!.promise.then(askClips).then(async (pictures) => {
-      await litGate.shut;
       for (let i = 0; live && i < DESIGN_CARDS.length; i += 1) {
         const id = `design:${DESIGN_CARDS[i].id}`;
         const image = clipboardPicture(i, pictures);
         if (stageSpec.props.find((prop) => prop.id === id)?.image !== image) engineRef.current?.setPropImage(id, image);
-        await new Promise<void>((next) => { window.setTimeout(next, 32); });
+        await new Promise<void>((next) => { window.setTimeout(next, 0); });
       }
-    }).catch(() => undefined);
+      if (live) parts.clips.open();
+    }).catch(() => parts.clips.open());
     return () => { live = false; };
-  }, [fallback, litGate, stageSpec, staged]);
+  }, [fallback, parts, stageSpec, staged]);
 
   useEffect(() => {
     const bare = staged && !bookDue;
@@ -1535,7 +1534,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   // (Adi, 2026-11-20: ~17 MB downloaded in the first 6 s after the room lit, 85% of it closed books' inside pages.)
   // Each page goes to the engine as it lands, and the engine draws it while nothing moves. The typefaces the pages draw
   // with come first, so none is drawn in a stand-in one.
-  const insideNow = staged && setFor === book.slug && (lit || wanted === book.slug);
+  const insideNow = staged && setFor === book.slug && (lit || settingUp || wanted === book.slug);
   const insideAll = wanted === book.slug;
   useEffect(() => {
     if (!insideNow) return undefined;
@@ -1545,12 +1544,15 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     const fetch = fetchBookPages(book, book.pages.map((_, index) => index).slice(1, insideAll ? undefined : 3), (_, pictures) => {
       pictures.forEach((picture, src) => got.set(src, picture));
       void fonts.then(() => { if (live) engineRef.current?.addImages(book, got); }, () => undefined);
-    }, () => undefined);
+    }, () => {
+      // (what was asked for is in: the closed book is drawn as far as its first spread, for the table's setting)
+      void fonts.then(() => (live ? engineRef.current?.drawAhead() : undefined), () => undefined).then(() => parts.book.open());
+    });
     inside.current = fetch;
     // (picked up before its inside was asked for: the first spread goes first)
     if (wantedRef.current === book.slug) fetch.hurry(engineRef.current?.spread ? [1, 2] : [1]);
     return () => { live = false; fetch.stop(); if (inside.current === fetch) inside.current = null; };
-  }, [book, insideNow, insideAll]);
+  }, [book, insideNow, insideAll, parts]);
 
   // On a page turn the pages just ahead are asked for first, ahead of the rest of the book's inside.
   useEffect(() => {
@@ -1611,51 +1613,41 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   const showRef = useRef(showHello);
   showRef.current = showHello;
 
-  /** The visitor scrolled before the scene was drawn (see "a scroll before the scene is drawn" below). */
-  const scrolledEarly = useRef(false);
-  // the opening: once the scene is drawn, in the dark, the light comes up
+  // The opening: once the first screen is drawn, in the dark, everything on the mat is made ready to open (lib/mat/setUp.ts),
+  // and only then does the light come up and the mat answer. Nothing is asked of the visitor and nothing answers before.
   useEffect(() => {
     if (!staged || !ready || fallback) return undefined;
-    let started = false;
+    let live = true;
+    const engine = engineRef.current;
+    if (engine && warmRef.current?.engine !== engine) { warmRef.current?.remove(); const layer = createWarmLayer(); warmRef.current = { layer, engine, remove: engine.addLayer(layer) }; }
+    lightBegun.current!.open();
+    setSettingUp(true);
+    setBookDue(true);
     const switchOn = () => {
-      if (started) return;
-      started = true;
-      window.clearTimeout(start);
+      if (!live) return;
       // (the moment the light starts, for scripts that time the page: scripts/perf/probe.mjs)
       document.documentElement.setAttribute('data-mat-light', 'on');
       engineRef.current?.dawn();
-      // (one frame on, so the light's first frame is out before the box's build holds the page)
-      window.requestAnimationFrame(() => lightBegun.current?.open());
       // the greeting travels onto the cut letters on the mat while the light comes up, and hands over to them once it is full
       void landHello(landingRef.current(), reducedMotion).then(() => setGreeting((g) => (g === 'held' ? 'landed' : g)));
     };
-    // (the light comes up the moment the scene is drawn: nothing is held on screen for its own sake)
-    const start = window.setTimeout(switchOn, 0);
-    // A visitor who scrolls while the room is still dark wants the page now: switch on at once and bring the light up in about
-    // a third of a second, so the scroll after that moves the page. (Adi, 2026-11-20: scrolling did nothing for about 3 s.)
-    const hurry = () => {
-      switchOn();
-      engineRef.current?.hurryDawn();
-      stopListening();
-    };
-    const onKey = (event: KeyboardEvent) => { if (SCROLL_KEYS.has(event.key)) hurry(); };
-    const stopListening = () => { window.removeEventListener('wheel', hurry); window.removeEventListener('touchmove', hurry); window.removeEventListener('keydown', onKey); };
-    if (!reducedMotion) {
-      // (a scroll that came before the scene was drawn counts too)
-      if (scrolledEarly.current) hurry();
-      else { window.addEventListener('wheel', hurry, { passive: true }); window.addEventListener('touchmove', hurry, { passive: true }); window.addEventListener('keydown', onKey); }
-    }
-    const sure = window.setTimeout(() => { lightBegun.current?.open(); setLit(true); litGate.open(); dropHello(); showRef.current(); setGreeting((g) => (g === 'held' ? 'landed' : g)); }, reducedMotion ? 0 : 4200);
-    return () => { window.clearTimeout(start); window.clearTimeout(sure); stopListening(); };
-  }, [fallback, ready, reducedMotion, staged]);
-  // a scroll before the scene is drawn: remembered, so the opening hurries the moment it can
-  useEffect(() => {
-    if (!staged || ready || fallback) return undefined;
-    const early = () => { scrolledEarly.current = true; };
-    const onKey = (event: KeyboardEvent) => { if (SCROLL_KEYS.has(event.key)) early(); };
-    window.addEventListener('wheel', early, { passive: true }); window.addEventListener('touchmove', early, { passive: true }); window.addEventListener('keydown', onKey);
-    return () => { window.removeEventListener('wheel', early); window.removeEventListener('touchmove', early); window.removeEventListener('keydown', onKey); };
-  }, [fallback, ready, staged]);
+    setUpRef.current = setUp([
+      [ZOMATO_ID, async () => bagRef.current?.layer.prepare()],
+      [SNAPDEAL_ID, async () => snapdealRef.current?.layer.prepare()],
+      [HANDOUTS_ID, async () => handoutsRef.current?.layer.prepare()],
+      [SELF_ID, async () => selfRef.current?.play.warmUp()],
+      [FLOPPY_ID, async () => floppyRef.current?.layer.warm()],
+      [TRAY_ID, async () => { await Promise.all([trayRef.current?.layer.prepare(), parts.book.shut]); }],
+      [GITHUB_ID, () => parts.github.shut],
+      [RESUME_ID, () => askResume()],
+      ['clips', () => parts.clips.shut],
+      ['rings', async () => { await document.fonts?.ready; await hoverRingsRef.current?.layer.prepare(); }],
+    ], async () => warmRef.current?.layer.run());
+    void setUpRef.current.ready.then(switchOn);
+    const sure = window.setTimeout(() => { setLit(true); litGate.open(); dropHello(); showRef.current(); setGreeting((g) => (g === 'held' ? 'landed' : g)); }, SET_UP_MOST_MS + (reducedMotion ? 0 : 4200));
+    return () => { live = false; window.clearTimeout(sure); };
+  }, [askResume, fallback, litGate, parts, ready, reducedMotion, staged]);
+  useEffect(() => () => { warmRef.current?.remove(); warmRef.current = null; }, []);
 
   // "Work" and "See my work" lead to the Selected work section. The second screen is drawn in 3D, so the browser's own
   // jump to #work (which measures where the section is drawn, not where it lies) lands at the very bottom of the page.
@@ -1724,13 +1716,6 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, [lit, staged, stageSpec, wordsBox]);
-
-  // (the height index.html gave the page so that it could be scrolled in the dark: the second screen has its own now)
-  useEffect(() => {
-    if (!lit) return undefined;
-    const id = window.setTimeout(() => { document.documentElement.style.minHeight = ''; }, 1000);
-    return () => window.clearTimeout(id);
-  }, [lit]);
 
   // Once the room is lit, what shows past the page's edges is the mat's blue, not the dark room. A tablet's browser lets
   // the page be pulled past its top and its end; the strip it uncovers there was black (the dark room's colour), which
@@ -1997,6 +1982,17 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     };
     stageActs.current = {
       prop(id) {
+        if (staged && !litRef.current) return;
+        // (a slow line: this one is still on its way. It is ringed, and opens the moment it is ready, never half made)
+        const thing = id === null ? null : id.startsWith('book:') ? TRAY_ID : id === 'word:resume' ? RESUME_ID : id;
+        const wait = thing && modeRef.current === 'wide' ? setUpRef.current?.waitFor(thing) : null;
+        if (wait) {
+          asked.current = id;
+          hoverRingsRef.current?.layer.hover(id);
+          void wait.then(() => { if (asked.current === id && modeRef.current === 'wide') { asked.current = null; stageActs.current.prop(id); } });
+          return;
+        }
+        asked.current = null;
         // (on the way into Self's vault nothing else on the mat answers: a second click hurries the rest of the way, below)
         if (modeRef.current === 'vault') return;
         // a book is coming out of the stack, and something else was clicked: that instead (the book goes back in)

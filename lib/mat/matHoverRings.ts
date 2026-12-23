@@ -19,6 +19,7 @@ import {
   SRGBColorSpace,
 } from 'three';
 import type { MatLayer, MatLayerContext } from '../flipbook/matLayer';
+import { breath } from '../flipbook/quiet';
 
 export interface MatHoverRingSpec {
   /** Prop id reported by engine `onHover` (e.g. 'zomato', 'book:surya', 'bot:tablet'). */
@@ -44,6 +45,8 @@ export interface MatHoverRingSpec {
 export interface MatHoverRings extends MatLayer {
   /** Show the halo for `id`, or fade all halos out when `null`. */
   hover(id: string | null): void;
+  /** Every ring is made now, unseen: the pointer's first rest on a thing then makes nothing. */
+  prepare(): Promise<void>;
   /** Hide all halos immediately (e.g. on click, camera dive, or leaving wide view). */
   hide(): void;
 }
@@ -341,6 +344,7 @@ export function createMatHoverRings(opts: { specs: MatHoverRingSpec[]; reduced: 
       }
       ctx?.invalidate();
     },
+    async prepare() { for (const entry of entries.values()) { ensureMesh(entry); await breath(); } },
     hide() {
       activeId = null;
       let changed = false;

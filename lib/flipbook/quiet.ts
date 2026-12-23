@@ -70,3 +70,6 @@ export function whenQuiet(fn: () => void, patience: number | (() => number) = 50
   };
   look();
 }
+
+/** Lets the page answer (and draw) between two pieces of work. */
+export const breath = (): Promise<void> => new Promise((done) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); done(); }; c.port2.postMessage(0); });

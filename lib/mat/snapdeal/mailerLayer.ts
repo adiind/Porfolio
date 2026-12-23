@@ -307,6 +307,8 @@ const loadImage = (src: string) => new Promise<HTMLImageElement>((resolve, rejec
 
 export interface MailerLayer extends MatLayer {
   ready: Promise<void>;
+  /** The parcel's contents are made now, unseen: a click then makes nothing. */
+  prepare(): Promise<void>;
   /** The camera is coming down to the bag: tear it open. */
   arrive(): void;
   /** The camera is leaving: everything goes back, quickly, and the bag is whole again. */
@@ -394,6 +396,7 @@ export function createMailerLayer(opts: { /** the bag's middle on the mat and it
   let sheen: { value: number } | null = null;
   let parcelLoaded = false;
   let parcelAsked = false;
+  let parcelIn: Promise<void> | null = null;
   let pendingParcel: { cut: HTMLImageElement; shade: HTMLImageElement; height: HTMLImageElement; watch: HTMLImageElement } | null = null;
   let attachParcel: ((teeImages: { cut: HTMLImageElement; shade: HTMLImageElement; height: HTMLImageElement; watch: HTMLImageElement }) => void) | null = null;
   const flushParcel = () => {
@@ -412,7 +415,7 @@ export function createMailerLayer(opts: { /** the bag's middle on the mat and it
     parcelAsked = true;
     const c = ctx;
     const dir = opts.mark.slice(0, opts.mark.lastIndexOf('/') + 1);
-    Promise.all([loadImage(`${dir}tee-cut.webp`), loadImage(`${dir}tee-shade-crop.webp`), loadImage(`${dir}tee-height.webp`), loadImage(`${dir}watch-cut.webp`)])
+    parcelIn = Promise.all([loadImage(`${dir}tee-cut.webp`), loadImage(`${dir}tee-shade-crop.webp`), loadImage(`${dir}tee-height.webp`), loadImage(`${dir}watch-cut.webp`)])
       .then(([cut, shade, height, watch]) => {
         if (ctx !== c || parcelLoaded) return;
         pendingParcel = { cut, shade, height, watch };
@@ -687,6 +690,7 @@ export function createMailerLayer(opts: { /** the bag's middle on the mat and it
   let parcelScheduled = false;
   return {
     ready,
+    async prepare() { await ready; ensureParcel(true); await parcelIn; },
     get open() { return target > 0; },
     attach(c) {
       ctx = c;
