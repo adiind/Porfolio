@@ -200,16 +200,25 @@
     if (t && deckLink && t.getAttribute('data-href')) deckLink.href = t.getAttribute('data-href');
   }
   linkDeck();
+  /* A finger on the card holds it: the project it shows is the one that opens (it used to change under the finger). While a
+     card is sliding off, the one coming up is what is mostly seen from the middle of the slide on. */
+  var heldAt = -1e9;
+  if (deckLink) deckLink.addEventListener('pointerdown', function () { heldAt = performance.now(); }, { passive: true });
+  function held() { return performance.now() - heldAt < 1500; }
   function shuffle() {
-    if (!running || cards.length < 2) return;
+    if (!running || cards.length < 2 || held()) return;
     var top = cards.filter(function (cd) { return cd.getAttribute('data-pos') === '0'; })[0];
     top.classList.add('is-out');
+    setTimeout(function () {
+      var next = cards.filter(function (cd) { return cd.getAttribute('data-pos') === '1'; })[0];
+      if (next && !held() && next.getAttribute('data-href')) deckLink.href = next.getAttribute('data-href');
+    }, 450);
     setTimeout(function () {
       cards.forEach(function (cd) { var p = +cd.getAttribute('data-pos'); cd.setAttribute('data-pos', cd === top ? cards.length - 1 : p - 1); });
       top.classList.remove('is-out');
       var now = cards.filter(function (cd) { return cd.getAttribute('data-pos') === '0'; })[0];
       deckCap.textContent = now.getAttribute('data-n');
-      linkDeck();
+      if (held()) setTimeout(linkDeck, 1500); else linkDeck();
     }, 1050);                 /* waits for the 1 s slide up to finish */
   }
 

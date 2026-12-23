@@ -131,7 +131,7 @@
     var label = make('div', 'sd-lid', ''); label.appendChild(bars()); label.appendChild(feature(w.warehouse, '')); box.appendChild(label); track.appendChild(box);
   }
   /* Self: not cards but the inside of his lockbox, the 3D home's own vault (self-scroll.json and self-vault.css, written
-     by scripts/phone/make-self.mjs from lib/mat/self/). Asked for only when opened. */
+     by scripts/phone/make-self.mjs from lib/mat/self/). Asked for once the page is quiet (gather). */
   var vaultStyle = null;
   function vaultStyles() {
     if (!vaultStyle) vaultStyle = new Promise(function (done) {
@@ -148,6 +148,21 @@
     page.querySelectorAll('.sv-tool-icon').forEach(function (icon) { icon.addEventListener('error', function () { icon.remove(); }); });
     track.appendChild(page);
   }
+  /* What a story shows, fetched once. It is asked for as soon as the page is quiet, and at the latest when a finger touches
+     the card: a tap used to wait for this download before anything happened. A failed one is asked for again at the tap. */
+  var gathering = {};
+  function gather(type) {
+    return gathering[type] || (gathering[type] = fetch('/home-flat/' + type + '-scroll.json').then(function (r) {
+      if (!r.ok) throw Error('unavailable');
+      return Promise.all([r.json(), type === 'self' ? vaultStyles() : null]);
+    }).then(function (got) { scrolls[type] = got[0]; }).catch(function () { delete gathering[type]; /* the cards stand in */ }));
+  }
+  var CARDS = { self: '.bx-self, .vt-cards [data-exp="Self"]', snapdeal: '.bx-ads, .vt-cards [data-exp="Snapdeal"]', zomato: '.bx-zo, .bx-rescue, .vt-cards [data-exp="Zomato"]' };
+  document.addEventListener('pointerdown', function (event) {
+    for (var type in CARDS) if (event.target.closest && event.target.closest(CARDS[type])) void gather(type);
+  }, { capture: true, passive: true });
+  var early = function () { setTimeout(function () { for (var type in CARDS) void gather(type); }, 1500); };
+  if (document.readyState === 'complete') early(); else window.addEventListener('load', early);
   async function open(link, type, restore) {
     var ticket = ++request;
     returnTo = link;
@@ -160,12 +175,8 @@
     var full = dialog.querySelector('.self-story-full');
     full.href = '/experience/' + (type === 'self' ? 'self-xyz' : type); full.setAttribute('aria-label', names[type] + ': open the full page');
     var scrollable = type === 'zomato' || type === 'snapdeal' || type === 'self';
-    if (type === 'self' && !scrolls.self) {
-      try { var vault = await fetch('/home-flat/self-scroll.json'); if (vault.ok) { scrolls.self = await vault.json(); await vaultStyles(); } } catch (_) { /* the cards below stand in */ }
-      if (ticket !== request) return;
-    }
-    if (scrollable && type !== 'self' && !scrolls[type]) {
-      try { var papers = await fetch('/home-flat/' + type + '-scroll.json'); if (papers.ok) scrolls[type] = await papers.json(); } catch (_) { /* the cards below stand in */ }
+    if (scrollable && !scrolls[type]) {
+      await gather(type);
       if (ticket !== request) return;
     }
     var asScroll = scrollable && !!scrolls[type];
