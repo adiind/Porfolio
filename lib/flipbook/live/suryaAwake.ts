@@ -14,6 +14,7 @@
  * scripts/flipbook/make-awake-sprites.py.
  */
 
+import { createBackdrop } from './stage';
 import type { BookImages } from '../pageArt';
 import { AWAKE_SPRITES } from './awakeSprites';
 import { clamp, hash, lerp, mixRgb, rgba, smoothstep, springTo, type Rgb, type Spring } from './motion';
@@ -194,6 +195,7 @@ function createAwake(images: BookImages, width: number, height: number): LivePag
   const word = context(canvases.word);
   const fg = context(canvases.fg);
   const shadow = context(canvases.shadow, true);
+  const backdrop = createBackdrop(width, height);
   const blurA = makeCanvas(width / 4, height / 4);
   const blurB = makeCanvas(width / 11, height / 11);
   const blurActx = context(blurA);
@@ -491,8 +493,7 @@ function createAwake(images: BookImages, width: number, height: number): LivePag
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
     // backdrop, cropped evenly to the page's shape
-    const plateH = plate.naturalWidth * (H / W);
-    ctx.drawImage(plate, 0, (plate.naturalHeight - plateH) * 0.62, plate.naturalWidth, plateH, 0, 0, width, height);
+    ctx.drawImage(backdrop.get(plate, 0.62), 0, 0);
 
     const mx = MANDALA.x * k;
     const my = MANDALA.y * k;
@@ -927,6 +928,7 @@ function createAwake(images: BookImages, width: number, height: number): LivePag
       ctx.drawImage(canvases.fg, 0, 0);
     },
     dispose() {
+      backdrop.dispose();
       [canvases.base, canvases.word, canvases.fg, canvases.shadow, blurA, blurB, letterSide, grain, moon, ground].forEach((canvas) => { canvas.width = 1; canvas.height = 1; });
     },
   };
