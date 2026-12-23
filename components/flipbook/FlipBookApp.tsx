@@ -32,6 +32,7 @@ import { resumeSheetPicture, wordProps } from '../../lib/mat/wordStage';
 import { DESIGN_CARDS } from '../../lib/mat/designCards';
 import { openCaseStudy, warmCaseStudies } from '../../lib/mat/caseStudyHandoff';
 import { whenQuiet } from '../../lib/flipbook/quiet';
+import { HOME } from '../../lib/mat/homeLayout';
 import { CLIPBOARD, CLIPBOARD_LAY, clipboardShade, drawClipboard } from '../../lib/mat/designClipboards';
 import { withShadowHeight } from '../../lib/mat/shadowHeights';
 import { RECORD, RECORD_DIVE_FRAC, RECORD_EMBED_SRC, RECORD_LAY, SOUND_RECORD, SOUND_RECORD_PROP, drawSoundRecord, soundSpin, storeRecordDive } from '../../lib/mat/soundRecord';
@@ -100,11 +101,11 @@ const ASKED = typeof window === 'undefined' ? new URLSearchParams() : new URLSea
  * away while the books are in the stack, it lies here, flat beside the stack, once one is taken out, and opens. Every book lies at this one
  * place, so the stage does not move when another book is picked. In pixels on the 1440 by 900 drawing.
  */
-const BOOK_LAND = { x: 1120, y: 724, turn: -3 };
+const BOOK_LAND = HOME.bookLand;
 const bookPlace = (_index: number) => BOOK_LAND;
 /** Where the tray stands (its middle), and its click target: an empty picture the size of its footprint (the layer draws it). */
 /** (turn: degrees clockwise, as a prop's: turned so the last book's cover shows beside the spines) */
-const TRAY_AT = { x: 880, y: 700, turn: 0 };
+const TRAY_AT = HOME.books;
 const TRAY_TURN = (-TRAY_AT.turn * Math.PI) / 180;
 const TRAY_ID = 'book-tray';
 let trayTargetPicture: HTMLCanvasElement | null = null;
@@ -139,13 +140,12 @@ const SNAPDEAL_ID = 'snapdeal';
 // opens it and goes inside: his two Self projects, side by side (Adi, 2026-12-01). The card and its four dealt story
 // cards are gone from the stage; their picture stays in data/matStage.json for the flat page.
 const SELF_ID = 'self';
-const SELF_CARD = (matStage.posters as StagePoster[]).find((poster) => poster.id === SELF_ID)!;
-/** The lockbox's middle on the 1440 by 900 drawing: the old card's. */
-const SELF_AT = { x: SELF_CARD.x + SELF_CARD.w / 2, y: SELF_CARD.y + SELF_CARD.h / 2 };
+/** The lockbox's middle on the 1440 by 900 drawing. */
+const SELF_AT = HOME.self;
 let selfTargetPicture: HTMLCanvasElement | null = null;
 const selfTarget = () => { if (!selfTargetPicture) { selfTargetPicture = document.createElement('canvas'); selfTargetPicture.width = 8; selfTargetPicture.height = 8; } return selfTargetPicture; };
 /** Where the courier bag lies, on the 1440 by 900 drawing. */
-const SNAPDEAL_AT = { x: 625, y: 662, turn: 4 };
+const SNAPDEAL_AT = HOME.snapdeal;
 const SNAPDEAL_LOOK: StagePoster = { ...(matStage.posters as StagePoster[]).find((poster) => poster.id === SNAPDEAL_ID)!, label: 'Snapdeal, Data Analyst' };
 let snapdealTargetPicture: HTMLCanvasElement | null = null;
 /** The move into the Bot page (its code is fetched when the visitor goes for the tablet, or once the home has long been still). */
@@ -161,7 +161,7 @@ const botTabletTarget = () => { if (!botTabletTargetPicture) { botTabletTargetPi
 const snapdealTarget = () => { if (!snapdealTargetPicture) { snapdealTargetPicture = document.createElement('canvas'); snapdealTargetPicture.width = 8; snapdealTargetPicture.height = 8; } return snapdealTargetPicture; };
 const ZOMATO_ID = 'zomato';
 /** The bag's close-up, as the poster close-up knows it (its place is the old Zomato card's). */
-const ZOMATO_LOOK: StagePoster = { ...(matStage.posters as StagePoster[]).find((poster) => poster.id === ZOMATO_ID)!, label: 'Zomato, Senior Product Analyst' };
+const ZOMATO_LOOK: StagePoster = { ...(matStage.posters as StagePoster[]).find((poster) => poster.id === ZOMATO_ID)!, x: HOME.zomato.x - 130, y: HOME.zomato.y - 148, label: 'Zomato, Senior Product Analyst' };
 /** The bag's click target: an invisible prop the engine flies to and hit-tests (the layer draws the bag). One picture for
  * the life of the page: the layer finds the engine's mesh for it by this very canvas, however often the stage is laid out. */
 let bagTargetPicture: HTMLCanvasElement | null = null;
@@ -176,7 +176,7 @@ const BAG_SHIFT = { x: 0, y: 74 / matStage.booklet.w };
  */
 const HANDOUTS_ID = 'handouts';
 /** Where the stack lies on the 1440 by 900 drawing; turn in degrees, clockwise as seen. */
-const HANDOUTS_AT = { x: 372, y: 118, turn: 4 };
+const HANDOUTS_AT = HOME.decks;
 const HANDOUTS_DECKS: Array<{ slide: string; title: string; url?: string }> = [
   // (titles and lines as the presentations page has them: review/presentations-2026-11-20c/tools/prepare.py)
   { slide: 'squad', title: 'Squad Up, McDonald\'s × Northwestern, 2026' },
@@ -200,7 +200,7 @@ const handoutsTarget = () => { if (!handoutsTargetPicture) { handoutsTargetPictu
  * degrees, clockwise. FLOPPY_SIZE is its click target's side in table units (the stack, band and all).
  */
 const FLOPPY_ID = 'floppies';
-const FLOPPY_AT = { x: 780, y: 173, turn: -5 };
+const FLOPPY_AT = HOME.floppies;
 const FLOPPY_SIZE = 0.44;
 /** The stack's close-up, as the poster close-up knows it (no panel: the disks on the mat are it). */
 const FLOPPY_LOOK: StagePoster = { id: FLOPPY_ID, label: 'GitHub repositories', src: '', x: FLOPPY_AT.x - 50, y: FLOPPY_AT.y - 50, w: 100, h: 100, radius: 0, kind: 'layer' };
@@ -375,18 +375,18 @@ async function loadStage(active: FlipBook, windowWidth = 1440, holdGreeting = fa
     const shade = clipboardShade(i);
     return {
       id: `design:${card.id}`, image: drawnOnce(`clipboard:${i}`, [clipPictures[i], clipPictures[3], shade?.from, shade?.top, shade?.bottom], () => drawClipboard(i, clipPictures[i], clipPictures[3], shade)),
-      ...at(lay.x, lay.y), w: CLIPBOARD.w / px, h: CLIPBOARD.h / px, radius: 0, cutout: true, alphaShadow: true, turn: lay.turn,
+      ...at(lay.x, lay.y), w: (CLIPBOARD.w * HOME.clipScale) / px, h: (CLIPBOARD.h * HOME.clipScale) / px, radius: 0, cutout: true, alphaShadow: true, turn: lay.turn,
     };
   });
   // A yellow record lies on the mat above the clipboards: the way in to the interactive 3D board (lib/mat/soundRecord.ts).
   const soundRecord: StageSpec['props'][number] = {
     id: SOUND_RECORD_PROP, image: drawnOnce('record:sound', [], () => drawSoundRecord()),
-    ...at(RECORD_LAY.x, RECORD_LAY.y), w: RECORD.d / px, h: RECORD.d / px, radius: 0, cutout: true, alphaShadow: true, turn: RECORD_LAY.turn, dive: { frac: RECORD_DIVE_FRAC },
+    ...at(HOME.record.x, HOME.record.y), w: RECORD.d / px, h: RECORD.d / px, radius: 0, cutout: true, alphaShadow: true, turn: RECORD_LAY.turn, dive: { frac: RECORD_DIVE_FRAC },
   };
   // Bot: a tablet with two eyes leaning in a birch stand, standing on the mat right of the record (lib/mat/botTablet.ts)
   // (an empty click target: the tablet itself is built in 3D on it, lib/mat/botTabletLayer.ts)
   const bot: StageSpec['props'] = [{
-    id: BOT_TABLET.id, image: botTabletTarget(), ...at(BOT_TABLET.lay.x, BOT_TABLET.lay.y),
+    id: BOT_TABLET.id, image: botTabletTarget(), ...at(HOME.bot.x, HOME.bot.y),
     w: BOT_TABLET.lay.w / px, h: (BOT_TABLET.lay.w * BOT_TABLET.aspect) / px, radius: 0, cutout: true, noShadow: true,
   }];
   // the books' tray (its layer draws it, lib/mat/bookTrayLayer.ts): an unseen prop over its footprint, for clicks and fades
@@ -412,9 +412,13 @@ async function loadStage(active: FlipBook, windowWidth = 1440, holdGreeting = fa
   const handouts = { id: HANDOUTS_ID, image: handoutsTarget(), ...at(HANDOUTS_AT.x, HANDOUTS_AT.y), w: 0.74, h: 0.6, radius: 0.01, turn: HANDOUTS_AT.turn, cutout: true, noShadow: true };
   // the floppy disks (their layer draws them): an unseen prop over the fanned stack, for clicks and the fly-down
   const floppies = { id: FLOPPY_ID, image: floppyTarget(), ...at(FLOPPY_AT.x, FLOPPY_AT.y), w: FLOPPY_SIZE, h: FLOPPY_SIZE, radius: 0.02, turn: FLOPPY_AT.turn, cutout: true, noShadow: true };
+  // (what each group lies on: lib/mat/homeLayout.ts)
+  const ground: StageSpec['props'] = HOME.ground.map((g) => ({
+    id: g.id, image: drawnOnce(g.id, [], () => g.draw(g.w, g.h)), ...at(g.x, g.y), w: g.w / px, h: g.h / px, radius: 14 / px, still: true,
+  }));
   return {
     greeting: words.greeting,
-    props: [...posters, selfBox, ...clipboards, soundRecord, ...bot, bag, snapdealBag, handouts, floppies, ...story, tray, ...pieces].map(withShadowHeight),
+    props: [...ground, ...posters, selfBox, ...clipboards, soundRecord, ...bot, bag, snapdealBag, handouts, floppies, ...story, tray, ...pieces].map(withShadowHeight),
     frame: { ...at(matStage.ref.w / 2, matStage.ref.h / 2), w: matStage.ref.w / px, h: matStage.ref.h / px },
     turn: here.turn,
     unit: 1 / px,
@@ -481,10 +485,24 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   const [ring, setRing] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
   const ringOn = useCallback((id: string, event: React.FocusEvent<HTMLElement>) => {
     const engine = engineRef.current;
-    if (!engine || !event.currentTarget.matches(':focus-visible')) return;
+    const target = event.currentTarget;
+    if (!engine || !target.matches(':focus-visible')) return;
     engine.lift(id === 'book' ? null : id);
-    setRing(engine.screenRect(id));
+    ringRound(id, target);
   }, []);
+  const ringRound = (id: string, target: Element) => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    const rect = engine.screenRect(id);
+    // (a thing on the second page is reached with Tab from the first: the page goes to it, then it is ringed)
+    if (rect && (rect.top < 0 || rect.top + rect.height > window.innerHeight)) {
+      setRing(null);
+      window.scrollBy({ top: rect.top + rect.height / 2 - window.innerHeight / 2, behavior: 'instant' });
+      window.setTimeout(() => { if (document.activeElement === target) setRing(engine.screenRect(id)); }, 120);
+      return;
+    }
+    setRing(rect);
+  };
   const ringOff = useCallback(() => { engineRef.current?.lift(null); setRing(null); }, []);
   const engineRef = useRef<FlipBookEngine | null>(null);
   const [page, setPage] = useState(0);
@@ -1576,6 +1594,10 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       const target = link ? document.getElementById(link.getAttribute('href')!.slice(1)) : null;
       if (!link || !target || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
+      if (link.getAttribute('href') === '#work' && wordsBox && stageSpec) {
+        window.scrollTo({ top: (HOME.second.face * wordsBox.width) / matStage.ref.w, behavior: reducedMotion ? 'auto' : 'smooth' });
+        return;
+      }
       let lies = 0;
       for (let node: HTMLElement | null = target; node; node = node.offsetParent as HTMLElement | null) lies += node.offsetTop;
       window.scrollTo({ top: lies, behavior: reducedMotion ? 'auto' : 'smooth' });
@@ -1583,7 +1605,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
     };
     document.addEventListener('click', onClick);
     return () => document.removeEventListener('click', onClick);
-  }, [reducedMotion, staged]);
+  }, [reducedMotion, staged, stageSpec, wordsBox]);
 
   // The page scrolls down to a second screen. The mat is one sheet: the wide view travels down it with the scroll,
   // and the words (real text) go up with the page. Scrolling is only for the wide view.
@@ -1692,7 +1714,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
   // style and layout were worked out again, mid-click.)
   useEffect(() => {
     if (!staged || mode === 'wide') return undefined;
-    if (scrolledRef.current > 0) window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+    // (it holds where it is: things lie on the second page too, and the way back ends where the visitor was)
     // (the profile beside the photo can scroll on its own, when it is longer than the window: it never hands its
     // scrolling on to the page, flipbook.css .fb-look)
     const own = (event: Event) => {
@@ -2207,7 +2229,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
             const id = link.dataset.piece === 'word:resume' ? 'word:resume' : link.dataset.piece ?? '';
             if (id === 'word:resume' || id === RESUME_ID) void askResume();
             engine.lift(id);
-            setRing(engine.screenRect(id));
+            ringRound(id, link);
           }}
           onBlur={ringOff}
           onClick={(event) => {
@@ -2226,7 +2248,6 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
           <li><button type="button" tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => ringOn(ZOMATO_ID, event)} onBlur={ringOff} onClick={() => { ringOff(); stageActs.current.prop(ZOMATO_ID); }}>Zomato, Senior Product Analyst: a delivery rider's bag. Opens it and lays out his Zomato work.</button></li>
           <li><button type="button" tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => ringOn(SNAPDEAL_ID, event)} onBlur={ringOff} onClick={() => { ringOff(); stageActs.current.prop(SNAPDEAL_ID); }}>Snapdeal, Data Analyst: a courier bag. Tears open and lays out his Snapdeal work.</button></li>
           <li><button type="button" tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => ringOn(HANDOUTS_ID, event)} onBlur={ringOff} onClick={() => { ringOff(); stageActs.current.prop(HANDOUTS_ID); }}>Presentations: a clipped stack of his printed decks. Deals them out on the mat.</button></li>
-          <li><button type="button" tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => ringOn(FLOPPY_ID, event)} onBlur={ringOff} onClick={() => { ringOff(); stageActs.current.prop(FLOPPY_ID); }}>GitHub: a stack of floppy disks, one for each of his public repositories. Deals them out in a row; each opens on GitHub.</button></li>
           <li><button type="button" tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => { void askResume(); ringOn(RESUME_ID, event); }} onBlur={ringOff} onClick={() => { ringOff(); stageActs.current.prop(RESUME_ID); }}>Résumé, one page. Opens it up close, with a download.</button></li>
           {/* the three design case studies: each lies on the mat as a clipboard */}
           {DESIGN_CARDS.map((card) => (
@@ -2241,6 +2262,7 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
           {FLIP_BOOKS.map((item) => (
             <li key={item.slug}><button type="button" tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => { if (item.slug !== book.slug) fetchOpeningSpread(item.slug); ringOn(TRAY_ID, event); }} onBlur={ringOff} onClick={() => { ringOff(); stageActs.current.prop(`book:${item.slug}`); }}>{item.title}, a flip book in the stack. {item.meta}. Opens the book.</button></li>
           ))}
+          <li><button type="button" tabIndex={mode === 'wide' ? 0 : -1} onFocus={(event) => ringOn(FLOPPY_ID, event)} onBlur={ringOff} onClick={() => { ringOff(); stageActs.current.prop(FLOPPY_ID); }}>GitHub: a stack of floppy disks, one for each of his public repositories. Deals them out in a row; each opens on GitHub.</button></li>
         </ul>
       )}
       {/* the keyboard's focus on the mat: the hidden button above has it, the ring is drawn round the thing it stands for */}
@@ -2502,10 +2524,14 @@ const BookStage: React.FC<{ book: FlipBook; onSelectBook(slug: string): void; de
       <div ref={portRef} className="fb-second-port">
         {/* the timeline's words and the links over its cards (the cards themselves are on the mat, in the 3D scene) */}
         <React.Suspense fallback={null}><TimelineMat engine={timelineEngine} place={timelinePlace} perUnit={timelinePerUnit} holdRef={holdRef} scrollRef={scrolledRef} shown={mode === 'wide'} /></React.Suspense>
-        <div ref={secondRef} className="fb-second" data-shown={mode === 'wide' ? 'true' : 'false'} inert={mode !== 'wide'}>
-          <div className="fb-second-plane"><React.Suspense fallback={null}><TimelineMatRoom holdRef={holdRef} /></React.Suspense>
-            {/* after the timeline, as on the old home page: experience, then the projects */}
-            <React.Suspense fallback={null}><WorkSection /></React.Suspense></div>
+        {/* (its first part is empty, over the things lying on the second page, and lets the pointer through to them) */}
+        <div ref={secondRef} className="fb-second" data-shown={mode === 'wide' ? 'true' : 'false'} inert={mode !== 'wide'} style={{ pointerEvents: 'none' }}>
+          <div className="fb-second-plane">
+            {wordsBox && <div aria-hidden="true" style={{ height: Math.max(0, (HOME.second.until * wordsBox.width) / matStage.ref.w - viewport.h) }} />}
+            {/* the rest of what he made, under the two mats; then the Timeline */}
+            <div style={mode === 'wide' ? { pointerEvents: 'auto' } : undefined}><React.Suspense fallback={null}><WorkSection /></React.Suspense></div>
+            <React.Suspense fallback={null}><TimelineMatRoom holdRef={holdRef} /></React.Suspense>
+            {/* after the timeline, as on the old home page: experience, then the projects */}</div>
         </div>
       </div>
     )}

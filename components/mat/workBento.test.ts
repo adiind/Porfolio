@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LEFT_OUT, REMADE } from './WorkSection';
+import { LEFT_OUT } from './WorkSection';
 import { SHAPE, boardIsFull, layBento } from './workBento';
 import { PROJECTS } from '../../data/projects';
 
@@ -17,9 +17,6 @@ describe('Selected work board', () => {
     const places = layBento(KNOWN.filter((id) => id !== 'lawn'));
     expect('lawn' in places).toBe(false);
     expect(boardIsFull(places)).toBe(true);
-    // the three design case studies lead the board, side by side; Glyph starts the row under them
-    REMADE.forEach((id, index) => expect(places[id], id).toEqual({ c: 1 + index * 2, r: 1, w: 2, h: 2 }));
-    expect(places.glyph).toMatchObject({ c: 1, r: 3 });
   });
 
   it('never leaves a hole or an overlap whichever projects are missing (all 4095 sets)', () => {
@@ -37,9 +34,11 @@ describe('Selected work board', () => {
     expect(boardIsFull(places)).toBe(true);
   });
 
-  it('lays the projects this build really has with no gap, the three design case studies among them', () => {
+  it('lays the projects this build really has with no gap, Glyph first, and nothing that lies on the mats above it', () => {
     const ids = PROJECTS.filter((project) => !LEFT_OUT.includes(project.id)).map((project) => project.id);
-    REMADE.forEach((id) => expect(ids, id).toContain(id));
-    expect(boardIsFull(layBento(ids))).toBe(true);
+    const places = layBento(ids);
+    expect(boardIsFull(places)).toBe(true);
+    expect(places.glyph).toMatchObject({ c: 1, r: 1 });
+    LEFT_OUT.forEach((id) => expect(ids, id).not.toContain(id));
   });
 });

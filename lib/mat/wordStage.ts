@@ -3,6 +3,7 @@
  * lib/mat/matPieces.ts, laid out by layoutWords, turned into the engine's props. FlipBookApp's loadStage adds these after
  * the posters and booklets; review/home-mat-words/real.html lays out exactly the same.
  */
+import { HOME } from './homeLayout';
 import type { StageProp } from '../flipbook/engine';
 import { drawGithubSticker, drawResumeSheet, drawWorkTag } from './matPieces';
 import { WORDS_BIG_BELOW, drawFactsCard, drawGreetingLetters, drawNameLabel, drawSummaryCard, drawTab, layoutWords } from './wordPieces';
@@ -88,7 +89,7 @@ export function wordProps(input: WordStageInput): { props: StageProp[]; greeting
   }
   const { name, github, work, linkedin, timeline, hello, say, facts, menu, place, sheet } = drawnWords.words;
   const prop = (id: string, piece: { image: HTMLCanvasElement; w: number; h: number }, extra: Partial<StageProp> = {}): StageProp => {
-    const spot = place[id];
+    const spot = (id === 'piece:github' && HOME.github) || (id === 'word:timeline' && { x: place['word:linkedin'].x + linkedin.w + 18, y: place['word:linkedin'].y, turn: -1 }) || place[id];
     return {
       id, image: piece.image, ...at(spot.x + piece.w / 2, spot.y + piece.h / 2), w: piece.w / px, h: piece.h / px,
       radius: 6 / px, turn: spot.turn, ...extra,

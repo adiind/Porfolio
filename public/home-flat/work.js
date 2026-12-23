@@ -1,4 +1,4 @@
-/* Selected work on the flat home page: builds <section id="work"> from window.__WORK (work-data.js) and puts it before the
+/* More projects on the flat home page: builds <section id="work"> from window.__WORK (work-data.js) and puts it before the
    timeline. Each tile is a plain link to the project's own page (/work/<id>); the tiles are put down as they scroll into view. */
 (function () {
   'use strict';
@@ -20,9 +20,10 @@
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 
-  /* not listed here: the three human-centered design case studies (dealt as cards from the design poster on the mat; Adi: "in projects remove the ones i remade") and, at his next ask (2026-11-17), Surya and Jarvis, which are the booklets above */
-  var REMADE = ['familysync-jpmorgan', 'mcdonalds-interaction-design', 'pg-haircare', 'surya', 'jarvis', 'lawn'];
-  var items = list.filter(function (it) { return REMADE.indexOf(it.id) < 0; }).sort(function (a, b) {
+  /* not listed here: what lies on the mats above (the three human-centered design case studies; Surya and Jarvis, which are booklets),
+     and this site itself. The same list as the 3D home's (components/mat/WorkSection.tsx LEFT_OUT). */
+  var ABOVE = ['familysync-jpmorgan', 'mcdonalds-interaction-design', 'pg-haircare', 'surya', 'jarvis', 'lawn', 'portfolio-website'];
+  var items = list.filter(function (it) { return ABOVE.indexOf(it.id) < 0; }).sort(function (a, b) {
     var ia = ORDER.indexOf(a.id), ib = ORDER.indexOf(b.id);
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
   });
@@ -34,10 +35,9 @@
 
   var sec = el('section', 'wf');
   sec.id = 'work';
-  sec.setAttribute('aria-label', 'Selected work');
-  var h = el('h2'); h.appendChild(document.createTextNode('Selected ')); h.appendChild(el('em', '', 'work.'));
+  sec.setAttribute('aria-label', 'More projects');
+  var h = el('h2'); h.appendChild(document.createTextNode('More ')); h.appendChild(el('em', '', 'projects.'));
   sec.appendChild(h);
-  sec.appendChild(el('p', 'wf-sub', items.length + ' things I made. Tap any to open its page.'));
   var board = el('ul', 'wf-board');
   items.forEach(function (item, i) {
     var place = item.id === lastWide ? [2, 1] : (PLACE[item.id] || [1, 1]);

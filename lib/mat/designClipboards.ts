@@ -9,6 +9,7 @@
  * in the project's colour, and one line. Everything written keeps clear of the part the next clipboard lies over. Words and pictures are the cards' (lib/mat/designCards.ts): only what the live
  * site already says.
  */
+import { HOME } from './homeLayout';
 import { DESIGN_CARDS } from './designCards';
 
 /** A clipboard's size on the home page, in page pixels (the stage's 1440 by 900 frame). */
@@ -18,11 +19,7 @@ export const CLIPBOARD = { w: 158, h: 226 } as const;
  * Where the three lie, by their middles, in page pixels, and how each is turned (degrees clockwise). Left to right, each
  * a little over the one before (the later ones are drawn on top), none square to the grid: put down by hand.
  */
-export const CLIPBOARD_LAY = [
-  { x: 1034, y: 334, turn: -3.2 },
-  { x: 1156, y: 362, turn: 1.6 },
-  { x: 1277, y: 338, turn: 3.6 },
-] as const;
+export const CLIPBOARD_LAY: ReadonlyArray<{ x: number; y: number; turn: number }> = HOME.clips;
 
 /** Drawn at 4 canvas pixels to the page pixel: sharp on a 2x screen, and when it lifts under the pointer. */
 const S = 4;

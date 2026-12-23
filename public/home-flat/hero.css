@@ -1141,7 +1141,7 @@ html,body{background:#080b1a}
 /* The blocks lie in the tilted wall's own plane, and the browser sometimes gives a click to the wall instead of the block on top
    of it. The wall itself never needs a click, so it takes none; every block and the printer do. */
 .bx-board{pointer-events:none}
-.bx-board > .bx-b,.bx-board > .bx-prt{pointer-events:auto}
+.bx-board .bx-b,.bx-board .bx-prt,.cm-tile{pointer-events:auto}
 @media (min-width:821px) and (min-aspect-ratio:4/5){
   /* where the blocks start (tiles.js moves them from here) */
   .bx-self{grid-column:1/2;grid-row:1/3}

@@ -18,8 +18,9 @@
   var zone = document.createElement('div');
   zone.className = 'bk-zone';
   zone.setAttribute('aria-label', 'Project books');
-  var prt = board.querySelector('.bx-prt');
-  board.insertBefore(zone, prt || null);
+  // the booklets lie on the Tinkering mat, first, right under its name (a wide window without 3D lays the wall out itself)
+  var own = board.querySelector('.cm-own'), name = own && own.querySelector('.cm-h');
+  (own || board).insertBefore(zone, name ? name.nextSibling : null);
 
   // one booklet lies in the middle; more lie one below the other down the open mat, each whole and each at its own small
   // angle, so every one can be seen and picked up

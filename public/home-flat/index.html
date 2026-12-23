@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="hero.css">
 <link rel="stylesheet" href="work.css">
 <link rel="stylesheet" href="books.css">
+<link rel="stylesheet" href="mats.css">
 <!-- Coming back from a book: mark the page before it is drawn, so the booklet is already lying there. -->
 <script>(function(){var q=new URLSearchParams(location.search);if(q.get("back")){document.documentElement.classList.add("bk-back");window.__SUN_AT=parseFloat(q.get("sun"))||0;window.__BK_SY=parseFloat(q.get("sy"))||0;try{history.scrollRestoration="manual"}catch(e){}}})();</script>
 </head>
@@ -72,6 +73,10 @@
   <div class="bx-stage">
     <div class="bx-board">
 
+      <!-- What each thing is, said by the mat it lies on, as on the 3D home (lib/mat/homeLayout.ts; Adi, 2026-12-22). On a wide
+           window without 3D the wall keeps its own grid and these groups draw nothing (mats.css). -->
+      <section class="cm" data-vinyl="black" aria-label="Jobs" id="jobs">
+      <h2 class="cm-h">Jobs</h2>
       <a class="bx-b bx-self" data-b="self" style="--i:0" href="#experience-self" data-exp="Self" aria-label="Self: AI Product Manager intern, 2026, agentic AI products">
         <span class="bx-tag">AI product</span>
         <img class="bx-self-logo" src="assets/self-logo.webp" alt="Self" width="304" height="114" decoding="async">
@@ -79,7 +84,6 @@
         <span class="bx-flow" aria-hidden="true"><i class="f-n"><b>Task</b></i><i class="f-n"><b>Agent steps</b></i><i class="f-n is-h"><b>Human check</b></i><i class="f-n"><b>Result</b></i><em class="f-dot"></em></span>
         <span class="bx-t"><b>AI Product Manager intern</b>Jun to Aug 2026 · agent workflows with human checkpoints</span>
       </a>
-
       <a class="bx-b bx-zo" data-b="zomato" style="--i:2" href="#experience-zomato" data-exp="Zomato" aria-label="Zomato: analytics for the home screen, about 10 million daily users, where about 80 percent of orders start">
         <span class="bx-zo-clip">
           <img src="assets/zomato-clean.webp" alt="" width="772" height="1008" loading="lazy" decoding="async">
@@ -92,7 +96,22 @@
           <span class="bx-bub b-dm"><img src="assets/zo-dominos.webp" alt="" loading="lazy" decoding="async"></span>
         </span>
       </a>
+      <a class="bx-b bx-m bx-rescue" data-b="rescue" style="--i:1" href="#experience-zomato" data-exp="Zomato" aria-label="Zomato Food Rescue: about 50 percent less food waste">
+        <span class="bx-mf">Zomato · Food Rescue</span>
+        <img class="bx-bag" src="assets/bag.webp" alt="" width="519" height="600" loading="lazy" decoding="async">
+        <b><span class="bx-n" data-to="50" data-pre="~">~50</span>%</b>
+        <span class="bx-ml">less food waste, pan-India</span><span class="bx-mx">Lead Product Analyst</span>
+      </a>
+      <a class="bx-b bx-m bx-ads" data-b="ads" style="--i:3" href="#experience-snapdeal" data-exp="Snapdeal" aria-label="Snapdeal: ads revenue up 14 percent">
+        <span class="bx-mf">Snapdeal</span>
+        <img class="bx-bag" src="assets/snapdeal-bag.webp" alt="" width="640" height="808" loading="lazy" decoding="async">
+        <b><span class="bx-n" data-to="14" data-pre="+">+14</span>%</b>
+        <span class="bx-ml">ads revenue</span><span class="bx-mx">Data Analyst</span>
+      </a>
+      </section>
 
+      <section class="cm" data-vinyl="plum" aria-label="Human-centered design">
+      <h2 class="cm-h">Human-centered design</h2>
       <!-- Three partner projects in one block: a deck of cards that shuffles by itself and fans out under the pointer. -->
       <a class="bx-b bx-hcd" data-b="hcd" style="--i:4" href="/work/familysync-jpmorgan" aria-label="Human-centered design at Northwestern: JPMorgan Chase, McDonald’s and P&amp;G">
         <span class="bx-t"><b>Human-centered design</b>3 partner projects · Northwestern</span>
@@ -103,22 +122,14 @@
         </span>
         <span class="hc-pill"><span class="hc-k">Human-centered design · Northwestern</span><span class="bx-deck-cap">JPMorgan Chase · AI payments for caregivers</span></span>
       </a>
+      </section>
 
-      <a class="bx-b bx-m bx-rescue" data-b="rescue" style="--i:1" href="#experience-zomato" data-exp="Zomato" aria-label="Zomato Food Rescue: about 50 percent less food waste">
-        <span class="bx-mf">Zomato · Food Rescue</span>
-        <img class="bx-bag" src="assets/bag.webp" alt="" width="519" height="600" loading="lazy" decoding="async">
-        <b><span class="bx-n" data-to="50" data-pre="~">~50</span>%</b>
-        <span class="bx-ml">less food waste, pan-India</span><span class="bx-mx">Lead Product Analyst</span>
-      </a>
-
-      <a class="bx-b bx-m bx-ads" data-b="ads" style="--i:3" href="#experience-snapdeal" data-exp="Snapdeal" aria-label="Snapdeal: ads revenue up 14 percent">
-        <span class="bx-mf">Snapdeal</span>
-        <img class="bx-bag" src="assets/snapdeal-bag.webp" alt="" width="640" height="808" loading="lazy" decoding="async">
-        <b><span class="bx-n" data-to="14" data-pre="+">+14</span>%</b>
-        <span class="bx-ml">ads revenue</span><span class="bx-mx">Data Analyst</span>
-      </a>
-
-      <!-- The shelf: one photograph. Each book and object has its own hotspot; pointing at a book lifts it. -->
+      <!-- (the booklets are laid first in this one by books.js) -->
+      <section class="cm cm-own" data-vinyl="green" aria-label="Tinkering">
+      <h2 class="cm-h">Tinkering</h2>
+      <a class="bx-a cm-tile cm-rec" href="/work/sound-youve-been-wearing" data-sound-record aria-label="The Sound You've Been Wearing, an interactive 3D board. Opens it."><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12.5" fill="#1c1b1e"/><circle cx="13" cy="13" r="9.6" fill="none" stroke="#141316" stroke-width=".8"/><circle cx="13" cy="13" r="7.4" fill="none" stroke="#141316" stroke-width=".8"/><circle cx="13" cy="13" r="5.6" fill="#facc15"/><path d="M11.6 10.9 15.4 13l-3.8 2.1z" fill="#16204a"/></svg><span>The Sound You’ve Been Wearing</span></a>
+      <a class="bx-a cm-tile cm-bot" href="/work/bot" aria-label="Bot, an AI parts helper on a tablet. Opens it."><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1.5" y="17" width="23" height="6.5" rx="2" fill="#e9d5b2"/><rect x="3" y="3.5" width="20" height="15" rx="2.4" fill="#1d1f22"/><rect x="4.6" y="5.1" width="16.8" height="11.8" rx="1.4" fill="#f2e6d3"/><ellipse cx="10.4" cy="11" rx="1.2" ry="1.9" fill="#121212"/><ellipse cx="15.6" cy="11" rx="1.2" ry="1.9" fill="#121212"/></svg><span>Bot</span></a>
+      </section>
 
     </div>
   </div>
@@ -174,6 +185,8 @@
 <script src="mat-profile.js"></script>
 <script src="self-cards.js"></script>
 <script src="timeline.js"></script>
+<script src="cutting-mat.js"></script>
+<script src="mats.js"></script>
 <script src="books-data.js"></script>
 <script src="books.js"></script>
 <script src="work-data.js"></script>
@@ -182,7 +195,7 @@
 <script src="mat.js"></script>
 <script>
 /* The record link: the same splash as the 3D mat's record (lib/mat/caseStudyHandoff.ts), in the mat's blue; the board page draws it again on arrival. */
-(function(){var a=document.querySelector("[data-sound-record]");if(!a)return;a.addEventListener("click",function(e){
+document.querySelectorAll("[data-sound-record]").forEach(function(a){a.addEventListener("click",function(e){
 if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
 if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 e.preventDefault();var href=a.getAttribute("href"),t="The Sound You've Been Wearing";
@@ -194,23 +207,24 @@ var b=document.createElement("div");b.style.cssText="text-align:center;color:#ff
 var p=document.createElement("div");p.textContent="Interactive 3D board";p.style.cssText="margin-top:12px;font-weight:600;font-size:clamp(14px,1.4vw,19px);letter-spacing:.06em;text-transform:uppercase;opacity:.86";b.appendChild(p);d.appendChild(b);document.body.appendChild(d);
 addEventListener("pageshow",function(ev){if(ev.persisted&&d.parentNode)d.parentNode.removeChild(d)});
 void d.offsetWidth;d.style.clipPath="circle("+reach+"px at "+x+"px "+y+"px)";
-setTimeout(function(){location.assign(href)},600)})})();
+setTimeout(function(){location.assign(href)},600)})});
 </script>
 <script>
 /* The Bot link: its little tablet lifts out and becomes the Bot page's panel, the same move as on the 3D mat
    (bot-handoff.js, made from lib/mat/bot/handoff.ts). Its code comes once this page has loaded; until then, or with a
    key held, it is a plain link. */
-(function(){var a=document.querySelector('a[href="/work/bot"]'),icon=a&&a.querySelector("svg"),asked=0;if(!icon)return;
+(function(){var asked=0;
 function code(){if(asked)return;asked=1;var s=document.createElement("script");s.src="/home-flat/bot-handoff.js";s.onerror=function(){asked=0;s.remove()};document.head.appendChild(s)}
 function warm(){code();if(window.BotHandoff)BotHandoff.warmBot()}
 if(document.readyState==="complete")setTimeout(code,1500);else addEventListener("load",function(){setTimeout(code,1500)});
+document.querySelectorAll('a[href="/work/bot"]').forEach(function(a){var icon=a.querySelector("svg");if(!icon)return;
 a.addEventListener("pointerenter",warm);a.addEventListener("pointerdown",warm);a.addEventListener("focus",warm);
 a.addEventListener("click",function(e){
 if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0||!window.BotHandoff||!a.animate)return;
 e.preventDefault();var r=icon.getBoundingClientRect(),k=r.width/26,x0=r.left+3*k,x1=r.left+23*k,y0=r.top+3.5*k,y1=r.top+18.5*k;
 BotHandoff.warmBot();
 BotHandoff.leaveForBot({href:a.getAttribute("href"),from:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],reduced:matchMedia("(prefers-reduced-motion: reduce)").matches,
-started:function(){icon.style.visibility="hidden"},ended:function(){icon.style.visibility=""}})})})();
+started:function(){icon.style.visibility="hidden"},ended:function(){icon.style.visibility=""}})})})})();
 </script>
   <!-- Speed plan step 1 (2026-12-02): public/sw.js keeps this site's files on the device. Registered after the page has
        loaded, then handed the list of what was loaded (again when the tab is hidden), so the next visit asks for nothing. -->

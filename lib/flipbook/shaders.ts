@@ -593,6 +593,53 @@ void main() {
   gl_FragColor = vec4(col, alpha * uAlpha);
 }
 `;
+/** A real cutting mat lying on the home's floor (lib/mat/arrange.ts): thick matte vinyl, its print in tMap, in the room's own light. */
+export const CUTTING_MAT_FRAGMENT = /* glsl */ `
+uniform sampler2D tMap;
+uniform sampler2D tSun;
+uniform vec2 uScreen;
+uniform vec2 uSize;
+uniform float uRadius;
+uniform float uAlpha;
+uniform float uDawn;
+varying vec2 vUv;
+float dawnLight() {
+  vec2 d = (gl_FragCoord.xy / uScreen - vec2(0.5, 0.74)) * vec2(uScreen.x / uScreen.y, 1.0);
+  float away = length(d);
+  float k = clamp(uDawn * 2.1 - away, 0.0, 1.0);
+  float pool = 0.2 * exp(-away * away * 7.0);
+  return mix(0.06 + pool, 1.0, k * k * (3.0 - 2.0 * k));
+}
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.0), f.x), f.y); }
+float roundBoxDistance(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+void main() {
+  vec2 p = (vUv - 0.5) * uSize;
+  float d = roundBoxDistance(p, uSize * 0.5, uRadius);
+  float aa = fwidth(d);
+  float alpha = 1.0 - smoothstep(-aa, aa, d);
+  if (alpha * uAlpha < 0.004) discard;
+  vec3 col = texture2D(tMap, vUv).rgb;
+  // the vinyl's fine pebble, lit from the upper right (it goes quiet when it is too small to see)
+  vec2 q = p * 260.0; float e = 0.6;
+  float show = 1.0 - smoothstep(0.7, 2.2, fwidth(q.x));
+  float bump = (noise(q) - noise(q + vec2(e, e))) + 0.6 * (noise(q * 2.1) - noise(q * 2.1 + e));
+  col *= 1.0 + bump * 0.16 * mix(0.35, 1.0, show);
+  col *= 1.0 + (noise(p * 5.0) - 0.5) * 0.05;          // worn a little unevenly by hands
+  vec3 sun = texture2D(tSun, gl_FragCoord.xy / uScreen).rgb;
+  vec3 lit = mix(2.0 * col * sun, 1.0 - 2.0 * (1.0 - col) * (1.0 - sun), step(0.5, sun));
+  col = mix(col, lit, 0.55);
+  // matte plastic: no shine, only a broad milky bloom where the window falls
+  float lum = dot(sun, vec3(0.333));
+  col += vec3(0.80, 0.90, 1.0) * smoothstep(0.42, 0.85, lum) * 0.085;
+  // three millimetres of thickness: the cut edge bright toward the window, dark away from it
+  float side = dot(normalize(p / uSize + 1e-5), normalize(vec2(0.55, 0.85)));
+  float rim = 1.0 - smoothstep(0.004, 0.0125, -d);
+  col = mix(col, col * 1.25 + vec3(0.20), rim * max(side, 0.0) * 0.85);
+  col = mix(col, col * 0.34, rim * max(-side, 0.0) * 0.9);
+  gl_FragColor = vec4(col * dawnLight(), alpha * uAlpha);
+}
+`;
 export const PROP_SHADOW_FRAGMENT = /* glsl */ `
 uniform vec2 uSize;      // the card's size
 uniform vec2 uSheet;     // this sheet's size (larger: room for the shadow to fall)

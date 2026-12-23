@@ -6,7 +6,7 @@ import { layBento } from './workBento';
 import { whenQuiet } from '../../lib/flipbook/quiet';
 
 /**
- * Selected work on the mat, as one board of things lying on it: every project the old home page listed, in tiles of
+ * More projects on the mat, as one board of things lying on it: every project the old home page listed, in tiles of
  * different sizes (a bento), each tile a thick print or chip that is put down as the visitor scrolls to it, leans
  * toward the pointer, and opens its own page (the pages themselves are unchanged: /work/<id>).
  * The ids, titles, one-liners, pictures and status all come from data/projects.ts, the same list the old Selected Work
@@ -14,20 +14,12 @@ import { whenQuiet } from '../../lib/flipbook/quiet';
  */
 
 /**
- * The three human-centered design case studies (FamilySync, Squad Up, P&G). They lie on the mat as three clipboards, and
- * they are on this board too, first (Adi, 2026-11-18: "start adding all of these to the bottom selected ... work as well").
- * (From 2026-11-16 to 2026-11-18 the board left them out, when they were only dealt from the design poster.)
+ * Not on this board: what already lies on the mats right above it (the three human-centered design case studies as
+ * clipboards, Surya and Jarvis as books), the lawn, and this site itself. (Adi agreed to the split on 2026-12-22; the three case
+ * studies were on this board too from 2026-11-18 until then.)
  */
-export const REMADE = ['familysync-jpmorgan', 'mcdonalds-interaction-design', 'pg-haircare'];
-/** Left out of Selected work (Adi, 2026-11-17: "Surya needs to be removed... DIY Jarvis needs to be removed"): their books are on the mat. */
-export const LEFT_OUT = ['surya', 'jarvis', 'lawn'];
+export const LEFT_OUT = ['familysync-jpmorgan', 'mcdonalds-interaction-design', 'pg-haircare', 'surya', 'jarvis', 'lawn', 'portfolio-website'];
 const PROJECTS = ALL_PROJECTS.filter((project) => !LEFT_OUT.includes(project.id));
-/**
- * A project whose tile shows another picture than its page's hero. P&G: the illustrated room from its public story page,
- * the same picture its clipboard shows (lib/mat/designCards.ts: never the project photographs on a home-page tile).
- */
-const PICTURE: Record<string, string> = { 'pg-haircare': '/images/pg/rooms/room-hero.webp' };
-
 /** "Glyph: A Body for AI" becomes the name "Glyph" and the rest "A Body for AI". */
 function splitTitle(title: string): { name: string; rest: string } {
   const at = title.search(/\s[–—-]\s|:\s|\s·\s|,\s/);
@@ -99,10 +91,9 @@ export default function WorkSection() {
 
   const places = layBento(PROJECTS.map((project) => project.id));
   return (
-    <section className="mt-work" id="work" aria-label="Selected work" ref={root}>
+    <section className="mt-work" id="work" aria-label="More projects" ref={root}>
       <div className="wk-top">
-        <h2>Selected <em>work.</em></h2>
-        <p className="wk-sub">{PROJECTS.length} projects I worked on.</p>
+        <h2>More <em>projects.</em></h2>
       </div>
       <ul className="wk-board">
         {PROJECTS.map((project, index) => {
@@ -112,7 +103,7 @@ export default function WorkSection() {
           return (
             <li key={project.id} className="wk-cell" data-w={place.w} data-h={place.h} style={{ '--c': place.c, '--r': place.r, '--w': place.w, '--h': place.h } as React.CSSProperties}>
               <a className={`wk-card wk-${size}`} href={projectPath(project.id)} style={{ '--t': `${TURN[index % TURN.length]}deg`, '--d': `${(index % 4) * 80}ms` } as React.CSSProperties} aria-label={`${project.hero.title}. ${project.hero.oneLiner} Opens the project.`}>
-                {(PICTURE[project.id] ?? project.heroImage) ? <img className="wk-pic" src={PICTURE[project.id] ?? project.heroImage} alt="" loading="lazy" decoding="async" /> : <span className="wk-pic" />}
+                {project.heroImage ? <img className="wk-pic" src={project.heroImage} alt="" loading="lazy" decoding="async" /> : <span className="wk-pic" />}
                 <span className="wk-label">
                   <span className="wk-name">{name}</span>
                   {rest && size !== 'chip' && <span className="wk-rest">{rest}</span>}

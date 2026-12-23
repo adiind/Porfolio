@@ -25,7 +25,7 @@ const STAGE_STILL_MS = 700;
 import { composeBack, composePage, pageSources, type BookImages, type PageLayers } from './pageArt';
 import {
   LEAF_FRAGMENT, LEAF_VERTEX, PROP_ALPHA_SHADOW_FRAGMENT, PROP_CURL_VERTEX, PROP_FRAGMENT, PROP_SHAPED_ALPHA_SHADOW_FRAGMENT, PROP_SHADOW_FRAGMENT, PROP_SHAPED_SHADOW_FRAGMENT, PROP_VERTEX, SUN_FRAGMENT,
-  SUN_VERTEX, TABLE_FRAGMENT, TABLE_VERTEX,
+  SUN_VERTEX, CUTTING_MAT_FRAGMENT, TABLE_FRAGMENT, TABLE_VERTEX,
 } from './shaders';
 import type { MatLayer } from './matLayer';
 import type { FlipBook } from './types';
@@ -2225,7 +2225,7 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
         const bend = (prop.curl ?? 0) > 0;
         const mesh = new Mesh(bend ? new PlaneGeometry(prop.w, prop.h, 40, 56) : new PlaneGeometry(prop.w, prop.h), new ShaderMaterial({
           vertexShader: bend ? PROP_CURL_VERTEX : PROP_VERTEX,
-          fragmentShader: PROP_FRAGMENT,
+          fragmentShader: prop.id.startsWith('word:board') ? CUTTING_MAT_FRAGMENT : PROP_FRAGMENT,
           transparent: true,
           depthTest: false,
           depthWrite: false,
@@ -2265,6 +2265,8 @@ export function createFlipBookEngine(canvas: HTMLCanvasElement, opts: FlipBookEn
         const above = prop.under ? next.props.findIndex((each) => each.id === prop.under) : -1;
         mesh.renderOrder = above >= 0 ? 2 + above * 0.001 - 0.0005 + i * 1e-7 : 2 + i * 0.001;
         if (prop.stacked) shadow.renderOrder = mesh.renderOrder - 0.0002;
+        // (the home study's boards and tape: under every shadow, so each thing's own shadow falls on them)
+        if (prop.id.startsWith('word:board')) { shadow.renderOrder = 0.4; mesh.renderOrder = 0.5; }
         if (prop.noShadow) {
           shadow.visible = false;
           mesh.visible = false;

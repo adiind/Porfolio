@@ -118,9 +118,9 @@
   transition: opacity 0.4s ease;
 }
 
+/* (for the keyboard only: the Timeline tab a pointer clicks is the one lying on the mat, beside LinkedIn) */
 .fb-down[data-shown='true'] {
   opacity: 0.9;
-  pointer-events: auto;
 }
 
 /* the second screen: ordinary page content over the same live mat. It lies in a window of its own that the page's
