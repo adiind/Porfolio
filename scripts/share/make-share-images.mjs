@@ -133,7 +133,7 @@ fs.writeFileSync(path.join(root, 'scripts/share/routes.generated.json'), JSON.st
 
 // 4. The sitemap: the same addresses, home first (the alias /work/zero is not listed: it names /work/zero-my-ai as its address).
 // Standalone apps serve their own HTML and are outside the Vite share-page list.
-const standalonePaths = ['/work/sound-youve-been-wearing', '/work/bot'];
+const standalonePaths = ['/work/sound-youve-been-wearing', '/work/wildcat-roam', '/work/bot'];
 const [homePage, ...detailPages] = out.filter((page) => !page.noSitemap);
 const sitemapPaths = [homePage.path, ...standalonePaths, ...detailPages.map((page) => page.path)];
 const urls = sitemapPaths.map((pagePath) => `  <url>\n    <loc>${SITE}${pagePath}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>${pagePath === '/' ? '1.0' : '0.8'}</priority>\n  </url>`);

@@ -23,7 +23,7 @@ describe('page addresses, answered as adidesign.org answers them', () => {
     expect(liveHostAnswer('/work/glyph/', has)).toEqual({ redirect: '/work/glyph' });
   });
 
-  it.each(['/work/bot', '/work/sound-youve-been-wearing'])('serves %s without a trailing slash', (address) => {
+  it.each(['/work/bot', '/work/sound-youve-been-wearing', '/work/wildcat-roam'])('serves %s without a trailing slash', (address) => {
     const entry = address.slice(1) + '/index.html';
     const hasEntry = (file: string) => file === entry;
     expect(liveHostAnswer(address, hasEntry)).toEqual({ serve: entry });

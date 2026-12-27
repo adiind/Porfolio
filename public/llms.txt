@@ -8,6 +8,7 @@ Contact: https://www.linkedin.com/in/adiind · Resume: https://adidesign.org/Adi
 
 ## Projects
 
+- [Wildcat Roam](https://adidesign.org/work/wildcat-roam): How I recreated Northwestern University’s campus and downtown Evanston in code with AI.
 - [Glyph: A Body for AI](https://adidesign.org/work/glyph): A wearable test bed built to see what happens when AI leaves the chat window and lives on your wrist.
 - [P&G · Hair Care Product Packaging](https://adidesign.org/work/pg-haircare): Rethinking the bottle, and the routine around it.
 - [Zero: Second Brain AI Assistant](https://adidesign.org/work/zero-my-ai): My daily voice-and-chat assistant that remembers people and projects, controls my home, helps me code, and tracks its own bugs.
