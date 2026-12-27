@@ -16,6 +16,7 @@ export const SHAPE: Record<string, [number, number]> = {
   'mcdonalds-interaction-design': [2, 2],
   'pg-haircare': [2, 2],
   glyph: [3, 2],
+  'wildcat-roam': [3, 2],
   lawn: [3, 2],
   surya: [2, 2],
   jarvis: [1, 1],

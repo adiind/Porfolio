@@ -58,6 +58,8 @@ const skillsOf = (x) => (Array.isArray(x.skills) ? x.skills.map((s) => (typeof s
 const pages = {};
 const links = []; // for the home page and llms.txt: [path, label, one line]
 
+// This project serves its own article. Include it in the home links and llms.txt.
+links.push(['/work/wildcat-roam', 'Wildcat Roam', 'How I recreated Northwestern University’s campus and downtown Evanston in code with AI.']);
 for (const p of data.PROJECTS) {
   const heading = p.hero.title;
   const paragraphs = cap(prose(p));

@@ -9,12 +9,12 @@
   /* where each project sits on the two-column board: w = columns across, h = rows down. A project with no place takes one
      cell at the end. The order is the order on the page (the grid fills in dense, so the big ones do not leave holes). */
   var PLACE = {
-    glyph: [2, 2], 'pg-haircare': [2, 1], 'familysync-jpmorgan': [1, 1], 'mcdonalds-interaction-design': [1, 1],
+    glyph: [2, 2], 'wildcat-roam': [2, 1], 'pg-haircare': [2, 1], 'familysync-jpmorgan': [1, 1], 'mcdonalds-interaction-design': [1, 1],
     /* Surya and Jarvis show their flip book's cover, which is a wide picture with words on it: a wide tile, so it is not cut */
     surya: [2, 1], jarvis: [2, 1], lawn: [1, 1], 'zero-my-ai': [1, 1], helios: [1, 1], plotter: [1, 1], solopump: [1, 1],
     'portfolio-website': [1, 1]
   };
-  var ORDER = ['glyph', 'pg-haircare', 'familysync-jpmorgan', 'mcdonalds-interaction-design', 'surya', 'jarvis', 'lawn', 'zero-my-ai', 'helios', 'plotter', 'solopump', 'portfolio-website'];
+  var ORDER = ['glyph', 'wildcat-roam', 'pg-haircare', 'familysync-jpmorgan', 'mcdonalds-interaction-design', 'surya', 'jarvis', 'lawn', 'zero-my-ai', 'helios', 'plotter', 'solopump', 'portfolio-website'];
   var STATUS = { shipped: 'Shipped', 'in-progress': 'In progress', archived: 'Archived', concept: 'Concept' };
   var TURN = [-0.6, 0.5, -0.3, 0.7, -0.5, 0.4, -0.7, 0.3, -0.4, 0.6, -0.5, 0.5];
 
@@ -23,7 +23,8 @@
   /* not listed here: what lies on the mats above (the three human-centered design case studies; Surya and Jarvis, which are booklets),
      and this site itself. The same list as the 3D home's (components/mat/WorkSection.tsx LEFT_OUT). */
   var ABOVE = ['familysync-jpmorgan', 'mcdonalds-interaction-design', 'pg-haircare', 'surya', 'jarvis', 'lawn', 'portfolio-website'];
-  var items = list.filter(function (it) { return ABOVE.indexOf(it.id) < 0; }).sort(function (a, b) {
+  var standalone = { id: 'wildcat-roam', name: 'Wildcat Roam', rest: 'Northwestern in 3D', pic: '/work/wildcat-roam/tile.webp', status: 'in-progress' };
+  var items = list.concat(standalone).filter(function (it) { return ABOVE.indexOf(it.id) < 0; }).sort(function (a, b) {
     var ia = ORDER.indexOf(a.id), ib = ORDER.indexOf(b.id);
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
   });

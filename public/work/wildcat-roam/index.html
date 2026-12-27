@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wildcat Roam | Recreating Northwestern University and Evanston with AI</title>
+  <meta name="description" content="How Adi Agarwal recreated Northwestern University’s campus and downtown Evanston, Illinois, in code with AI, Three.js and OpenStreetMap for a 3D multiplayer game.">
+  <meta name="author" content="Adi Agarwal">
+  <link rel="canonical" href="https://adidesign.org/work/wildcat-roam">
+  <link rel="icon" href="/favicon.svg">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Wildcat Roam | Recreating Northwestern University and Evanston with AI">
+  <meta property="og:description" content="I rebuilt my campus and downtown Evanston as a multiplayer browser game. Here’s what it took to get the first ten steps right.">
+  <meta property="og:url" content="https://adidesign.org/work/wildcat-roam">
+  <meta property="og:image" content="https://adidesign.org/work/wildcat-roam/campus.jpg">
+  <meta property="og:image:width" content="1600">
+  <meta property="og:image:height" content="840">
+  <meta property="og:image:alt" content="Aerial view of the 3D campus along Sheridan Road in Wildcat Roam at sunset">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Wildcat Roam | A playable Northwestern campus and downtown Evanston">
+  <meta name="twitter:description" content="How I used AI, code and real map data to turn my walk through Evanston into a multiplayer game.">
+  <meta name="twitter:image" content="https://adidesign.org/work/wildcat-roam/campus.jpg">
+  <link rel="stylesheet" href="/work/wildcat-roam/story.css">
+  <script src="/shared/clickstream.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Wildcat Roam | Recreating Northwestern University and Evanston with AI",
+    "mainEntityOfPage": "https://adidesign.org/work/wildcat-roam",
+    "image": "https://adidesign.org/work/wildcat-roam/campus.jpg",
+    "author": { "@type": "Person", "name": "Adi Agarwal", "url": "https://adidesign.org/" },
+    "about": {
+      "@type": "VideoGame",
+      "name": "Campusn't",
+      "alternateName": "Wildcat Roam",
+      "url": "https://wildcat-roam.vercel.app/",
+      "gamePlatform": "Web browser",
+      "contentLocation": { "@type": "Place", "name": "Evanston, Illinois" }
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="back" href="/" aria-label="Back to the mat">← Back<span> to the mat</span></a>
+  <main>
+    <article>
+      <header>
+        <div class="intro">
+          <h1>Wildcat Roam</h1>
+          <p>I recreated Northwestern University’s campus and downtown Evanston, Illinois, in code with AI. It’s a 3D browser game you can play with friends.</p>
+          <svg class="postmark" viewBox="0 0 180 150" aria-hidden="true">
+            <defs><path id="rim" d="M42 75a55 55 0 1 1 110 0a55 55 0 1 1-110 0"/></defs>
+            <circle cx="97" cy="75" r="71"/><circle cx="97" cy="75" r="49"/>
+            <text><textPath href="#rim" startOffset="25%" text-anchor="middle">EVANSTON</textPath></text>
+            <text transform="rotate(180 97 75)"><textPath href="#rim" startOffset="25%" text-anchor="middle">ILLINOIS</textPath></text>
+            <g stroke-width="3"><path d="M69 91V67h9v24m38 0V67h9v24M69 67l5-6 4 6m38 0 4-6 5 6M78 67Q97 41 116 67M78 73Q97 47 116 73M97 60v10m-3 0h6v6h-6zM59 92h76"/>
+            <path d="M1 85q14-7 28 0t28 0M1 94q14-7 28 0t28 0M1 103q14-7 28 0t28 0"/></g>
+            <text x="97" y="111" text-anchor="middle">2026</text>
+          </svg>
+        </div>
+        <img class="hero" src="/work/wildcat-roam/campus.jpg" width="1600" height="840" alt="Sunset over Sheridan Road and University Hall in my 3D recreation of Northwestern’s Evanston campus" fetchpriority="high">
+      </header>
+
+      <section class="gate">
+        <div class="copy">
+          <h2>I got the front door wrong.</h2>
+          <p>You start at Weber Arch. In my first version, you walked between two white castle towers. If you’ve ever stood at the corner of Chicago and Sheridan, you know how far off that is.</p>
+          <p>I went back to photos of Weber Arch and worked with AI coding agents to rebuild it in Three.js. We traded the towers for two limestone piers and a thin band of black iron. Then we hung a single lantern in the middle.</p>
+        </div>
+        <div class="prints">
+          <figure>
+            <div class="crop"><img src="/work/wildcat-roam/first.webp" loading="lazy" width="1000" height="625" alt="The early game build with tall white towers and banners at the campus entrance"></div>
+            <figcaption>My first pass</figcaption>
+          </figure>
+          <figure>
+            <img src="/work/wildcat-roam/arch.webp" loading="lazy" width="1240" height="698" alt="A player facing the rebuilt Weber Arch, with stone piers, iron lettering and a hanging lantern">
+            <figcaption>After checking the photos</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="town">
+        <div class="copy">
+          <h2>What if you turn around?</h2>
+          <p>Walk away from the arch and you’re headed into downtown Evanston. I used OpenStreetMap for the streets, paths and building outlines, then Rapier for the physics. That still left a question. Could you actually ride the whole way?</p>
+          <p>I set up a browser test that gets on a bike and uses the same keys you do. It rides down Sherman Avenue past Fountain Square, goes under the tracks on Davis Street and loops back up Chicago Avenue. A curb in the wrong place can stop the whole trip.</p>
+        </div>
+        <img src="/work/wildcat-roam/fountain.webp" loading="lazy" width="1240" height="698" alt="Looking across the colorful chairs and fountains of Fountain Square in the game’s downtown Evanston">
+      </section>
+
+      <section class="lake">
+        <img src="/work/wildcat-roam/lakefill.webp" loading="lazy" width="1200" height="750" alt="Painted rocks along the Lakefill and the Chicago skyline across Lake Michigan in an early Wildcat Roam build">
+        <div class="copy">
+          <h2>Meet me at the Lakefill.</h2>
+          <p>Give a friend a high five, throw a frisbee or take a jetpack out over Lake Michigan. You can even paint The Rock and leave it for the next person to find.</p>
+          <p>Wildcat Roam is now called <strong>Campusn’t</strong>, with a fictional university in a very familiar town.</p>
+          <a class="play" href="https://wildcat-roam.vercel.app/">Sign in to play Campusn’t ↗</a>
+        </div>
+      </section>
+      <footer>
+        <p>Built by Adi Agarwal. An independent student project, unaffiliated with Northwestern University.</p>
+        <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Building data via <a href="https://overturemaps.org/">Overture Maps</a>.</p>
+      </footer>
+    </article>
+  </main>
+  <script>
+    addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !event.defaultPrevented) document.querySelector('.back').click();
+    });
+  </script>
+</body>
+</html>

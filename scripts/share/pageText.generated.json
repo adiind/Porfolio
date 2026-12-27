@@ -795,6 +795,11 @@
       "skills": [],
       "links": [
         {
+          "href": "/work/wildcat-roam",
+          "label": "Wildcat Roam",
+          "line": "How I recreated Northwestern University’s campus and downtown Evanston in code with AI."
+        },
+        {
           "href": "/work/glyph",
           "label": "Glyph: A Body for AI",
           "line": "A wearable test bed built to see what happens when AI leaves the chat window and lives on your wrist."
@@ -930,6 +935,11 @@
       "skills": [],
       "links": [
         {
+          "href": "/work/wildcat-roam",
+          "label": "Wildcat Roam",
+          "line": "How I recreated Northwestern University’s campus and downtown Evanston in code with AI."
+        },
+        {
           "href": "/work/glyph",
           "label": "Glyph: A Body for AI",
           "line": "A wearable test bed built to see what happens when AI leaves the chat window and lives on your wrist."
@@ -1064,6 +1074,11 @@
       ],
       "skills": [],
       "links": [
+        {
+          "href": "/work/wildcat-roam",
+          "label": "Wildcat Roam",
+          "line": "How I recreated Northwestern University’s campus and downtown Evanston in code with AI."
+        },
         {
           "href": "/work/glyph",
           "label": "Glyph: A Body for AI",

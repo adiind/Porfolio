@@ -20,7 +20,16 @@ import { openCaseStudy } from '../../lib/mat/caseStudyHandoff';
  * studies were on this board too from 2026-11-18 until then.)
  */
 export const LEFT_OUT = ['familysync-jpmorgan', 'mcdonalds-interaction-design', 'pg-haircare', 'surya', 'jarvis', 'lawn', 'portfolio-website'];
-const PROJECTS = ALL_PROJECTS.filter((project) => !LEFT_OUT.includes(project.id));
+// Standalone pages have their own HTML and don't use the project detail overlay.
+const PROJECTS = [
+  ...ALL_PROJECTS.filter((project) => !LEFT_OUT.includes(project.id)),
+  {
+    id: 'wildcat-roam',
+    hero: { title: 'Wildcat Roam · Northwestern in 3D', oneLiner: 'I rebuilt my campus and downtown Evanston in code with AI.' },
+    heroImage: '/work/wildcat-roam/tile.webp',
+    outcome: { status: 'in-progress' },
+  },
+];
 /** "Glyph: A Body for AI" becomes the name "Glyph" and the rest "A Body for AI". */
 function splitTitle(title: string): { name: string; rest: string } {
   const at = title.search(/\s[–—-]\s|:\s|\s·\s|,\s/);
@@ -39,7 +48,7 @@ const TURN = [-0.7, 0.5, -0.3, 0.8, -0.6, 0.4, -0.8, 0.3, -0.4, 0.7, -0.5, 0.6];
  * A tile answers at once: its page's own colour grows out of it while the page is on its way (caseStudyHandoff.ts, `quick`).
  * Without it nothing moved until the server had answered, and then the window was cut to black.
  */
-const BAND: Record<string, string> = { glyph: '#161616', 'zero-my-ai': '#0f1f15', solopump: '#0b1a1f', helios: '#1c1309', plotter: '#3a0d0a' };
+const BAND: Record<string, string> = { 'wildcat-roam': '#1b62d4', glyph: '#161616', 'zero-my-ai': '#0f1f15', solopump: '#0b1a1f', helios: '#1c1309', plotter: '#3a0d0a' };
 const openTile = (event: React.MouseEvent<HTMLAnchorElement>, id: string, title: string, partner: string) => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
