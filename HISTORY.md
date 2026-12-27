@@ -60,6 +60,7 @@
 
 ## Codex
 
+- 2026-12-27: After the Wildcat Roam release the desktop home transferred 8,554 KB in its first 12 seconds on the production check (8,500 KB budget). Reused the existing smaller Zero and Plotter images on the same project board, keeping the case pages, originals and budgets unchanged. GitHub’s Live check on a067628d received a Cloudflare 403 challenge, so the size was measured from the Mac.
 - 2026-12-27: Added Wildcat Roam at /work/wildcat-roam to both project boards, the readable home links, sitemap and llms.txt. The public case study uses game captures from wildcat-roam 51059817 (door, original arch and Lakefill, fresh Weber Arch and Fountain Square views), explains the Campusn’t name and links to its sign-in page. Added coverage for search discovery, phone navigation and both desktop and phone release checks.
 - 2026-12-13: Added the Muse book’s interactive 3D build at /work/muse/ using Adi’s October explainer geometry, recorded prompts, SDK screen and print photo. The wake interaction is a simulation. Added desktop and phone release coverage. Pinned Live check to Ubuntu 24.04 after Chromium dependency installation failed on 26.04.
 
