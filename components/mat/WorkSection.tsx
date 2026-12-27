@@ -126,11 +126,15 @@ export default function WorkSection({ pictures = true }: { pictures?: boolean })
         {PROJECTS.map((project, index) => {
           const { name, rest } = splitTitle(project.hero.title);
           const place = places[project.id];
+          // The flat home already has the same images sized for these small tiles.
+          const picture = project.id === 'plotter' || project.id === 'zero-my-ai'
+            ? `/home-flat/assets/work/${project.id}.webp`
+            : project.heroImage;
           const size = place.w * place.h >= 4 ? 'big' : place.w >= 2 ? 'wide' : 'chip';
           return (
             <li key={project.id} className="wk-cell" data-w={place.w} data-h={place.h} style={{ '--c': place.c, '--r': place.r, '--w': place.w, '--h': place.h } as React.CSSProperties}>
               <a className={`wk-card wk-${size}`} href={projectPath(project.id)} onClick={(event) => openTile(event, project.id, name, rest)} style={{ '--t': `${TURN[index % TURN.length]}deg`, '--d': `${(index % 4) * 80}ms` } as React.CSSProperties} aria-label={`${project.hero.title}. ${project.hero.oneLiner} Opens the project.`}>
-                {project.heroImage ? <img className="wk-pic" src={pictures ? project.heroImage : undefined} alt="" loading="lazy" decoding="async" /> : <span className="wk-pic" />}
+                {picture ? <img className="wk-pic" src={pictures ? picture : undefined} alt="" loading="lazy" decoding="async" /> : <span className="wk-pic" />}
                 <span className="wk-label">
                   <span className="wk-name">{name}</span>
                   {rest && size !== 'chip' && <span className="wk-rest">{rest}</span>}
