@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1b62d4">
+  <title>Museum of You · Campedia</title>
+  <link rel="icon" type="image/webp" href="./assets/poster.webp">
+  <link rel="stylesheet" href="./museum.css">
+</head>
+<body>
+  <main id="museum">
+    <section class="journey" aria-labelledby="museum-title">
+      <div class="opening">
+        <div class="hall" aria-hidden="true"></div>
+        <header class="masthead">
+          <p>Camp EDI 2026</p>
+          <h1 id="museum-title" aria-label="Museum of You">
+            <span class="lettering" aria-hidden="true"></span>
+          </h1>
+        </header>
+        <nav class="opening-controls" aria-label="Museum tour">
+          <a class="pill enter" href="#exhibits"><span class="enter-label">Walk through</span> <span aria-hidden="true">↓</span></a>
+        </nav>
+      </div>
+    </section>
+
+    <section id="exhibits" class="exhibits" aria-labelledby="exhibits-title" tabindex="-1">
+      <header class="collection-heading">
+        <h2 id="exhibits-title">Inside Campedia</h2>
+        <p>How Museum of You carried through Camp EDI, from looking at art to making your own.</p>
+      </header>
+
+      <article class="exhibit guide" id="field-guide">
+        <header>
+          <p class="category">Field guide</p>
+          <h3>Museum of You at the Art Institute</h3>
+          <p>An exhibition guide that uses works at the Art Institute of Chicago as prompts for a future self-portrait.</p>
+        </header>
+        <figure>
+          <a href="./assets/field-guide.webp"><img src="./assets/field-guide.webp" alt="Field-guide opening and the first exhibition, Raqib Shaw’s Paradise Lost" width="1098" height="744"></a>
+          <figcaption>Art Institute field guide excerpt</figcaption>
+        </figure>
+      </article>
+
+      <article class="exhibit workshop" id="workshop">
+        <header>
+          <p class="category">Workshop booklet</p>
+          <h3>Learning Fusion 360</h3>
+          <p>An illustrated workshop booklet that introduces the workspace, then guides campers through making in Fusion.</p>
+        </header>
+        <figure>
+          <div class="spread">
+            <a href="./assets/fusion-cover.webp"><img src="./assets/fusion-cover.webp" alt="Fusion 360 workshop cover, illustrated as a museum room" width="760" height="1080"></a>
+            <a href="./assets/fusion-page.webp"><img src="./assets/fusion-page.webp" alt="Meet Fusion, an annotated guide to the Fusion workspace" width="760" height="1080"></a>
+          </div>
+          <figcaption>Workshop cover and workspace guide</figcaption>
+        </figure>
+      </article>
+
+      <footer class="collection-footer">
+        <p>The animated characters are AI reconstructions of figures from the poster.</p>
+        <div class="footer-links">
+          <a href="./assets/poster.webp">Original poster</a>
+          <a class="pill secondary" href="#museum">Back to the entrance <span aria-hidden="true">↑</span></a>
+        </div>
+      </footer>
+    </section>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>
